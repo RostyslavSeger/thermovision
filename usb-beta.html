@@ -69,6 +69,8 @@
   <section class="panel">
     <div class="sec-title">📸 Сравнение «До / После» & PDF-Протокол</div>
     <div class="row no-print">
+      <input type="file" id="irUpload" accept="image/*" style="display:none" onchange="loadThermalPhoto(event)">
+      <button onclick="document.getElementById('irUpload').click()">📂 Снимок с IR-камеры</button>
       <button onclick="captureBefore()">1. Снять «ДО» (Ghost)</button>
       <button onclick="captureAfter()">2. Снять «ПОСЛЕ»</button>
       <button class="primary" onclick="window.print()">📄 PDF Протокол</button>
