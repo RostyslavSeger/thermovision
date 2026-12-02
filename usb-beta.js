@@ -6,32 +6,49 @@ let mode = 'hardware';
 let pipeMapper = false;
 let maxHoldData = null;
 let ghostImage = null;
+let staticImg = null;
 let pins = [];
+
+async function connectDirectUSB() {
+  if (!navigator.usb) {
+    alert('WebUSB не поддерживается этим браузером. Используйте Chrome.');
+    return;
+  }
+  try {
+    const device = await navigator.usb.requestDevice({ filters: [] });
+    const info = `USB: ${device.productName || 'IR Camera'} (VID:0x${device.vendorId.toString(16)}, PID:0x${device.productId.toString(16)})`;
+    document.getElementById('camStatus').textContent = info;
+    document.getElementById('resHud').textContent = info;
+    alert(`Устройство найдено!\n${info}\nОткройте интерфейс 0 для захвата потока.`);
+  } catch (e) {
+    document.getElementById('camStatus').textContent = 'USB не выбран';
+  }
+}
 
 async function refreshCameras() {
   try {
     if (!currentStream) {
-      currentStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     }
     const devices = await navigator.mediaDevices.enumerateDevices();
     const videoDevices = devices.filter(d => d.kind === 'videoinput');
     const sel = document.getElementById('cameraSelect');
     sel.innerHTML = '';
-    let usbIndex = 0;
+
+    const usbOpt = document.createElement('option');
+    usbOpt.value = 'webusb';
+    usbOpt.text = '🔌 Прямой USB-Тепловизор (WebUSB OTG)';
+    sel.appendChild(usbOpt);
 
     videoDevices.forEach((dev, idx) => {
       const opt = document.createElement('option');
       opt.value = dev.deviceId;
-      const label = dev.label || `Камера #${idx + 1}`;
-      opt.text = label;
-      if (/usb|uvc|thermal|infiray|topdon|p1|external/i.test(label) || idx === videoDevices.length - 1) {
-        usbIndex = idx;
-      }
+      opt.text = dev.label || `Камера телефона #${idx + 1}`;
       sel.appendChild(opt);
     });
 
     if (videoDevices.length > 0) {
-      sel.selectedIndex = usbIndex;
+      sel.selectedIndex = 1;
       await startCamera(sel.value);
     }
   } catch (e) {
@@ -39,7 +56,14 @@ async function refreshCameras() {
   }
 }
 
-document.getElementById('cameraSelect').addEventListener('change', e => startCamera(e.target.value));
+document.getElementById('cameraSelect').addEventListener('change', e => {
+  if (e.target.value === 'webusb') {
+    connectDirectUSB();
+  } else {
+    staticImg = null;
+    startCamera(e.target.value);
+  }
+});
 
 async function startCamera(deviceId) {
   if (currentStream) currentStream.getTracks().forEach(t => t.stop());
@@ -48,15 +72,29 @@ async function startCamera(deviceId) {
   });
   video.srcObject = currentStream;
   const track = currentStream.getVideoTracks()[0];
-  document.getElementById('camStatus').textContent = track.label || 'USB Активна';
+  document.getElementById('camStatus').textContent = track.label || 'Камера активна';
   maxHoldData = null;
+}
+
+function loadThermalPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    staticImg = img;
+    canvas.width = img.width;
+    canvas.height = img.height;
+    document.getElementById('resHud').textContent = `${img.width}×${img.height} | ИМПОРТ ИК`;
+    document.getElementById('camStatus').textContent = 'Снимок с тепловизора';
+  };
+  img.src = URL.createObjectURL(file);
 }
 
 function setMode(m) {
   mode = m;
   document.getElementById('btnHardware').classList.toggle('active', m === 'hardware');
   document.getElementById('btnSim').classList.toggle('active', m === 'sim');
-  document.getElementById('modeHud').textContent = m === 'hardware' ? 'USB-IR RAW' : 'OPTICAL SIM';
+  document.getElementById('modeHud').textContent = m === 'hardware' ? 'IR / RAW' : 'OPTICAL SIM';
   maxHoldData = null;
 }
 
@@ -93,7 +131,10 @@ function renderPins() {
 }
 
 function drawLoop() {
-  if (video.readyState >= 2) {
+  if (staticImg) {
+    ctx.drawImage(staticImg, 0, 0, canvas.width, canvas.height);
+    drawOverlay();
+  } else if (video.readyState >= 2) {
     if (canvas.width !== video.videoWidth && video.videoWidth > 0) {
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
@@ -120,43 +161,40 @@ function drawLoop() {
           const curBri = d[i] + d[i+1] * 0.5;
           const oldBri = maxHoldData[i] + maxHoldData[i+1] * 0.5;
           if (curBri > oldBri) {
-            maxHoldData[i] = d[i];
-            maxHoldData[i+1] = d[i+1];
-            maxHoldData[i+2] = d[i+2];
+            maxHoldData[i] = d[i]; maxHoldData[i+1] = d[i+1]; maxHoldData[i+2] = d[i+2];
           }
-          d[i] = maxHoldData[i];
-          d[i+1] = maxHoldData[i+1];
-          d[i+2] = maxHoldData[i+2];
+          d[i] = maxHoldData[i]; d[i+1] = maxHoldData[i+1]; d[i+2] = maxHoldData[i+2];
         }
       }
     }
     ctx.putImageData(frame, 0, 0);
-
-    if (ghostImage) {
-      ctx.save();
-      ctx.globalAlpha = 0.35;
-      ctx.drawImage(ghostImage, 0, 0, canvas.width, canvas.height);
-      ctx.restore();
-    }
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = 1;
-    for (let x = canvas.width / 4; x < canvas.width; x += canvas.width / 4) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-    }
-    for (let y = canvas.height / 4; y < canvas.height; y += canvas.height / 4) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-    }
-
-    pins.forEach(p => {
-      ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,85,0,0.88)'; ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
-      ctx.fillText(`#${p.id}`, p.x + 12, p.y + 4);
-    });
+    drawOverlay();
   }
   requestAnimationFrame(drawLoop);
+}
+
+function drawOverlay() {
+  if (ghostImage) {
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.drawImage(ghostImage, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  for (let x = canvas.width / 4; x < canvas.width; x += canvas.width / 4) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = canvas.height / 4; y < canvas.height; y += canvas.height / 4) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+  pins.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,85,0,0.88)'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(`#${p.id}`, p.x + 12, p.y + 4);
+  });
 }
 
 function captureBefore() {
@@ -200,4 +238,3 @@ function calcPhysics() {
 calcPhysics();
 refreshCameras();
 drawLoop();
-  
