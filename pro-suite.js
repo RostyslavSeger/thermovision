@@ -1,131 +1,146 @@
 (function() {
-  const T = {
-    de: {
-      gBtn: '📖 ANLEITUNG', lBtn: '⚡ USB / PRO LAB',
-      gTitle: 'BENUTZERHANDBUCH (THERMOVISION PRO)',
-      g1t: '1. Fenster- & Zugluft-Check (Ohne Zusatzkamera)',
-      g1d: 'Tippen Sie auf START AUDIT, führen Sie das Smartphone langsam an Fensterrahmen und Dichtungen entlang. Der Sensor erkennt kalte Zonen und Mikrobewegungen durch Zugluft.',
-      g2t: '2. USB-C Wärmebildkamera (Thermal Master P1 / InfiRay / Topdon)',
-      g2d: 'Aktivieren Sie OTG in den Android-Einstellungen und verbinden Sie Ihre USB-C Wärmebildkamera. Über "IR-Foto laden" importieren Sie Thermogramme direkt in das Audit-Labor.',
-      g3t: '3. Fußbodenheizung & Rohr-Mapper (Max-Hold)',
-      g3d: 'Aktivieren Sie im PRO LAB den Modus "Rohr-Spur". Schwenken Sie die Kamera langsam über Boden oder Wand – die App zeichnet den gesamten Verlauf warmer Heizrohre auf.',
-      g4t: '4. Vorher/Nachher-Beweis & DIN 4108-2 PDF-Bericht',
-      g4d: 'Tippen Sie auf das Thermogramm, um Schwachstellen (Wärmebrücke, Schimmelgefahr) zu markieren. Nutzen Sie "1. VORHER" und "2. NACHHER" für einen gerichtsfesten PDF-Bericht.',
-      lTitle: 'PRO AUDIT LABOR & USB-IR',
-      imp: '📂 IR-Foto laden', pipe: '🔥 Rohr-Spur', clr: '🗑 Reset',
-      b1: '1. VORHER', b2: '2. NACHHER', pdf: '📄 PDF Bericht',
-      pinHint: 'Tippen Sie auf das Bild, um Schwachstellen zu markieren:',
-      p1: '❄️ Wärmebrücke', p2: '💨 Zugluft / Dichtung', p3: '⚠️ Schimmelgefahr (DIN 4108)', p4: '🔥 Heizrohr / Fußboden'
-    },
-    en: {
-      gBtn: '📖 GUIDE', lBtn: '⚡ USB / PRO LAB',
-      gTitle: 'USER MANUAL (THERMOVISION PRO)',
-      g1t: '1. Window & Draft Check (Phone Camera)',
-      g1d: 'Tap START AUDIT and move your phone slowly along window frames and seals. The engine detects cold spots and micro-airflow drafts in real time.',
-      g2t: '2. USB-C Thermal Camera (Thermal Master P1 / InfiRay / Topdon)',
-      g2d: 'Enable OTG in Android settings and connect your USB-C thermal camera. Use "Load IR Photo" in PRO LAB to import thermograms for engineering analysis.',
-      g3t: '3. Floor Heating & Pipe Mapper (Max-Hold)',
-      g3d: 'Enable "Pipe Trace" in PRO LAB and sweep slowly across the floor or wall. The app accumulates thermal peaks to map hidden heating pipes.',
-      g4t: '4. Before/After Proof & DIN 4108-2 PDF Report',
-      g4d: 'Tap anywhere on the thermogram to pin defects (thermal bridge, mold risk). Capture "1. BEFORE" and "2. AFTER" to generate a clean PDF audit report.',
-      lTitle: 'PRO AUDIT LAB & USB-IR',
-      imp: '📂 Load IR Photo', pipe: '🔥 Pipe Trace', clr: '🗑 Reset',
-      b1: '1. BEFORE', b2: '2. AFTER', pdf: '📄 PDF Report',
-      pinHint: 'Tap on the thermogram to pin defect markers:',
-      p1: '❄️ Thermal Bridge', p2: '💨 Draft / Seal Leak', p3: '⚠️ Mold Risk (DIN 4108)', p4: '🔥 Heating Pipe'
-    },
-    ru: {
-      gBtn: '📖 ИНСТРУКЦИЯ', lBtn: '⚡ USB / PRO ЛАБ',
-      gTitle: 'ПОЛНОЕ РУКОВОДСТВО (THERMOVISION PRO)',
-      g1t: '1. Экспресс-аудит окон и сквозняков (без насадки)',
-      g1d: 'Нажмите START AUDIT и медленно ведите телефон вдоль рамы и уплотнителя окна. Программа зафиксирует холодные зоны и микродвижение воздуха от сквозняка.',
-      g2t: '2. Подключение USB-C тепловизора (Thermal Master P1 / InfiRay / Topdon)',
-      g2d: 'Включите OTG в настройках Android и подключите USB-C насадку. Нажмите «Загрузить ИК-снимок» в PRO-лаборатории, чтобы перенести термограмму в инженерный отчёт.',
-      g3t: '3. Сканер тёплого пола и скрытых труб (Max-Hold)',
-      g3d: 'Включите режим «След труб» в PRO-лаборатории и плавно проведите камерой над полом или стеной — программа нарисует полную схему прокладки труб.',
-      g4t: '4. Сравнение «До / После» и PDF-протокол по DIN 4108-2',
-      g4d: 'Нажмите пальцем на любую зону снимка, чтобы поставить маркёр дефекта. Сделайте кадр «1. ДО» и «2. ПОСЛЕ» и выгрузите официальный PDF-протокол.',
-      lTitle: 'PRO ЛАБОРАТОРИЯ & USB-IR',
-      imp: '📂 Загрузить ИК-снимок', pipe: '🔥 След труб', clr: '🗑 Сброс',
-      b1: '1. ДО (Ghost)', b2: '2. ПОСЛЕ', pdf: '📄 PDF Отчёт',
-      pinHint: 'Нажмите на термограмму, чтобы поставить маркёр дефекта:',
-      p1: '❄️ Мостик холода', p2: '💨 Сквозняк / Уплотнитель', p3: '⚠️ Риск плесени (DIN 4108)', p4: '🔥 Труба / Тёплый пол'
-    },
-    ua: {
-      gBtn: '📖 ІНСТРУКЦІЯ', lBtn: '⚡ USB / PRO ЛАБ',
-      gTitle: 'ПОВНА ІНСТРУКЦІЯ (THERMOVISION PRO)',
-      g1t: '1. Експрес-аудит вікон та протягів (без насадки)',
-      g1d: 'Натисніть START AUDIT і повільно ведіть смартфон вздовж рами та ущільнювача вікна. Програма виявить холодні зони та рух повітря.',
-      g2t: '2. USB-C тепловізор (Thermal Master P1 / InfiRay / Topdon)',
-      g2d: 'Увімкніть OTG у налаштуваннях Android та підключіть USB-C тепловізор. Натисніть «Завантажити ІЧ-знімок» для інженерного аналізу.',
-      g3t: '3. Сканер теплої підлоги та труб (Max-Hold)',
-      g3d: 'Увімкніть режим «Слід труб» у PRO-лабораторії та плавно проведіть камерою над підлогою — програма побудує карту труб.',
-      g4t: '4. Порівняння «До / Після» та PDF-протокол DIN 4108-2',
-      g4d: 'Натисніть на термограму, щоб поставити маркер дефекту. Зробіть фото «1. ДО» та «2. ПІСЛЯ» і збережіть PDF-звіт.',
-      lTitle: 'PRO ЛАБОРАТОРІЯ & USB-IR',
-      imp: '📂 Завантажити ІЧ-знімок', pipe: '🔥 Слід труб', clr: '🗑 Скинути',
-      b1: '1. ДО (Ghost)', b2: '2. ПІСЛЯ', pdf: '📄 PDF Звіт',
-      pinHint: 'Натисніть на термограму, щоб позначити дефект:',
-      p1: '❄️ Місток холоду', p2: '💨 Протяг / Ущільнювач', p3: '⚠️ Ризик плісняви (DIN 4108)', p4: '🔥 Труба / Тепла підлога'
-    },
-    pl: {
-      gBtn: '📖 INSTRUKCJA', lBtn: '⚡ USB / PRO LAB',
-      gTitle: 'INSTRUKCJA OBSŁUGI (THERMOVISION PRO)',
-      g1t: '1. Kontrola okien i przeciągów (bez kamery USB)',
-      g1d: 'Kliknij START AUDIT i powoli przesuwaj telefon wzdłuż ramy okna. System wykryje zimne strefy i mikroruchy powietrza.',
-      g2t: '2. Kamera termowizyjna USB-C (Thermal Master P1 / InfiRay / Topdon)',
-      g2d: 'Włącz OTG w ustawieniach Androida i podłącz kamerę USB-C. Użyj przycisku wczytywania termogramu w PRO LAB.',
-      g3t: '3. Skaner ogrzewania podłogowego (Max-Hold)',
-      g3d: 'Włącz tryb „Ślad rur” i przesuwaj kamerę nad podłogą, aby narysować przebieg rur grzewczych.',
-      g4t: '4. Porównanie Przed/Po i raport PDF DIN 4108-2',
-      g4d: 'Dotknij termogramu, aby oznaczyć usterki. Zrób zdjęcia „1. PRZED” i „2. PO” i wygeneruj raport PDF.',
-      lTitle: 'LABORATORIUM PRO & USB-IR',
-      imp: '📂 Wczytaj zdjęcie IR', pipe: '🔥 Ślad rur', clr: '🗑 Reset',
-      b1: '1. PRZED', b2: '2. PO', pdf: '📄 Raport PDF',
-      pinHint: 'Dotknij termogramu, aby dodać znacznik usterki:',
-      p1: '❄️ Mostek termiczny', p2: '💨 Przeciąg / Uszczelka', p3: '⚠️ Ryzyko pleśni (DIN 4108)', p4: '🔥 Rura grzewcza'
-    },
-    fr: {
-      gBtn: '📖 GUIDE', lBtn: '⚡ USB / PRO LAB',
-      gTitle: 'MANUEL D’UTILISATION (THERMOVISION PRO)',
-      g1t: '1. Contrôle des fenêtres et courants d’air',
-      g1d: 'Appuyez sur START AUDIT et déplacez lentement le téléphone le long des joints de fenêtre pour détecter les zones froides.',
-      g2t: '2. Caméra thermique USB-C (Thermal Master P1 / InfiRay / Topdon)',
-      g2d: 'Activez OTG sur Android, branchez votre caméra thermique USB-C et importez vos thermogrammes dans le PRO LAB.',
-      g3t: '3. Détecteur de chauffage au sol (Max-Hold)',
-      g3d: 'Activez « Trace tuyaux » et balayez le sol pour cartographier le circuit de chauffage.',
-      g4t: '4. Comparaison Avant/Après & Rapport PDF DIN 4108-2',
-      g4d: 'Touchez l’image thermique pour marquer les défauts, capturez AVANT/APRÈS et exportez le rapport PDF.',
-      lTitle: 'LABO AUDIT PRO & USB-IR',
-      imp: '📂 Charger photo IR', pipe: '🔥 Trace tuyaux', clr: '🗑 Effacer',
-      b1: '1. AVANT', b2: '2. APRÈS', pdf: '📄 Rapport PDF',
-      pinHint: 'Touchez le thermogramme pour placer un marqueur :',
-      p1: '❄️ Pont thermique', p2: '💨 Courant d’air / Joint', p3: '⚠️ Risque moisissure', p4: '🔥 Tuyau chauffage'
-    },
-    es: {
-      gBtn: '📖 GUÍA', lBtn: '⚡ USB / PRO LAB',
-      gTitle: 'MANUAL DE USUARIO (THERMOVISION PRO)',
-      g1t: '1. Revisión de ventanas y corrientes de aire',
-      g1d: 'Pulse START AUDIT y mueva el teléfono lentamente por los marcos de las ventanas para detectar fugas térmicas.',
-      g2t: '2. Cámara térmica USB-C (Thermal Master P1 / InfiRay / Topdon)',
-      g2d: 'Active OTG en Android, conecte su cámara USB-C e importe termogramas en el laboratorio PRO.',
-      g3t: '3. Escáner de suelo radiante y tuberías (Max-Hold)',
-      g3d: 'Active «Rastro tuberías» y deslice la cámara sobre el suelo para trazar el recorrido de las tuberías.',
-      g4t: '4. Comparación Antes/Después e Informe PDF DIN 4108-2',
-      g4d: 'Toque el termograma para marcar defectos, capture ANTES/DESPUÉS y genere su informe PDF.',
-      lTitle: 'LABORATORIO PRO & USB-IR',
-      imp: '📂 Cargar foto IR', pipe: '🔥 Rastro tuberías', clr: '🗑 Reiniciar',
-      b1: '1. ANTES', b2: '2. DESPUÉS', pdf: '📄 Informe PDF',
-      pinHint: 'Toque el termograma para marcar un defecto:',
-      p1: '❄️ Puente térmico', p2: '💨 Corriente / Junta', p3: '⚠️ Riesgo de moho', p4: '🔥 Tubería calefacción'
-    },
-    nl: {
-      gBtn: '📖 HANDLEIDING', lBtn: '⚡ USB / PRO LAB',
-      gTitle: 'GEBRUIKERSHANDLEIDING (THERMOVISION PRO)',
-      g1t: '1. Raam- & tochtcontrole (zonder USB-camera)',
-      g1d: 'Tik op START AUDIT en beweeg de telefoon langzaam langs kozijnen en rubbers om koudebruggen en tocht te vinden.',
-      g2t: '2. USB-C Warmtebeeldcamera (Thermal Master P1 / InfiRay / Topdon)',
-      g2d: 'Schakel OTG in op Android, sluit uw USB-C camera aan en laad thermogrammen in het PRO LAB.',
-      g3t: '3. Vloerverwarming & leiding-mapper (Max-Hold)',
-      g3d: 'Activeer «Leiding-spoor» in PRO LAB en beweeg langzaam over de vloer om leidingen in kaart te brengen.',
-      g4t: '4. Voor/Na vergelijking & DIN 4108-2 PDF-rapport',
+  function getLang() {
+    const T = window.PRO_LANG || {};
+    const l = (typeof L !== 'undefined' && T[L]) ? L : 'de';
+    return T[l] || T.de;
+  }
+
+  function injectUI() {
+    const topBar = document.querySelector('#t1 .top');
+    if (topBar && !document.getElementById('btn-guide')) {
+      const gBtn = document.createElement('button');
+      gBtn.id = 'btn-guide'; gBtn.className = 'bs'; gBtn.onclick = openGuide;
+      topBar.appendChild(gBtn);
+
+      const lBtn = document.createElement('button');
+      lBtn.id = 'btn-lab'; lBtn.className = 'bs';
+      lBtn.style.cssText = 'background:#ff5500;border-color:#ffcc00;color:#fff;';
+      lBtn.onclick = openLab;
+      topBar.appendChild(lBtn);
+    }
+
+    const s0 = document.getElementById('s0');
+    if (s0 && !document.getElementById('s0-guide')) {
+      const sg = document.createElement('button');
+      sg.id = 's0-guide'; sg.className = 'bs'; sg.onclick = openGuide;
+      s0.appendChild(sg);
+    }
+
+    const gMod = document.createElement('div');
+    gMod.id = 'guide-modal';
+    gMod.innerHTML = `<div class="pl-head"><h2 id="gd-h"></h2><button class="pl-close" onclick="document.getElementById('guide-modal').style.display='none'">✕</button></div>
+      <div class="gd-sec"><b id="gd-1t"></b><span id="gd-1d"></span></div>
+      <div class="gd-sec"><b id="gd-2t"></b><span id="gd-2d"></span></div>
+      <div class="gd-sec"><b id="gd-3t"></b><span id="gd-3d"></span></div>
+      <div class="gd-sec"><b id="gd-4t"></b><span id="gd-4d"></span></div>`;
+    document.body.appendChild(gMod);
+
+    const lMod = document.createElement('div');
+    lMod.id = 'pro-lab-modal';
+    lMod.innerHTML = `<div class="pl-head"><h2 id="pl-h"></h2><button class="pl-close no-print" onclick="document.getElementById('pro-lab-modal').style.display='none'">✕</button></div>
+      <div class="pl-card no-print"><div class="pl-row">
+        <input type="file" id="pl-file" accept="image/*" style="display:none">
+        <button class="pl-btn pro" id="pl-imp" onclick="document.getElementById('pl-file').click()"></button>
+        <button class="pl-btn" id="pl-pipe"></button>
+        <button class="pl-btn" id="pl-clr"></button>
+      </div></div>
+      <div class="pl-box"><canvas id="pl-canvas" width="640" height="480"></canvas></div>
+      <div class="pl-card no-print"><h3 id="pl-phint"></h3>
+        <div class="pl-row"><select id="pl-ptype" class="pl-sel"><option id="po1"></option><option id="po2"></option><option id="po3"></option><option id="po4"></option></select></div>
+        <div id="pl-plist"></div>
+      </div>
+      <div class="pl-card">
+        <div class="pl-row no-print"><button class="pl-btn" id="pl-b1"></button><button class="pl-btn" id="pl-b2"></button><button class="pl-btn pro" id="pl-pdf" onclick="window.print()"></button></div>
+        <div class="pl-cmp" id="pl-cmp" style="display:none"><img id="pl-i1"><img id="pl-i2"></div>
+      </div>`;
+    document.body.appendChild(lMod);
+    initLabCanvas(); applyLang();
+  }
+
+  function applyLang() {
+    const t = getLang(); if (!t) return;
+    if (document.getElementById('btn-guide')) document.getElementById('btn-guide').textContent = t.gBtn;
+    if (document.getElementById('s0-guide')) document.getElementById('s0-guide').textContent = t.gBtn;
+    if (document.getElementById('btn-lab')) document.getElementById('btn-lab').textContent = t.lBtn;
+    document.getElementById('gd-h').textContent = t.gTitle;
+    ['1','2','3','4'].forEach(n => {
+      document.getElementById('gd-'+n+'t').textContent = t['g'+n+'t'];
+      document.getElementById('gd-'+n+'d').textContent = t['g'+n+'d'];
+    });
+    document.getElementById('pl-h').textContent = t.lTitle;
+    document.getElementById('pl-imp').textContent = t.imp;
+    document.getElementById('pl-pipe').textContent = t.pipe;
+    document.getElementById('pl-clr').textContent = t.clr;
+    document.getElementById('pl-phint').textContent = t.pinHint;
+    ['1','2','3','4'].forEach(n => document.getElementById('po'+n).textContent = t['p'+n]);
+    document.getElementById('pl-b1').textContent = t.b1;
+    document.getElementById('pl-b2').textContent = t.b2;
+    document.getElementById('pl-pdf').textContent = t.pdf;
+  }
+
+  function openGuide() { applyLang(); document.getElementById('guide-modal').style.display = 'flex'; }
+  function openLab() {
+    if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { openPro(); return; }
+    applyLang(); document.getElementById('pro-lab-modal').style.display = 'flex';
+  }
+
+  function initLabCanvas() {
+    const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
+    let loadedImg = null, ghostImg = null, pipe = false, maxHold = null, pins = [];
+
+    document.getElementById('pl-file').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const im = new Image(); im.onload = () => { loadedImg = im; maxHold = null; c.width = im.width; c.height = im.height; };
+      im.src = URL.createObjectURL(f);
+    };
+    document.getElementById('pl-pipe').onclick = function() { pipe = !pipe; maxHold = null; this.classList.toggle('act', pipe); };
+    document.getElementById('pl-clr').onclick = () => { pins = []; maxHold = null; ghostImg = null; document.getElementById('pl-plist').innerHTML = ''; };
+
+    c.onclick = e => {
+      const r = c.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * c.width, y = ((e.clientY - r.top) / r.height) * c.height;
+      pins.push({ x, y, lbl: document.getElementById('pl-ptype').value, id: pins.length + 1 });
+      document.getElementById('pl-plist').innerHTML = pins.map(p => `<div class="pl-pin-item"><span>#${p.id} ${p.lbl}</span><span>X:${Math.round(p.x)} Y:${Math.round(p.y)}</span></div>`).join('');
+    };
+
+    document.getElementById('pl-b1').onclick = () => {
+      const u = c.toDataURL('image/jpeg', 0.9); document.getElementById('pl-i1').src = u; document.getElementById('pl-cmp').style.display = 'grid';
+      const im = new Image(); im.onload = () => { ghostImg = im; }; im.src = u;
+    };
+    document.getElementById('pl-b2').onclick = () => {
+      ghostImg = null; document.getElementById('pl-i2').src = c.toDataURL('image/jpeg', 0.9); document.getElementById('pl-cmp').style.display = 'grid';
+    };
+
+    function loop() {
+      requestAnimationFrame(loop);
+      if (document.getElementById('pro-lab-modal').style.display !== 'flex') return;
+      const src = loadedImg || document.getElementById('ar'); if (!src) return;
+      if (!loadedImg && src.width > 0 && c.width !== src.width) { c.width = src.width; c.height = src.height; }
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+      if (pipe) {
+        const frame = ctx.getImageData(0, 0, c.width, c.height), d = frame.data;
+        if (!maxHold || maxHold.length !== d.length) maxHold = new Uint8ClampedArray(d);
+        else {
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i] + d[i+1] * 0.5 > maxHold[i] + maxHold[i+1] * 0.5) { maxHold[i] = d[i]; maxHold[i+1] = d[i+1]; maxHold[i+2] = d[i+2]; }
+            d[i] = maxHold[i]; d[i+1] = maxHold[i+1]; d[i+2] = maxHold[i+2];
+          }
+          ctx.putImageData(frame, 0, 0);
+        }
+      }
+      if (ghostImg) { ctx.save(); ctx.globalAlpha = 0.35; ctx.drawImage(ghostImg, 0, 0, c.width, c.height); ctx.restore(); }
+      pins.forEach(p => {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, 6.28); ctx.fillStyle = '#ff5500'; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(`#${p.id}`, p.x + 13, p.y + 4);
+      });
+    }
+    loop();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    injectUI();
+    document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
+  });
+})();
+      
