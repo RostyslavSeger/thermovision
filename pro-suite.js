@@ -50,6 +50,7 @@
           <input type="file" id="pl-file" accept="image/*" style="display:none">
           <button class="pl-btn pro" id="pl-imp" onclick="document.getElementById('pl-file').click()"></button>
           <button class="pl-btn" id="pl-pipe"></button>
+          <button class="pl-btn" id="pl-rot">🔄 180°</button>
           <button class="pl-btn" id="pl-clr"></button>
         </div>
       </div>
@@ -95,7 +96,12 @@
 
   function initLabCanvas() {
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
-    let loadedImg = null, ghostImg = null, pipe = false, maxHold = null, pins = [];
+    let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, maxHold = null, pins = [];
+
+    document.getElementById('pl-rot').onclick = function() {
+      flip180 = !flip180;
+      this.classList.toggle('act', flip180);
+    };
 
     document.getElementById('pl-cam-src').onchange = async e => {
       if (e.target.value === 'live') { loadedImg = null; maxHold = null; }
@@ -104,7 +110,7 @@
         if (navigator.usb) {
           try {
             const dev = await navigator.usb.requestDevice({ filters: [] });
-            alert('USB-IR Connected: ' + (dev.productName || 'Thermal P1') + ' (VID:0x' + dev.vendorId.toString(16) + ')');
+            alert('USB-IR подключен: ' + (dev.productName || 'Thermal Master P1') + '\nНажмите "IR-Foto laden" для анализа термограммы (прямой поток будет активирован в обновлении Android .aab).');
           } catch (err) {}
         }
         document.getElementById('pl-file').click();
@@ -140,7 +146,11 @@
       if (document.getElementById('pro-lab-modal').style.display !== 'flex') return;
       const src = loadedImg || document.getElementById('ar'); if (!src) return;
       if (!loadedImg && src.width > 0 && c.width !== src.width) { c.width = src.width; c.height = src.height; }
+      ctx.save();
+      if (flip180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
       ctx.drawImage(src, 0, 0, c.width, c.height);
+      ctx.restore();
+
       if (pipe) {
         const frame = ctx.getImageData(0, 0, c.width, c.height), d = frame.data;
         if (!maxHold || maxHold.length !== d.length) maxHold = new Uint8ClampedArray(d);
@@ -167,4 +177,4 @@
     document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
   });
 })();
-      
+        
