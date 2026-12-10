@@ -37,7 +37,8 @@
 
     const lMod = document.createElement('div');
     lMod.id = 'pro-lab-modal';
-    lMod.innerHTML = `<div class="pl-head"><h2 id="pl-h"></h2><button class="pl-close no-print" onclick="document.getElementById('pro-lab-modal').style.display='none'">✕</button></div>
+    lMod.innerHTML = `<div class="pl-head"><h2 id="pl-h"></h2><button class="pl-close no-print" onclick="document.getElementById('pro-lab-modal').classList.remove('fs-mode');document.getElementById('pro-lab-modal').style.display='none'">✕</button></div>
+      <button id="fs-exit-btn" onclick="document.getElementById('pro-lab-modal').classList.remove('fs-mode')">⛶ EXIT FULLSCREEN</button>
       <div class="pl-card no-print">
         <div class="pl-row">
           <select id="pl-cam-src" class="pl-sel">
@@ -46,11 +47,12 @@
             <option value="file">📂 Imported IR Photo (P1 / FLIR / HIKMICRO)</option>
           </select>
         </div>
-        <div class="pl-row">
+        <div class="pl-row" style="margin-bottom:0">
           <input type="file" id="pl-file" accept="image/*" style="display:none">
           <button class="pl-btn pro" id="pl-imp" onclick="document.getElementById('pl-file').click()"></button>
           <button class="pl-btn" id="pl-pipe"></button>
           <button class="pl-btn" id="pl-rot">🔄 180°</button>
+          <button class="pl-btn" onclick="document.getElementById('pro-lab-modal').classList.add('fs-mode')">⛶ Full</button>
           <button class="pl-btn" id="pl-clr"></button>
         </div>
       </div>
@@ -110,7 +112,7 @@
         if (navigator.usb) {
           try {
             const dev = await navigator.usb.requestDevice({ filters: [] });
-            alert('USB-IR подключен: ' + (dev.productName || 'Thermal Master P1') + '\nНажмите "IR-Foto laden" для анализа термограммы (прямой поток будет активирован в обновлении Android .aab).');
+            alert('USB-IR: ' + (dev.productName || 'Thermal Master P1'));
           } catch (err) {}
         }
         document.getElementById('pl-file').click();
@@ -177,4 +179,3 @@
     document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
   });
 })();
-        
