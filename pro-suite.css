@@ -1,0 +1,52 @@
+#pro-lab-modal, #guide-modal {
+  position: fixed; inset: 0; z-index: 120; background: rgba(5,7,14,0.96);
+  display: none; flex-direction: column; overflow-y: auto; padding: 14px; padding-bottom: 40px;
+}
+.pl-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 10px; border-bottom: 1px solid #1e293b; margin-bottom: 12px;
+}
+.pl-head h2 { font-size: 16px; color: #ff9500; font-weight: 800; }
+.pl-close {
+  background: #ff3b30; color: #fff; border: none; padding: 6px 12px;
+  border-radius: 8px; font-weight: bold; font-size: 12px;
+}
+.pl-card {
+  background: #111625; border: 1px solid #1e293b; border-radius: 12px;
+  padding: 12px; margin-bottom: 12px;
+}
+.pl-card h3 { font-size: 13px; color: #ffcc00; margin-bottom: 8px; }
+.pl-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.pl-btn {
+  background: #1e293b; color: #fff; border: 1px solid #334155;
+  padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: bold;
+}
+.pl-btn.act { background: #ff9500; color: #000; border-color: #ffcc00; }
+.pl-btn.pro { background: linear-gradient(90deg,#ff3b30,#ff9500); color: #fff; border: none; }
+.pl-sel, .pl-inp {
+  background: #1e293b; color: #fff; border: 1px solid #334155;
+  padding: 8px; border-radius: 8px; font-size: 12px; flex: 1;
+}
+.pl-box {
+  position: relative; width: 100%; aspect-ratio: 4/3; background: #000;
+  border-radius: 10px; overflow: hidden; border: 1px solid #334155; margin-bottom: 8px;
+}
+#pl-canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pl-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.pl-cmp img { width: 100%; border-radius: 6px; border: 1px solid #334155; }
+.pl-pin-item {
+  display: flex; justify-content: space-between; font-size: 11px;
+  padding: 5px 0; border-bottom: 1px solid #1e293b; color: #cbd5e1;
+}
+.gd-sec {
+  background: #111625; border-left: 3px solid #ff9500; padding: 10px 12px;
+  border-radius: 8px; margin-bottom: 10px; font-size: 12px; line-height: 1.5; color: #e2e8f0;
+}
+.gd-sec b { display: block; color: #ffcc00; font-size: 13px; margin-bottom: 4px; }
+@media print {
+  body * { visibility: hidden; }
+  #pro-lab-modal, #pro-lab-modal * { visibility: visible; }
+  #pro-lab-modal { position: static; background: #fff; color: #000; }
+  .no-print { display: none !important; }
+  .pl-card { background: #fff; border: 1px solid #ccc; color: #000; }
+}
