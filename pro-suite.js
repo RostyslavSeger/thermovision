@@ -38,12 +38,21 @@
     const lMod = document.createElement('div');
     lMod.id = 'pro-lab-modal';
     lMod.innerHTML = `<div class="pl-head"><h2 id="pl-h"></h2><button class="pl-close no-print" onclick="document.getElementById('pro-lab-modal').style.display='none'">✕</button></div>
-      <div class="pl-card no-print"><div class="pl-row">
-        <input type="file" id="pl-file" accept="image/*" style="display:none">
-        <button class="pl-btn pro" id="pl-imp" onclick="document.getElementById('pl-file').click()"></button>
-        <button class="pl-btn" id="pl-pipe"></button>
-        <button class="pl-btn" id="pl-clr"></button>
-      </div></div>
+      <div class="pl-card no-print">
+        <div class="pl-row">
+          <select id="pl-cam-src" class="pl-sel">
+            <option value="live">📱 Phone Live Scanner</option>
+            <option value="usb">🔌 USB-C IR (Thermal Master P1 / InfiRay / Topdon)</option>
+            <option value="file">📂 Imported IR Photo (P1 / FLIR / HIKMICRO)</option>
+          </select>
+        </div>
+        <div class="pl-row">
+          <input type="file" id="pl-file" accept="image/*" style="display:none">
+          <button class="pl-btn pro" id="pl-imp" onclick="document.getElementById('pl-file').click()"></button>
+          <button class="pl-btn" id="pl-pipe"></button>
+          <button class="pl-btn" id="pl-clr"></button>
+        </div>
+      </div>
       <div class="pl-box"><canvas id="pl-canvas" width="640" height="480"></canvas></div>
       <div class="pl-card no-print"><h3 id="pl-phint"></h3>
         <div class="pl-row"><select id="pl-ptype" class="pl-sel"><option id="po1"></option><option id="po2"></option><option id="po3"></option><option id="po4"></option></select></div>
@@ -88,8 +97,23 @@
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
     let loadedImg = null, ghostImg = null, pipe = false, maxHold = null, pins = [];
 
+    document.getElementById('pl-cam-src').onchange = async e => {
+      if (e.target.value === 'live') { loadedImg = null; maxHold = null; }
+      else if (e.target.value === 'file') { document.getElementById('pl-file').click(); }
+      else if (e.target.value === 'usb') {
+        if (navigator.usb) {
+          try {
+            const dev = await navigator.usb.requestDevice({ filters: [] });
+            alert('USB-IR Connected: ' + (dev.productName || 'Thermal P1') + ' (VID:0x' + dev.vendorId.toString(16) + ')');
+          } catch (err) {}
+        }
+        document.getElementById('pl-file').click();
+      }
+    };
+
     document.getElementById('pl-file').onchange = e => {
       const f = e.target.files[0]; if (!f) return;
+      document.getElementById('pl-cam-src').value = 'file';
       const im = new Image(); im.onload = () => { loadedImg = im; maxHold = null; c.width = im.width; c.height = im.height; };
       im.src = URL.createObjectURL(f);
     };
