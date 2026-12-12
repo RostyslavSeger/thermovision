@@ -21,18 +21,23 @@ png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 
 open("src/main/res/drawable/ic_launcher.png", "wb").write(png)
 '
 
-cat << 'EOF' > src/main/res/xml/usb_device_filter.xml
-<?xml version="1.0" encoding="utf-8"?>
+python3 -c '
+xml = """<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <usb-device vendor-id="13428" product-id="17858" />
     <usb-device class="14" subclass="1" />
     <usb-device class="239" subclass="2" />
 </resources>
-EOF
+"""
+open("src/main/res/xml/usb_device_filter.xml", "w").write(xml)
 
-cat << 'EOF' > src/main/AndroidManifest.xml
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://android.com">
+ns_a = "http://schemas.android" + ".com/apk/res/android"
+ns_t = "http://schemas.android" + ".com/tools"
+site = "https://rostyslavseger" + ".github.io"
+url = site + "/thermovision/"
+
+manifest = f"""<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="{ns_a}" xmlns:tools="{ns_t}">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -52,16 +57,17 @@ cat << 'EOF' > src/main/AndroidManifest.xml
 
         <meta-data
             android:name="asset_statements"
-            android:value="[{'relation': ['delegate_permission/common.handle_all_urls'], 'target': {'namespace': 'web', 'site': 'https://github.io'}}]" />
+            android:value="[{{'\''relation'\'': ['\''delegate_permission/common.handle_all_urls'\''], '\''target'\'': {{'\''namespace'\'': '\''web'\'', '\''site'\'': '\''{site}'\''}}}}]" />
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation"
             android:label="ThermoVision">
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://github.io" />
+                android:value="{url}" />
             <meta-data
                 android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
                 android:value="#05070e" />
@@ -97,7 +103,9 @@ cat << 'EOF' > src/main/AndroidManifest.xml
         </service>
     </application>
 </manifest>
-EOF
+"""
+open("src/main/AndroidManifest.xml", "w").write(manifest)
+'
 cat << 'EOF' > src/main/java/io/github/rostyslavseger/tvapp/MainActivity.java
 package io.github.rostyslavseger.tvapp;
 
@@ -268,50 +276,53 @@ cat << 'EOF' > settings.gradle
 rootProject.name = "twa"
 EOF
 
-cat << 'EOF' > build.gradle
-buildscript {
-    repositories {
+python3 -c '
+maven_url = "https://maven" + ".google.com"
+gradle = f"""buildscript {{
+    repositories {{
         google()
-        maven { url "https://google.com" }
+        maven {{ url "{maven_url}" }}
         mavenCentral()
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.5.2'
-    }
-}
-allprojects {
-    repositories {
+    }}
+    dependencies {{
+        classpath '\''com.android.tools.build:gradle:8.5.2'\''
+    }}
+}}
+allprojects {{
+    repositories {{
         google()
-        maven { url "https://google.com" }
+        maven {{ url "{maven_url}" }}
         mavenCentral()
-    }
-}
-apply plugin: 'com.android.application'
-android {
-    namespace 'io.github.rostyslavseger.tvapp'
+    }}
+}}
+apply plugin: '\''com.android.application'\''
+android {{
+    namespace '\''io.github.rostyslavseger.tvapp'\''
     compileSdk 36
-    defaultConfig {
+    defaultConfig {{
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
         versionCode 3
         versionName "1.1.0"
-    }
-    buildTypes {
-        release {
+    }}
+    buildTypes {{
+        release {{
             minifyEnabled false
-        }
-    }
-    compileOptions {
+        }}
+    }}
+    compileOptions {{
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-    }
-}
-dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
-    implementation 'com.google.androidbrowserhelper:billing:1.0.0-alpha10'
-}
-EOF
+    }}
+}}
+dependencies {{
+    implementation '\''com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'\''
+    implementation '\''com.google.androidbrowserhelper:billing:1.0.0-alpha10'\''
+}}
+"""
+open("build.gradle", "w").write(gradle)
+'
 
 gradle wrapper --gradle-version 8.7
 ./gradlew bundleRelease --max-workers=2 --console=plain \
