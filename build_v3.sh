@@ -257,7 +257,6 @@ public class MainActivity extends LauncherActivity {
     }
 }
 EOF
-
 cat << 'EOF' > gradle.properties
 android.useAndroidX=true
 android.enableJetifier=true
@@ -271,11 +270,21 @@ EOF
 
 cat << 'EOF' > build.gradle
 buildscript {
-    repositories { google(); mavenCentral() }
-    dependencies { classpath 'com.android.tools.build:gradle:8.5.2' }
+    repositories {
+        google()
+        maven { url "https://google.com" }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.5.2'
+    }
 }
 allprojects {
-    repositories { google(); mavenCentral() }
+    repositories {
+        google()
+        maven { url "https://google.com" }
+        mavenCentral()
+    }
 }
 apply plugin: 'com.android.application'
 android {
@@ -288,15 +297,19 @@ android {
         versionCode 3
         versionName "1.1.0"
     }
-    buildTypes { release { minifyEnabled false } }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
 dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
-    implementation 'com.google.androidbrowserhelper:billing:1.0.0-alpha11'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'com.google.androidbrowserhelper:billing:1.0.0-alpha10'
 }
 EOF
 
