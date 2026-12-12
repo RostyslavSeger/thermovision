@@ -320,8 +320,7 @@ android {{
     }}
 }}
 dependencies {{
-    implementation '\''com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'\''
-    implementation '\''com.google.androidbrowserhelper:billing:1.0.0-alpha10'\''
+    implementation '\''com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'\''
     implementation '\''com.android.billingclient:billing:8.0.0'\''
 }}
 """
