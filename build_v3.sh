@@ -319,9 +319,10 @@ android {{
         targetCompatibility JavaVersion.VERSION_17
     }}
 }}
-dependencies {{
-    implementation '\''com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'\''
-    implementation '\''com.android.billingclient:billing:8.0.0'\''
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'com.android.billingclient:billing:8.0.0'
+}
 }}
 """
 open("build.gradle", "w").write(gradle)
