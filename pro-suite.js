@@ -5,7 +5,56 @@
     return T[l] || T.de;
   }
 
-  function injectUI() {
+  async function initGooglePlayBilling() {
+    if (!('getDigitalGoodsService' in window)) return;
+    try {
+      const svc = await window.getDigitalGoodsService('https://play.google.com/billing');
+      if (!svc) return;
+
+      const existing = await svc.listPurchases();
+      if (existing && existing.some(p => p.itemId === 'thermovision_pro')) {
+        if (typeof isPro !== 'undefined') isPro = true;
+        localStorage.setItem('tv_pro', '1');
+        if (typeof updateProUI === 'function') updateProUI();
+      }
+
+      const details = await svc.getDetails(['thermovision_pro']);
+      const priceTxt = (details && details[0] && details[0].price)
+        ? `${details[0].price.value} ${details[0].price.currency}`
+        : '4.99 € / 29.99 €';
+
+      const pkey = document.getElementById('pkey');
+      if (pkey && pkey.parentElement && !document.getElementById('gplay-sub-btn')) {
+        const subBox = document.createElement('div');
+        subBox.style.cssText = 'margin:10px 0;padding:10px;background:rgba(255,149,0,0.12);border:1px solid #ff9500;border-radius:10px;text-align:center;';
+        subBox.innerHTML = `<div style="font-size:12px;color:#ffcc00;font-weight:bold;margin-bottom:6px;">Google Play PRO (${priceTxt})</div>
+          <button id="gplay-sub-btn" style="width:100%;padding:11px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-weight:bold;font-size:13px;">⭐ SUBSCRIBE / ABO (GOOGLE PLAY)</button>`;
+        pkey.parentElement.insertBefore(subBox, pkey);
+
+        document.getElementById('gplay-sub-btn').onclick = async () => {
+          try {
+            const req = new PaymentRequest([{
+              supportedMethods: 'https://play.google.com/billing',
+              data: { sku: 'thermovision_pro' }
+            }]);
+            const resp = await req.show();
+            await resp.complete('success');
+            if (typeof isPro !== 'undefined') isPro = true;
+            localStorage.setItem('tv_pro', '1');
+            if (typeof updateProUI === 'function') updateProUI();
+            if (typeof cA === 'function') cA();
+            if (typeof cD === 'function') cD();
+            alert('ThermoVision PRO Activated!');
+          } catch (err) {
+            console.log('Billing:', err);
+          }
+        };
+      }
+    } catch (e) {
+      console.log('Digital Goods API:', e);
+    }
+  }
+    function injectUI() {
     const topBar = document.querySelector('#t1 .top');
     if (topBar && !document.getElementById('btn-guide')) {
       const gBtn = document.createElement('button');
@@ -43,7 +92,7 @@
         <div class="pl-row">
           <select id="pl-cam-src" class="pl-sel">
             <option value="live">📱 Phone Live Scanner</option>
-            <option value="usb">🔌 USB-C IR (Thermal Master P1 / InfiRay / Topdon)</option>
+            <option value="usb">🔌 USB-C IR Live (Thermal Master P1)</option>
             <option value="file">📂 Imported IR Photo (P1 / FLIR / HIKMICRO)</option>
           </select>
         </div>
@@ -66,7 +115,7 @@
         <div class="pl-cmp" id="pl-cmp" style="display:none"><img id="pl-i1"><img id="pl-i2"></div>
       </div>`;
     document.body.appendChild(lMod);
-    initLabCanvas(); applyLang();
+    initLabCanvas(); applyLang(); initGooglePlayBilling();
   }
 
   function applyLang() {
@@ -95,33 +144,44 @@
     if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { openPro(); return; }
     applyLang(); document.getElementById('pro-lab-modal').style.display = 'flex';
   }
-
-  function initLabCanvas() {
+      function initLabCanvas() {
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
-    let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, maxHold = null, pins = [];
+    let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, usbMode = false, maxHold = null, pins = [];
+    const usbImg = new Image();
+    usbImg.crossOrigin = 'anonymous';
+    let usbBusy = false;
+
+    setInterval(() => {
+      if (!usbMode || usbBusy || document.getElementById('pro-lab-modal').style.display !== 'flex') return;
+      usbBusy = true;
+      usbImg.onload = () => { loadedImg = usbImg; usbBusy = false; };
+      usbImg.onerror = () => { usbBusy = false; };
+      usbImg.src = 'http://127.0.0' + Date.now();
+    }, 90);
 
     document.getElementById('pl-rot').onclick = function() {
-      flip180 = !flip180;
-      this.classList.toggle('act', flip180);
+      flip180 = !flip180; this.classList.toggle('act', flip180);
     };
 
     document.getElementById('pl-cam-src').onchange = async e => {
+      usbMode = (e.target.value === 'usb');
       if (e.target.value === 'live') { loadedImg = null; maxHold = null; }
       else if (e.target.value === 'file') { document.getElementById('pl-file').click(); }
-      else if (e.target.value === 'usb') {
-        if (navigator.usb) {
-          try {
-            const dev = await navigator.usb.requestDevice({ filters: [] });
-            alert('USB-IR: ' + (dev.productName || 'Thermal Master P1'));
-          } catch (err) {}
+      else if (usbMode) {
+        maxHold = null;
+        try {
+          const r = await fetch('http://127.0.0');
+          const st = await r.text();
+          if (!st.startsWith('CONNECTED')) document.getElementById('pl-file').click();
+        } catch (err) {
+          document.getElementById('pl-file').click();
         }
-        document.getElementById('pl-file').click();
       }
     };
 
     document.getElementById('pl-file').onchange = e => {
       const f = e.target.files[0]; if (!f) return;
-      document.getElementById('pl-cam-src').value = 'file';
+      usbMode = false; document.getElementById('pl-cam-src').value = 'file';
       const im = new Image(); im.onload = () => { loadedImg = im; maxHold = null; c.width = im.width; c.height = im.height; };
       im.src = URL.createObjectURL(f);
     };
@@ -179,3 +239,4 @@
     document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
   });
 })();
+                                                                                                                                                                                                
