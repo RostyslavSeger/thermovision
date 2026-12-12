@@ -279,54 +279,50 @@ cat << 'EOF' > settings.gradle
 rootProject.name = "twa"
 EOF
 
-python3 -c '
-maven_url = "https://maven" + ".google.com"
-gradle = f"""buildscript {{
-    repositories {{
+cat << 'EOF' > build.gradle
+buildscript {
+    repositories {
         google()
-        maven {{ url "{maven_url}" }}
+        maven { url "https://google.com" }
         mavenCentral()
-    }}
-    dependencies {{
-        classpath '\''com.android.tools.build:gradle:8.5.2'\''
-    }}
-}}
-allprojects {{
-    repositories {{
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.5.2'
+    }
+}
+allprojects {
+    repositories {
         google()
-        maven {{ url "{maven_url}" }}
+        maven { url "https://google.com" }
         mavenCentral()
-    }}
-}}
-apply plugin: '\''com.android.application'\''
-android {{
-    namespace '\''io.github.rostyslavseger.tvapp'\''
+    }
+}
+apply plugin: 'com.android.application'
+android {
+    namespace 'io.github.rostyslavseger.tvapp'
     compileSdk 36
-    defaultConfig {{
+    defaultConfig {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
         versionCode 5
         versionName "1.1.2"
-    }}
-    buildTypes {{
-        release {{
+    }
+    buildTypes {
+        release {
             minifyEnabled false
-        }}
-    }}
-    compileOptions {{
+        }
+    }
+    compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-    }}
-}}
+    }
+}
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
     implementation 'com.android.billingclient:billing:8.0.0'
 }
-}}
-"""
-open("build.gradle", "w").write(gradle)
-'
+EOF
 
 gradle wrapper --gradle-version 8.7
 ./gradlew bundleRelease --max-workers=2 --console=plain \
