@@ -303,8 +303,8 @@ android {{
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 3
-        versionName "1.1.0"
+        versionCode 4
+        versionName "1.1.1"
     }}
     buildTypes {{
         release {{
@@ -319,6 +319,7 @@ android {{
 dependencies {{
     implementation '\''com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'\''
     implementation '\''com.google.androidbrowserhelper:billing:1.0.0-alpha10'\''
+    implementation '\''com.android.billingclient:billing:8.0.0'\''
 }}
 """
 open("build.gradle", "w").write(gradle)
