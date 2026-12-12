@@ -7,19 +7,14 @@ if [ ! -f "$GITHUB_WORKSPACE/release.keystore" ]; then
 fi
 
 mkdir -p twa/src/main/res/drawable
+mkdir -p twa/src/main/res/mipmap-xxxhdpi
 mkdir -p twa/src/main/res/xml
 mkdir -p twa/src/main/java/io/github/rostyslavseger/tvapp
-cd twa
 
-python3 -c '
-import zlib, struct
-w, h = 512, 512
-raw = b"".join(b"\x00" + b"\xff\x55\x00\xff" * w for _ in range(h))
-def chunk(t, d):
-    return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-open("src/main/res/drawable/ic_launcher.png", "wb").write(png)
-'
+cp "$GITHUB_WORKSPACE/icon-512.png" twa/src/main/res/drawable/ic_launcher.png
+cp "$GITHUB_WORKSPACE/icon-512.png" twa/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
+cd twa
 
 python3 -c '
 xml = """<?xml version="1.0" encoding="utf-8"?>
@@ -49,7 +44,7 @@ manifest = f"""<?xml version="1.0" encoding="utf-8"?>
 
     <application
         android:allowBackup="true"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:label="ThermoVision PRO"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
@@ -129,100 +124,108 @@ public class MainActivity extends LauncherActivity {
     private volatile byte[] latestJpeg = null;
     private volatile String usbStatus = "DISCONNECTED";
     private ServerSocket httpServer;
-    private boolean running = true;
+    private volatile boolean running = true;
 
     private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            String action = intent.getAction();
-            if (ACTION_USB_PERMISSION.equals(action)) {
-                UsbDevice device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-                if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false) && device != null) {
-                    startThermalReader(device);
+            try {
+                String action = intent.getAction();
+                if (ACTION_USB_PERMISSION.equals(action)) {
+                    UsbDevice device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                    if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false) && device != null) {
+                        startThermalReader(device);
+                    }
+                } else if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action)) {
+                    checkUsbDevices();
                 }
-            } else if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action)) {
-                checkUsbDevices();
-            }
+            } catch (Throwable ignored) {}
         }
     };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        IntentFilter filter = new IntentFilter(ACTION_USB_PERMISSION);
-        filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(usbReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            registerReceiver(usbReceiver, filter);
-        }
-        startLocalBridgeServer();
-        checkUsbDevices();
+        try {
+            IntentFilter filter = new IntentFilter(ACTION_USB_PERMISSION);
+            filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(usbReceiver, filter, Context.RECEIVER_EXPORTED);
+            } else {
+                registerReceiver(usbReceiver, filter);
+            }
+            startLocalBridgeServer();
+            checkUsbDevices();
+        } catch (Throwable ignored) {}
     }
 
     private void checkUsbDevices() {
-        UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
-        if (manager == null) return;
-        HashMap<String, UsbDevice> deviceList = manager.getDeviceList();
-        for (UsbDevice device : deviceList.values()) {
-            if ((device.getVendorId() == 0x3474 && device.getProductId() == 0x45c2) || device.getInterfaceCount() > 0) {
-                if (manager.hasPermission(device)) {
-                    startThermalReader(device);
-                } else {
-                    int flags = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
-                    PendingIntent pi = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), flags);
-                    manager.requestPermission(device, pi);
+        try {
+            UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
+            if (manager == null) return;
+            HashMap<String, UsbDevice> deviceList = manager.getDeviceList();
+            for (UsbDevice device : deviceList.values()) {
+                if ((device.getVendorId() == 0x3474 && device.getProductId() == 0x45c2) || device.getInterfaceCount() > 0) {
+                    if (manager.hasPermission(device)) {
+                        startThermalReader(device);
+                    } else {
+                        int flags = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+                        PendingIntent pi = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), flags);
+                        manager.requestPermission(device, pi);
+                    }
+                    break;
                 }
-                break;
             }
-        }
+        } catch (Throwable ignored) {}
     }
 
     private void startThermalReader(final UsbDevice device) {
         usbStatus = "CONNECTED:" + device.getProductName();
         new Thread(() -> {
-            UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
-            UsbDeviceConnection conn = manager.openDevice(device);
-            if (conn == null) return;
-            UsbInterface videoIface = null;
-            UsbEndpoint inEp = null;
-            for (int i = 0; i < device.getInterfaceCount(); i++) {
-                UsbInterface iface = device.getInterface(i);
-                for (int j = 0; j < iface.getEndpointCount(); j++) {
-                    UsbEndpoint ep = iface.getEndpoint(j);
-                    if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getMaxPacketSize() >= 64) {
-                        videoIface = iface;
-                        inEp = ep;
-                        break;
-                    }
-                }
-                if (inEp != null) break;
-            }
-            if (videoIface == null || inEp == null) return;
-            conn.claimInterface(videoIface, true);
-            byte[] buf = new byte[77440];
-            int w = 160, h = 120;
-            Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            while (running) {
-                int len = conn.bulkTransfer(inEp, buf, buf.length, 500);
-                if (len >= w * h * 2) {
-                    int offset = len >= 77440 ? 1280 : 0;
-                    for (int y = 0; y < h; y++) {
-                        for (int x = 0; x < w; x++) {
-                            int idx = offset + (y * w + x) * 2;
-                            if (idx + 1 < len) {
-                                int val = ((buf[idx + 1] & 0xFF) << 8) | (buf[idx] & 0xFF);
-                                int norm = Math.min(255, Math.max(0, (val - 26000) / 25));
-                                bmp.setPixel(x, y, Color.rgb(norm, Math.max(0, 255 - Math.abs(norm - 128) * 2), 255 - norm));
-                            }
+            try {
+                UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
+                UsbDeviceConnection conn = manager.openDevice(device);
+                if (conn == null) return;
+                UsbInterface videoIface = null;
+                UsbEndpoint inEp = null;
+                for (int i = 0; i < device.getInterfaceCount(); i++) {
+                    UsbInterface iface = device.getInterface(i);
+                    for (int j = 0; j < iface.getEndpointCount(); j++) {
+                        UsbEndpoint ep = iface.getEndpoint(j);
+                        if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getMaxPacketSize() >= 64) {
+                            videoIface = iface;
+                            inEp = ep;
+                            break;
                         }
                     }
-                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                    bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos);
-                    latestJpeg = baos.toByteArray();
+                    if (inEp != null) break;
                 }
-            }
-            conn.close();
+                if (videoIface == null || inEp == null) return;
+                conn.claimInterface(videoIface, true);
+                byte[] buf = new byte[77440];
+                int w = 160, h = 120;
+                Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                while (running) {
+                    int len = conn.bulkTransfer(inEp, buf, buf.length, 500);
+                    if (len >= w * h * 2) {
+                        int offset = len >= 77440 ? 1280 : 0;
+                        for (int y = 0; y < h; y++) {
+                            for (int x = 0; x < w; x++) {
+                                int idx = offset + (y * w + x) * 2;
+                                if (idx + 1 < len) {
+                                    int val = ((buf[idx + 1] & 0xFF) << 8) | (buf[idx] & 0xFF);
+                                    int norm = Math.min(255, Math.max(0, (val - 26000) / 25));
+                                    bmp.setPixel(x, y, Color.rgb(norm, Math.max(0, 255 - Math.abs(norm - 128) * 2), 255 - norm));
+                                }
+                            }
+                        }
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos);
+                        latestJpeg = baos.toByteArray();
+                    }
+                }
+                conn.close();
+            } catch (Throwable ignored) {}
         }).start();
     }
 
@@ -234,7 +237,7 @@ public class MainActivity extends LauncherActivity {
                     Socket client = httpServer.accept();
                     handleClient(client);
                 }
-            } catch (Exception ignored) {}
+            } catch (Throwable ignored) {}
         }).start();
     }
 
@@ -254,13 +257,13 @@ public class MainActivity extends LauncherActivity {
             }
             out.flush();
             s.close();
-        } catch (Exception ignored) {}
+        } catch (Throwable ignored) {}
     }
 
     @Override
     protected void onDestroy() {
         running = false;
-        try { unregisterReceiver(usbReceiver); if (httpServer != null) httpServer.close(); } catch (Exception ignored) {}
+        try { unregisterReceiver(usbReceiver); if (httpServer != null) httpServer.close(); } catch (Throwable ignored) {}
         super.onDestroy();
     }
 }
@@ -303,8 +306,8 @@ android {{
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 4
-        versionName "1.1.1"
+        versionCode 5
+        versionName "1.1.2"
     }}
     buildTypes {{
         release {{
