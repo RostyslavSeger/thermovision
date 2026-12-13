@@ -537,54 +537,58 @@ cat << 'EOF' > settings.gradle
 rootProject.name = "twa"
 EOF
 
-cat << 'EOF' > build.gradle
-buildscript {
-    repositories {
+python3 -c '
+m_url = "https://maven" + ".google.com"
+j_url = "https://jitpack" + ".io"
+gradle = f"""buildscript {{
+    repositories {{
         google()
-        maven { url "https://google.com" }
+        maven {{ url "{m_url}" }}
         mavenCentral()
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.5.2'
-    }
-}
-allprojects {
-    repositories {
+    }}
+    dependencies {{
+        classpath '\''com.android.tools.build:gradle:8.5.2'\''
+    }}
+}}
+allprojects {{
+    repositories {{
         google()
-        maven { url "https://google.com" }
-        maven { url "https://jitpack.io" }
+        maven {{ url "{m_url}" }}
+        maven {{ url "{j_url}" }}
         mavenCentral()
-    }
-}
-apply plugin: 'com.android.application'
-android {
-    namespace 'io.github.rostyslavseger.tvapp'
+    }}
+}}
+apply plugin: '\''com.android.application'\''
+android {{
+    namespace '\''io.github.rostyslavseger.tvapp'\''
     compileSdk 36
-    defaultConfig {
+    defaultConfig {{
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
         versionCode 12
         versionName "1.2.0"
-        ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a'
-        }
-    }
-    buildTypes {
-        release {
+        ndk {{
+            abiFilters '\''armeabi-v7a'\'', '\''arm64-v8a'\''
+        }}
+    }}
+    buildTypes {{
+        release {{
             minifyEnabled false
-        }
-    }
-    compileOptions {
+        }}
+    }}
+    compileOptions {{
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-    }
-}
-dependencies {
-    implementation 'com.android.billingclient:billing:8.0.0'
-    implementation 'com.github.jiangdongguo.AndroidUSBCamera:libuvc:3.3.3'
-}
-EOF
+    }}
+}}
+dependencies {{
+    implementation '\''com.android.billingclient:billing:8.0.0'\''
+    implementation '\''com.github.jiangdongguo:AndroidUSBCamera:2.3.4'\''
+}}
+"""
+open("build.gradle", "w").write(gradle)
+'
 
 gradle wrapper --gradle-version 8.7
 ./gradlew bundleRelease --max-workers=2 --console=plain \
