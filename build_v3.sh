@@ -174,7 +174,7 @@ public class MainActivity extends Activity {
             checkUsbDevices();
         } catch (Throwable ignored) {}
 
-        String appUrl = "https://" + "rostyslavseger.github.io" + "/thermovision/";
+        String appUrl = "https://" + "rostyslavseger" + ".github.io" + "/thermovision/";
         webView.loadUrl(appUrl);
     }
 
@@ -231,7 +231,8 @@ public class MainActivity extends Activity {
         QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
             .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
                 .setProductId("thermovision_pro").setProductType(BillingClient.ProductType.SUBS).build())).build();
-        billingClient.queryProductDetailsAsync(params, (res, list) -> {
+        billingClient.queryProductDetailsAsync(params, (res, result) -> {
+            List<ProductDetails> list = result != null ? result.getProductDetailsList() : null;
             if (list != null && !list.isEmpty()) {
                 ProductDetails pd = list.get(0);
                 String token = pd.getSubscriptionOfferDetails() != null && !pd.getSubscriptionOfferDetails().isEmpty()
@@ -361,7 +362,7 @@ cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
-        maven { url "https://google.com" }
+        maven { url "https://maven.google.com" }
         mavenCentral()
     }
     dependencies {
@@ -371,7 +372,7 @@ buildscript {
 allprojects {
     repositories {
         google()
-        maven { url "https://google.com" }
+        maven { url "https://maven.google.com" }
         mavenCentral()
     }
 }
