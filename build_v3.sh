@@ -267,8 +267,7 @@ public class MainActivity extends Activity {
         }
         super.onActivityResult(req, res, data);
     }
-
-    private void checkUsbDevices() {
+        private void checkUsbDevices() {
         try {
             UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
             if (manager == null) return;
@@ -286,46 +285,105 @@ public class MainActivity extends Activity {
     }
 
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "CONNECTED:" + device.getProductName();
+        usbStatus = "CONNECTED:" + device.getProductName() + " (Init UVC...)";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
                 UsbDeviceConnection conn = manager.openDevice(device);
-                if (conn == null) return;
-                UsbInterface videoIface = null; UsbEndpoint inEp = null;
+                if (conn == null) { usbStatus = "ERR:openDevice null"; return; }
+
+                UsbInterface streamIface = null;
+                UsbEndpoint inEp = null;
+                int bestAlt = -1;
+
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
-                        if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getMaxPacketSize() >= 64) { videoIface = iface; inEp = ep; break; }
-                    }
-                    if (inEp != null) break;
-                }
-                if (videoIface == null || inEp == null) return;
-                conn.claimInterface(videoIface, true);
-                byte[] buf = new byte[77440]; int w = 160, h = 120;
-                Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                while (running) {
-                    int len = conn.bulkTransfer(inEp, buf, buf.length, 500);
-                    if (len >= w * h * 2) {
-                        int offset = len >= 77440 ? 1280 : 0;
-                        for (int y = 0; y < h; y++) {
-                            for (int x = 0; x < w; x++) {
-                                int idx = offset + (y * w + x) * 2;
-                                if (idx + 1 < len) {
-                                    int val = ((buf[idx + 1] & 0xFF) << 8) | (buf[idx] & 0xFF);
-                                    int norm = Math.min(255, Math.max(0, (val - 26000) / 25));
-                                    bmp.setPixel(x, y, Color.rgb(norm, Math.max(0, 255 - Math.abs(norm - 128) * 2), 255 - norm));
-                                }
+                        if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getMaxPacketSize() >= 64) {
+                            if (iface.getAlternateSetting() >= bestAlt) {
+                                bestAlt = iface.getAlternateSetting();
+                                streamIface = iface;
+                                inEp = ep;
                             }
                         }
-                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                        bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos);
-                        latestJpeg = baos.toByteArray();
+                    }
+                }
+
+                if (streamIface == null || inEp == null) {
+                    usbStatus = "ERR:No IN endpoint (" + device.getInterfaceCount() + " ifaces)";
+                    return;
+                }
+
+                conn.claimInterface(streamIface, true);
+                if (streamIface.getAlternateSetting() > 0) {
+                    conn.setInterface(streamIface);
+                }
+
+                int vsIfaceId = streamIface.getId();
+                byte[] probe = new byte[26];
+                probe[0] = 0x01;
+                probe[2] = 0x01;
+                probe[3] = 0x01;
+                probe[4] = (byte) 0x80; probe[5] = 0x1A; probe[6] = 0x06; probe[7] = 0x00;
+
+                int c1 = conn.controlTransfer(0x21, 0x01, 0x0100, vsIfaceId, probe, probe.length, 1000);
+                conn.controlTransfer(0xA1, 0x81, 0x0100, vsIfaceId, probe, probe.length, 1000);
+                int c2 = conn.controlTransfer(0x21, 0x01, 0x0200, vsIfaceId, probe, probe.length, 1000);
+
+                usbStatus = "CONNECTED:" + device.getProductName() + " | EP:" + inEp.getType() + "/" + inEp.getMaxPacketSize() + " | C:" + c1 + "/" + c2;
+                                int w = 256, h = 192;
+                byte[] pkt = new byte[Math.max(inEp.getMaxPacketSize(), 4096)];
+                ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(w * h * 2 + 4096);
+                Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                int[] pixels = new int[w * h];
+                long totalBytes = 0;
+
+                while (running) {
+                    int len = conn.bulkTransfer(inEp, pkt, pkt.length, 400);
+                    if (len > 2) {
+                        totalBytes += len;
+                        int hdrLen = pkt[0] & 0xFF;
+                        int flags = pkt[1] & 0xFF;
+                        if (hdrLen >= 2 && hdrLen <= 12 && len > hdrLen) {
+                            frameBuf.write(pkt, hdrLen, len - hdrLen);
+                        } else if (len >= w * h * 2) {
+                            frameBuf.reset();
+                            frameBuf.write(pkt, 0, len);
+                        }
+
+                        if ((flags & 0x02) != 0 || frameBuf.size() >= w * h * 2) {
+                            byte[] raw = frameBuf.toByteArray();
+                            frameBuf.reset();
+                            if (raw.length >= 160 * 120 * 2) {
+                                int fw = raw.length >= 256 * 192 * 2 ? 256 : 160;
+                                int fh = raw.length >= 256 * 192 * 2 ? 192 : 120;
+                                if (bmp.getWidth() != fw) {
+                                    bmp = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888);
+                                    pixels = new int[fw * fh];
+                                }
+                                int count = Math.min(fw * fh, raw.length / 2);
+                                for (int k = 0; k < count; k++) {
+                                    int yVal = raw[k * 2] & 0xFF;
+                                    int r = Math.min(255, Math.max(0, (int)(yVal * 1.6)));
+                                    int g = Math.min(255, Math.max(0, (yVal - 80) * 2));
+                                    int b = Math.max(0, 220 - Math.abs(yVal - 90) * 2);
+                                    pixels[k] = Color.rgb(r, g, b);
+                                }
+                                bmp.setPixels(pixels, 0, fw, 0, 0, fw, fh);
+                                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                                bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos);
+                                latestJpeg = baos.toByteArray();
+                            }
+                        }
+                    } else {
+                        usbStatus = "CONNECTED:" + device.getProductName() + " | EP:" + inEp.getType() + " | B:" + totalBytes + " | R:" + len;
                     }
                 }
                 conn.close();
-            } catch (Throwable ignored) {}
+            } catch (Throwable t) {
+                usbStatus = "USB ERR: " + t.getMessage();
+            }
         }).start();
     }
 
@@ -376,7 +434,7 @@ cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
-        maven { url "https://maven.google.com" }
+        maven { url "https://google.com" }
         mavenCentral()
     }
     dependencies {
@@ -386,7 +444,7 @@ buildscript {
 allprojects {
     repositories {
         google()
-        maven { url "https://maven.google.com" }
+        maven { url "https://google.com" }
         mavenCentral()
     }
 }
@@ -398,8 +456,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 8
-        versionName "1.1.5"
+        versionCode 9
+        versionName "1.1.6"
     }
     buildTypes {
         release {
