@@ -20,6 +20,8 @@ python3 -c '
 xml = """<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <usb-device vendor-id="13428" product-id="17858" />
+    <usb-device vendor-id="13428" />
+    <usb-device class="255" />
     <usb-device class="14" subclass="1" />
     <usb-device class="239" subclass="2" />
 </resources>
@@ -272,7 +274,7 @@ public class MainActivity extends Activity {
             UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
             if (manager == null) return;
             for (UsbDevice device : manager.getDeviceList().values()) {
-                if ((device.getVendorId() == 0x3474 && device.getProductId() == 0x45c2) || device.getInterfaceCount() > 0) {
+                if ((device.getVendorId() == 0x3474) || device.getInterfaceCount() > 0) {
                     if (manager.hasPermission(device)) startThermalReader(device);
                     else {
                         int flags = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
@@ -285,77 +287,77 @@ public class MainActivity extends Activity {
     }
 
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "CONNECTED:" + device.getProductName() + " (UVC Negotiate...)";
+        usbStatus = "CONNECTED:" + device.getProductName() + " (Init Tiny1C/UVC...)";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
                 UsbDeviceConnection conn = manager.openDevice(device);
                 if (conn == null) { usbStatus = "ERR:openDevice null"; return; }
 
-                UsbInterface streamIface = null;
-                UsbEndpoint inEp = null;
-                StringBuilder epInfo = new StringBuilder();
+                // Захватываем все интерфейсы (I0 командный, I1 видеопоток для Tiny1-C class 255)
+                List<UsbEndpoint> bulkIns = new ArrayList<>();
+                List<UsbEndpoint> bulkOuts = new ArrayList<>();
+                UsbInterface uvcIface = null;
+                UsbEndpoint uvcIn = null;
 
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
+                    conn.claimInterface(iface, true);
+                    if (iface.getAlternateSetting() > 0) conn.setInterface(iface);
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
-                        if (ep.getDirection() == UsbConstants.USB_DIR_IN) {
-                            epInfo.append("I").append(iface.getId()).append(":c").append(iface.getInterfaceClass())
-                                  .append("/t").append(ep.getType()).append("/s").append(ep.getMaxPacketSize()).append(" ");
-                            if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK && ep.getMaxPacketSize() >= 64) {
-                                if (streamIface == null || iface.getInterfaceClass() == 14) {
-                                    streamIface = iface;
-                                    inEp = ep;
-                                }
+                        if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK) {
+                            if (ep.getDirection() == UsbConstants.USB_DIR_IN) {
+                                bulkIns.add(ep);
+                                if (iface.getInterfaceClass() == 14) { uvcIface = iface; uvcIn = ep; }
+                            } else {
+                                bulkOuts.add(ep);
                             }
                         }
                     }
                 }
 
-                if (streamIface == null || inEp == null) {
-                    usbStatus = "ERR:No Bulk IN [" + epInfo + "]";
+                if (bulkIns.isEmpty()) {
+                    usbStatus = "ERR:No Bulk IN (" + device.getInterfaceCount() + " ifaces)";
                     return;
                 }
 
-                conn.claimInterface(streamIface, true);
-                if (streamIface.getAlternateSetting() > 0) {
-                    conn.setInterface(streamIface);
-                }
+                boolean isVendorTiny1C = (device.getInterface(0).getInterfaceClass() == 255 || device.getVendorId() == 0x3474);
+                UsbEndpoint videoIn = (isVendorTiny1C && bulkIns.size() > 1) ? bulkIns.get(1) : (uvcIn != null ? uvcIn : bulkIns.get(0));
+                UsbEndpoint cmdOut = !bulkOuts.isEmpty() ? bulkOuts.get(0) : null;
 
-                int vsId = streamIface.getId();
-                byte[] probe = new byte[26];
-                // 1. Читаем заводской дефолт камеры через GET_DEF (0x87) или GET_CUR (0x81)
-                int gDef = conn.controlTransfer(0xA1, 0x87, 0x0100, vsId, probe, 26, 1000);
-                if (gDef < 26) {
-                    gDef = conn.controlTransfer(0xA1, 0x81, 0x0100, vsId, probe, 26, 1000);
-                }
-                if (gDef < 26) {
-                    probe[0] = 0x01; probe[2] = 0x01; probe[3] = 0x01;
-                    probe[4] = (byte) 0x80; probe[5] = 0x1A; probe[6] = 0x06; probe[7] = 0x00;
-                }
-
-                int c1 = conn.controlTransfer(0x21, 0x01, 0x0100, vsId, probe, 26, 1000);
-                conn.controlTransfer(0xA1, 0x81, 0x0100, vsId, probe, 26, 1000);
-                int c2 = conn.controlTransfer(0x21, 0x01, 0x0200, vsId, probe, 26, 1000);
-
-                // Если камера отклонила (c2 < 0), перебираем формат 1..2 и кадр 1..3
-                if (c2 < 0) {
-                    for (int fmt = 1; fmt <= 2 && c2 < 0; fmt++) {
-                        for (int frm = 1; frm <= 3 && c2 < 0; frm++) {
-                            Arrays.fill(probe, (byte) 0);
-                            probe[0] = 0x01; probe[2] = (byte) fmt; probe[3] = (byte) frm;
-                            probe[4] = (byte) 0x80; probe[5] = 0x1A; probe[6] = 0x06; probe[7] = 0x00;
-                            c1 = conn.controlTransfer(0x21, 0x01, 0x0100, vsId, probe, 26, 500);
-                            conn.controlTransfer(0xA1, 0x81, 0x0100, vsId, probe, 26, 500);
-                            c2 = conn.controlTransfer(0x21, 0x01, 0x0200, vsId, probe, 26, 500);
-                        }
+                if (isVendorTiny1C) {
+                    // Последовательность инициализации и запуска потока InfiRay Tiny1-C / Thermal Master P1 (256x192)
+                    byte[] dummy = new byte[64];
+                    conn.controlTransfer(0xC1, 0x01, 0x0000, 0, dummy, 8, 500);
+                    // Команда пробуждения сенсора и запуска Y16/256x192 видеопотока Tiny1-C
+                    byte[] wakeCmd = new byte[]{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+                    conn.controlTransfer(0x41, 0x01, 0x0001, 0, wakeCmd, 8, 500);
+                    conn.controlTransfer(0x41, 0x02, 0x0001, 0, wakeCmd, 8, 500);
+                    // Стандартный 24-байтный пакет Tiny1-C START_PREVIEW (cmd 0x0401 / 0x0101, 256x192)
+                    byte[] startPreview = new byte[]{
+                        0x14, 0x00, 0x00, 0x00, 0x01, 0x04, 0x00, 0x00,
+                        0x00, 0x01, (byte)0xC0, 0x00, 0x01, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+                    };
+                    conn.controlTransfer(0x41, 0x04, 0x0001, 0, startPreview, startPreview.length, 500);
+                    if (cmdOut != null) {
+                        conn.bulkTransfer(cmdOut, startPreview, startPreview.length, 300);
                     }
+                    usbStatus = "Tiny1C[I" + (bulkIns.size() > 1 ? 1 : 0) + "] Start...";
+                } else if (uvcIface != null) {
+                    int vsId = uvcIface.getId();
+                    byte[] probe = new byte[26];
+                    if (conn.controlTransfer(0xA1, 0x87, 0x0100, vsId, probe, 26, 1000) < 26) {
+                        probe[0] = 0x01; probe[2] = 0x01; probe[3] = 0x01;
+                        probe[4] = (byte)0x80; probe[5] = 0x1A; probe[6] = 0x06;
+                    }
+                    conn.controlTransfer(0x21, 0x01, 0x0100, vsId, probe, 26, 1000);
+                    conn.controlTransfer(0x21, 0x01, 0x0200, vsId, probe, 26, 1000);
+                    usbStatus = "UVC[I" + vsId + "] Start...";
                 }
-
-                usbStatus = "P1[" + epInfo.toString().trim() + "] G:" + gDef + " C:" + c1 + "/" + c2;
                                 int w = 256, h = 192;
-                int xferSize = Math.max(inEp.getMaxPacketSize() * 16, 16384);
+                int xferSize = 16384;
                 byte[] pkt = new byte[xferSize];
                 ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(256 * 256 * 2);
                 Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -363,43 +365,44 @@ public class MainActivity extends Activity {
                 long totalBytes = 0;
 
                 while (running) {
-                    int len = conn.bulkTransfer(inEp, pkt, pkt.length, 400);
-                    if (len > 2) {
+                    int len = conn.bulkTransfer(videoIn, pkt, pkt.length, 400);
+                    if (len > 0) {
                         totalBytes += len;
-                        int hdrLen = pkt[0] & 0xFF;
-                        int flags = pkt[1] & 0xFF;
-                        if (hdrLen >= 2 && hdrLen <= 12 && (pkt[1] & 0x80) != 0 && len > hdrLen) {
-                            frameBuf.write(pkt, hdrLen, len - hdrLen);
-                        } else {
-                            frameBuf.write(pkt, 0, len);
-                        }
-
-                        if (((flags & 0x02) != 0 && hdrLen <= 12) || frameBuf.size() >= 256 * 192 * 2) {
+                        frameBuf.write(pkt, 0, len);
+                        if (frameBuf.size() >= 256 * 192 * 2) {
                             byte[] raw = frameBuf.toByteArray();
                             frameBuf.reset();
-                            if (raw.length >= 160 * 120 * 2) {
-                                int fw = raw.length >= 256 * 192 * 2 ? 256 : 160;
-                                int fh = raw.length >= 256 * 192 * 2 ? 192 : 120;
-                                if (bmp.getWidth() != fw) {
-                                    bmp = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888);
-                                    pixels = new int[fw * fh];
+                            int offset = raw.length > 256 * 192 * 2 ? (raw.length - 256 * 192 * 2) : 0;
+                            int minV = 65535, maxV = 0;
+                            for (int k = 0; k < w * h; k++) {
+                                int idx = offset + k * 2;
+                                int v = ((raw[idx + 1] & 0xFF) << 8) | (raw[idx] & 0xFF);
+                                if (v > 100 && v < 65000) {
+                                    if (v < minV) minV = v;
+                                    if (v > maxV) maxV = v;
                                 }
-                                int count = Math.min(fw * fh, raw.length / 2);
-                                for (int k = 0; k < count; k++) {
-                                    int yVal = raw[k * 2] & 0xFF;
-                                    int r = Math.min(255, Math.max(0, (int)(yVal * 1.6)));
-                                    int g = Math.min(255, Math.max(0, (yVal - 80) * 2));
-                                    int b = Math.max(0, 220 - Math.abs(yVal - 90) * 2);
-                                    pixels[k] = Color.rgb(r, g, b);
-                                }
-                                bmp.setPixels(pixels, 0, fw, 0, 0, fw, fh);
-                                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                                bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos);
-                                latestJpeg = baos.toByteArray();
                             }
+                            int span = Math.max(1, maxV - minV);
+                            for (int k = 0; k < w * h; k++) {
+                                int idx = offset + k * 2;
+                                int v = ((raw[idx + 1] & 0xFF) << 8) | (raw[idx] & 0xFF);
+                                int norm = Math.min(255, Math.max(0, ((v - minV) * 255) / span));
+                                int r = Math.min(255, Math.max(0, (int)(norm * 1.5)));
+                                int g = Math.min(255, Math.max(0, (norm - 90) * 2));
+                                int b = Math.max(0, 220 - Math.abs(norm - 85) * 2);
+                                pixels[k] = Color.rgb(r, g, b);
+                            }
+                            bmp.setPixels(pixels, 0, w, 0, 0, w, h);
+                            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                            bmp.compress(Bitmap.CompressFormat.JPEG, 88, baos);
+                            latestJpeg = baos.toByteArray();
                         }
                     } else {
-                        usbStatus = "P1[" + epInfo.toString().trim() + "] G:" + gDef + " C:" + c1 + "/" + c2 + " B:" + totalBytes + " R:" + len;
+                        // Если второй интерфейс молчит, пробуем первый
+                        if (isVendorTiny1C && bulkIns.size() > 1 && totalBytes == 0) {
+                            videoIn = (videoIn == bulkIns.get(1)) ? bulkIns.get(0) : bulkIns.get(1);
+                        }
+                        usbStatus = "P1[c" + device.getInterface(0).getInterfaceClass() + "/ins:" + bulkIns.size() + "] B:" + totalBytes + " R:" + len;
                     }
                 }
                 conn.close();
@@ -421,6 +424,9 @@ public class MainActivity extends Activity {
     private void handleClient(Socket s) {
         try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream())); OutputStream out = s.getOutputStream()) {
             String line = in.readLine();
+            if (line != null && line.contains("/refresh")) {
+                checkUsbDevices();
+            }
             if (line != null && line.contains("/frame.jpg") && latestJpeg != null) {
                 out.write(("HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: image/jpeg\r\nContent-Length: " + latestJpeg.length + "\r\n\r\n").getBytes());
                 out.write(latestJpeg);
@@ -456,7 +462,7 @@ cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
-        maven { url "https://maven.google.com" }
+        maven { url "https://google.com" }
         mavenCentral()
     }
     dependencies {
@@ -466,7 +472,7 @@ buildscript {
 allprojects {
     repositories {
         google()
-        maven { url "https://maven.google.com" }
+        maven { url "https://google.com" }
         mavenCentral()
     }
 }
@@ -478,8 +484,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 10
-        versionName "1.1.7"
+        versionCode 11
+        versionName "1.1.8"
     }
     buildTypes {
         release {
