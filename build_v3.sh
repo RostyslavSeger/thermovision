@@ -283,7 +283,7 @@ cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
-        maven { url "https://google.com" }
+        maven { url "https://maven.google.com" }
         mavenCentral()
     }
     dependencies {
@@ -293,7 +293,7 @@ buildscript {
 allprojects {
     repositories {
         google()
-        maven { url "https://google.com" }
+        maven { url "https://maven.google.com" }
         mavenCentral()
     }
 }
@@ -305,8 +305,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 5
-        versionName "1.1.2"
+        versionCode 6
+        versionName "1.1.3"
     }
     buildTypes {
         release {
