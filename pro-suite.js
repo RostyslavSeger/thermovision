@@ -1,31 +1,79 @@
 (function() {
+  const CSS = `
+    #guide-modal, #pro-lab-modal {
+      display: none; position: fixed; inset: 0; z-index: 99999;
+      background: #070b14; color: #f8fafc; flex-direction: column;
+      overflow-y: auto; padding: 14px; font-family: system-ui, sans-serif;
+    }
+    .pl-head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .pl-head h2 { margin: 0; font-size: 16px; color: #ff9500; letter-spacing: 0.5px; }
+    .pl-close {
+      background: #1e293b; color: #fff; border: 1px solid #334155;
+      border-radius: 8px; padding: 6px 12px; font-size: 15px; font-weight: bold;
+    }
+    .gd-sec {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 11px; margin-bottom: 10px; line-height: 1.45; font-size: 13px;
+    }
+    .gd-sec b { display: block; color: #ffcc00; margin-bottom: 4px; font-size: 13.5px; }
+    .pl-card {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 10px; margin-bottom: 10px;
+    }
+    .pl-card h3 { margin: 0 0 8px 0; font-size: 13px; color: #ffcc00; }
+    .pl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .pl-sel {
+      width: 100%; background: #1e293b; color: #fff; border: 1px solid #334155;
+      border-radius: 8px; padding: 9px; font-size: 13px;
+    }
+    .pl-btn {
+      flex: 1 1 auto; background: #1e293b; color: #fff; border: 1px solid #334155;
+      border-radius: 8px; padding: 9px 10px; font-size: 12px; font-weight: bold;
+    }
+    .pl-btn.pro { background: linear-gradient(90deg, #ff3b30, #ff9500); border: none; }
+    .pl-btn.act { background: #ff5500; border-color: #ffcc00; }
+    .pl-box {
+      background: #000; border: 1px solid #334155; border-radius: 10px;
+      overflow: hidden; margin-bottom: 10px; text-align: center;
+    }
+    #pl-canvas { width: 100%; max-height: 45vh; object-fit: contain; display: block; }
+    .pl-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .pl-cmp img { width: 100%; border-radius: 6px; border: 1px solid #334155; }
+    .pl-pin-item {
+      display: flex; justify-content: space-between; font-size: 12px;
+      padding: 5px 8px; background: #1e293b; border-radius: 6px; margin-top: 4px;
+    }
+    #fs-exit-btn { display: none; position: fixed; top: 12px; right: 12px; z-index: 100001; background: #ff3b30; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: bold; }
+    #pro-lab-modal.fs-mode .no-print, #pro-lab-modal.fs-mode .pl-head { display: none !important; }
+    #pro-lab-modal.fs-mode #fs-exit-btn { display: block; }
+    #pro-lab-modal.fs-mode #pl-canvas { max-height: 92vh; }
+  `;
+
   const PRO_BENEFITS = {
     de: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
-      <div style="font-size:14.5px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FÜR BAU-, SANIERUNGS- & HANDWERKSFIRMEN</div>
+      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FÜR BAU-, SANIERUNGS- & HANDWERKSFIRMEN</div>
       <div style="color:#ffd8a8;margin-bottom:8px;">Entwickelt für <b>Bauunternehmen, Sanierungsbetriebe, Heizungs- & Sanitärfirmen, Energieberater & Hausverwaltungen</b>:</div>
-      <div style="margin-bottom:5px;">🔌 <b>1. Externe USB-C Wärmebildkameras anschließen:</b> Sofortiger Live-Stream & Profi-Analyse für <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (inkl. 360°-Überkopf-Modus)</div>
-      <div style="margin-bottom:5px;">🔥 <b>2. Fußbodenheizung & Rohr-Mapper (Max-Hold):</b> Verdeckte Heizschlangen, Warmwasserleitungen & Leckagen präzise im Estrich orten</div>
-      <div style="margin-bottom:5px;">📊 <b>3. Vorher / Nachher-Vergleich & DIN 4108-2 PDF-Gutachten:</b> Rechtssichere Kunden- & Baustellen-Protokolle mit Messpunkten, U-Wert & kWh/€-Verlust</div>
-      <div style="margin-bottom:5px;">🌡️ <b>4. Präzise ΔT- & Luftstrom-Analyse (m/s):</b> Kältebrücken-, Feuchte- & Schimmelrisiko-Erkennung + GPS-Live-Wetter</div>
-      <div>🎨 <b>5. Alle Profi-IR-Paletten & Export ohne Wasserzeichen</b></div>
+      <div style="margin-bottom:5px;">🔌 <b>1. Externe USB-C Wärmebildkameras anschließen:</b> Live-Stream & Analyse für <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (inkl. 360°-Modus)</div>
+      <div style="margin-bottom:5px;">🔥 <b>2. Fußbodenheizung & Rohr-Mapper (Max-Hold):</b> Verdeckte Heizschlangen & Leckagen im Estrich orten</div>
+      <div style="margin-bottom:5px;">📊 <b>3. Vorher / Nachher & DIN 4108-2 PDF-Gutachten:</b> Rechtssichere Kunden-Protokolle mit Messpunkten, U-Wert & kWh/€-Verlust</div>
+      <div>🌡️ <b>4. Präzise ΔT- & Luftstrom-Analyse (m/s) + Fotos ohne Wasserzeichen</b></div>
     </div>`,
     en: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
-      <div style="font-size:14.5px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FOR CONSTRUCTION & RENOVATION FIRMS</div>
-      <div style="color:#ffd8a8;margin-bottom:8px;">Built for <b>Construction Companies, Renovation Contractors, HVAC/Plumbing Pros, Energy Auditors & Property Managers</b>:</div>
-      <div style="margin-bottom:5px;">🔌 <b>1. Connect External USB-C Thermal Cameras:</b> Real-time live stream & analysis for <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (with 360° flip)</div>
-      <div style="margin-bottom:5px;">🔥 <b>2. Underfloor Heating & Pipe Mapper (Max-Hold):</b> Trace hidden heating loops, hot water pipes & leaks accurately</div>
-      <div style="margin-bottom:5px;">📊 <b>3. Before / After Comparison & DIN 4108-2 PDF Reports:</b> Professional client & site audit protocols with pins, U-value & cost loss</div>
-      <div style="margin-bottom:5px;">🌡️ <b>4. Precision ΔT & Airflow (m/s):</b> Cold-bridge & mold risk detection + live GPS weather</div>
-      <div>🎨 <b>5. All Pro IR Palettes & Watermark-Free Export</b></div>
+      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FOR CONSTRUCTION & RENOVATION FIRMS</div>
+      <div style="color:#ffd8a8;margin-bottom:8px;">Built for <b>Construction Companies, Renovation Contractors, HVAC/Plumbing Pros & Energy Auditors</b>:</div>
+      <div style="margin-bottom:5px;">🔌 <b>1. Connect External USB-C Thermal Cameras:</b> Live stream & analysis for <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b></div>
+      <div style="margin-bottom:5px;">🔥 <b>2. Underfloor Heating & Pipe Mapper (Max-Hold):</b> Trace hidden heating loops & leaks accurately</div>
+      <div>📊 <b>3. Before / After & DIN 4108-2 PDF Reports + Watermark-Free Export</b></div>
     </div>`,
     ru: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
-      <div style="font-size:14.5px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — ДЛЯ СТРОИТЕЛЬНЫХ И РЕМОНТНЫХ ФИРМ</div>
-      <div style="color:#ffd8a8;margin-bottom:8px;">Профессиональный инструмент для <b>строительных и ремонтных компаний, сантехников, монтажников отопления, энергоаудиторов и УК</b>:</div>
-      <div style="margin-bottom:5px;">🔌 <b>1. Подключение внешних USB-C тепловизоров:</b> Живой видеопоток и анализ для <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO и FLIR</b> (поворот экрана 360°)</div>
-      <div style="margin-bottom:5px;">🔥 <b>2. Поиск труб тёплого пола (Max-Hold):</b> Точная трассировка контуров отопления, горячей воды и скрытых протечек в стяжке</div>
-      <div style="margin-bottom:5px;">📊 <b>3. Сравнение «До / После» и PDF-отчёты DIN 4108-2:</b> Официальные акты для клиентов и объектов с метками, U-value и расчётом потерь в €</div>
-      <div style="margin-bottom:5px;">🌡️ <b>4. Точный расчёт ΔT, потока воздуха (м/с) и точки росы:</b> Поиск мостиков холода и риска плесени + GPS-погода</div>
-      <div>🎨 <b>5. Все профессиональные палитры ИК и фото без водяных знаков</b></div>
+      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — ДЛЯ СТРОИТЕЛЬНЫХ И РЕМОНТНЫХ ФИРМ</div>
+      <div style="color:#ffd8a8;margin-bottom:8px;">Профессиональный инструмент для <b>строительных и ремонтных компаний, сантехников, монтажников и энергоаудиторов</b>:</div>
+      <div style="margin-bottom:5px;">🔌 <b>1. Подключение внешних USB-C тепловизоров:</b> Живой видеопоток и анализ для <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO и FLIR</b></div>
+      <div style="margin-bottom:5px;">🔥 <b>2. Поиск труб тёплого пола (Max-Hold):</b> Точная трассировка контуров отопления и скрытых протечек</div>
+      <div>📊 <b>3. Сравнение «До / После» и PDF-отчёты DIN 4108-2 без водяных знаков</b></div>
     </div>`
   };
 
@@ -42,7 +90,6 @@
     const rawL = (typeof L !== 'undefined') ? L : 'de';
     const curL = PRO_BENEFITS[rawL] ? rawL : (rawL === 'uk' ? 'ru' : 'de');
 
-    // Скрываем старые короткие абзацы/списки внутри модального окна PRO, чтобы не дублировались
     Array.from(modalBox.children).forEach(el => {
       if (el.id !== 'pro-b2b-desc' && el.id !== 'gplay-sub-box' && el.id !== 'pkey' && el.tagName !== 'INPUT' && el.tagName !== 'BUTTON') {
         el.style.display = 'none';
@@ -65,17 +112,14 @@
       subBox.innerHTML = `
         <div style="font-size:12px;color:#ffcc00;font-weight:bold;margin-bottom:8px;">⭐ GOOGLE PLAY PRO ABO / SUBSCRIPTION</div>
         <button id="gplay-sub-month" style="width:100%;padding:11px;margin-bottom:7px;border:1px solid #ff9500;border-radius:8px;background:#263248;color:#fff;font-weight:bold;font-size:13px;">📅 1 MONAT / MONTH — 3,99 €</button>
-        <button id="gplay-sub-year" style="width:100%;padding:12px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-weight:bold;font-size:13.5px;box-shadow:0 3px 10px rgba(255,85,0,0.4);">🔥 1 JAHR / YEAR — 25,99 € (-46%)</button>
+        <button id="gplay-sub-year" style="width:100%;padding:12px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-weight:bold;font-size:13.5px;">🔥 1 JAHR / YEAR — 25,99 € (-46%)</button>
       `;
       modalBox.insertBefore(subBox, pkey);
 
       const triggerBuy = async (planId) => {
         if (window.AndroidBilling) {
-          if (typeof window.AndroidBilling.buyProPlan === 'function') {
-            window.AndroidBilling.buyProPlan(planId);
-          } else {
-            window.AndroidBilling.buyPro();
-          }
+          if (typeof window.AndroidBilling.buyProPlan === 'function') window.AndroidBilling.buyProPlan(planId);
+          else window.AndroidBilling.buyPro();
           return;
         }
         if ('getDigitalGoodsService' in window) {
@@ -90,12 +134,18 @@
           } catch (e) {}
         }
       };
-
       document.getElementById('gplay-sub-month').onclick = () => triggerBuy('monthly-pro');
       document.getElementById('gplay-sub-year').onclick = () => triggerBuy('yearly-pro');
     }
   }
     function injectUI() {
+    if (!document.getElementById('pro-suite-style')) {
+      const st = document.createElement('style');
+      st.id = 'pro-suite-style';
+      st.textContent = CSS;
+      document.head.appendChild(st);
+    }
+
     const topBar = document.querySelector('#t1 .top');
     if (topBar && !document.getElementById('btn-guide')) {
       const gBtn = document.createElement('button');
@@ -157,7 +207,6 @@
       </div>`;
     document.body.appendChild(lMod);
 
-    // Перехватываем глобальную функцию openPro(), чтобы B2B-описание вставлялось при КАЖДОМ открытии окна PRO
     if (typeof window.openPro === 'function') {
       const origOpenPro = window.openPro;
       window.openPro = function() {
@@ -214,10 +263,7 @@
     }, 90);
 
     function stopUsbVideo() {
-      if (usbStream) {
-        usbStream.getTracks().forEach(t => t.stop());
-        usbStream = null;
-      }
+      if (usbStream) { usbStream.getTracks().forEach(t => t.stop()); usbStream = null; }
       usbVideoEl = null;
     }
 
@@ -237,7 +283,6 @@
       } else if (usbMode) {
         loadedImg = null; maxHold = null;
         usbStatusText = 'Suche USB-C Kamera (Thermal Master P1)...';
-
         try {
           if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
             const devs = await navigator.mediaDevices.enumerateDevices();
@@ -245,14 +290,9 @@
             const extCam = cams.find(d => /usb|uvc|external|thermal|infiray|tiny|p1|otg/i.test(d.label))
                         || (cams.length > 2 ? cams[cams.length - 1] : null);
             if (extCam) {
-              usbStream = await navigator.mediaDevices.getUserMedia({
-                video: { deviceId: { exact: extCam.deviceId } },
-                audio: false
-              });
+              usbStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: extCam.deviceId } }, audio: false });
               const v = document.createElement('video');
-              v.srcObject = usbStream;
-              v.muted = true;
-              v.playsInline = true;
+              v.srcObject = usbStream; v.muted = true; v.playsInline = true;
               await v.play();
               usbVideoEl = v;
               usbStatusText = 'USB UVC: ' + (extCam.label || 'External IR');
@@ -262,11 +302,10 @@
         } catch (uvcErr) {
           usbStatusText = 'UVC Info: ' + uvcErr.message;
         }
-
         try {
           const r = await fetch(bridgeHost + '/status');
           const st = await r.text();
-          usbStatusText = 'USB Bridge: ' + st;
+          usbStatusText = st;
         } catch (err) {
           usbStatusText = 'USB-C Kamera nicht erkannt (OTG prüfen)';
         }
@@ -303,9 +342,7 @@
       if (document.getElementById('pro-lab-modal').style.display !== 'flex') return;
 
       if (usbMode && usbVideoEl && usbVideoEl.readyState >= 2) {
-        if (usbVideoEl.videoWidth > 0 && c.width !== usbVideoEl.videoWidth) {
-          c.width = usbVideoEl.videoWidth; c.height = usbVideoEl.videoHeight;
-        }
+        if (usbVideoEl.videoWidth > 0 && c.width !== usbVideoEl.videoWidth) { c.width = usbVideoEl.videoWidth; c.height = usbVideoEl.videoHeight; }
         ctx.save();
         if (flip180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
         ctx.drawImage(usbVideoEl, 0, 0, c.width, c.height);
@@ -314,7 +351,7 @@
         ctx.fillStyle = '#090d1a';
         ctx.fillRect(0, 0, c.width, c.height);
         ctx.fillStyle = '#ff9500';
-        ctx.font = 'bold 16px sans-serif';
+        ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(usbStatusText || 'Bitte USB-C Wärmebildkamera anschließen...', c.width / 2, c.height / 2);
         ctx.textAlign = 'left';
