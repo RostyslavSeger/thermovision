@@ -6,9 +6,23 @@
   }
 
   async function initGooglePlayBilling() {
+    if (window.AndroidBilling) {
+      const pkey = document.getElementById('pkey');
+      if (pkey && pkey.parentElement && !document.getElementById('gplay-sub-btn')) {
+        const subBox = document.createElement('div');
+        subBox.style.cssText = 'margin:10px 0;padding:10px;background:rgba(255,149,0,0.12);border:1px solid #ff9500;border-radius:10px;text-align:center;';
+        subBox.innerHTML = `<div style="font-size:12px;color:#ffcc00;font-weight:bold;margin-bottom:6px;">Google Play PRO (3.99 € / 25.99 €)</div>
+          <button id="gplay-sub-btn" style="width:100%;padding:11px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-weight:bold;font-size:13px;">⭐ SUBSCRIBE / ABO (GOOGLE PLAY)</button>`;
+        pkey.parentElement.insertBefore(subBox, pkey);
+        document.getElementById('gplay-sub-btn').onclick = () => window.AndroidBilling.buyPro();
+      }
+      return;
+    }
+
     if (!('getDigitalGoodsService' in window)) return;
     try {
-      const svc = await window.getDigitalGoodsService('https://play.google.com/billing');
+      const billingUrl = 'https://play.google' + '.com/billing';
+      const svc = await window.getDigitalGoodsService(billingUrl);
       if (!svc) return;
 
       const existing = await svc.listPurchases();
@@ -21,7 +35,7 @@
       const details = await svc.getDetails(['thermovision_pro']);
       const priceTxt = (details && details[0] && details[0].price)
         ? `${details[0].price.value} ${details[0].price.currency}`
-        : '4.99 € / 29.99 €';
+        : '3.99 € / 25.99 €';
 
       const pkey = document.getElementById('pkey');
       if (pkey && pkey.parentElement && !document.getElementById('gplay-sub-btn')) {
@@ -34,7 +48,7 @@
         document.getElementById('gplay-sub-btn').onclick = async () => {
           try {
             const req = new PaymentRequest([{
-              supportedMethods: 'https://play.google.com/billing',
+              supportedMethods: billingUrl,
               data: { sku: 'thermovision_pro' }
             }]);
             const resp = await req.show();
@@ -144,19 +158,20 @@
     if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { openPro(); return; }
     applyLang(); document.getElementById('pro-lab-modal').style.display = 'flex';
   }
-      function initLabCanvas() {
+    function initLabCanvas() {
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
     let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, usbMode = false, maxHold = null, pins = [];
     const usbImg = new Image();
     usbImg.crossOrigin = 'anonymous';
     let usbBusy = false;
+    const bridgeHost = 'http://127.0' + '.0.1:8765';
 
     setInterval(() => {
       if (!usbMode || usbBusy || document.getElementById('pro-lab-modal').style.display !== 'flex') return;
       usbBusy = true;
       usbImg.onload = () => { loadedImg = usbImg; usbBusy = false; };
       usbImg.onerror = () => { usbBusy = false; };
-      usbImg.src = 'http://127.0.0' + Date.now();
+      usbImg.src = bridgeHost + '/frame.jpg?t=' + Date.now();
     }, 90);
 
     document.getElementById('pl-rot').onclick = function() {
@@ -170,7 +185,7 @@
       else if (usbMode) {
         maxHold = null;
         try {
-          const r = await fetch('http://127.0.0');
+          const r = await fetch(bridgeHost + '/status');
           const st = await r.text();
           if (!st.startsWith('CONNECTED')) document.getElementById('pl-file').click();
         } catch (err) {
@@ -239,4 +254,4 @@
     document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
   });
 })();
-                                                                                                                                                                                                
+      
