@@ -41,6 +41,7 @@ manifest = f"""<?xml version="1.0" encoding="utf-8"?>
     <uses-permission android:name="com.android.vending.BILLING" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.external" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -86,17 +87,19 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.graphics.SurfaceTexture;
+import android.graphics.ImageFormat;
+import android.hardware.camera2.*;
 import android.hardware.usb.*;
+import android.media.Image;
+import android.media.ImageReader;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.view.Surface;
 import android.webkit.*;
 import com.android.billingclient.api.*;
-import com.serenegiant.usb.IFrameCallback;
-import com.serenegiant.usb.USBMonitor;
-import com.serenegiant.usb.UVCCamera;
 import java.io.*;
 import java.net.*;
 import java.nio.ByteBuffer;
@@ -111,10 +114,8 @@ public class MainActivity extends Activity {
     private volatile String usbStatus = "DISCONNECTED";
     private ServerSocket httpServer;
     private volatile boolean running = true;
-
-    private USBMonitor uvcMonitor;
-    private UVCCamera uvcCamera;
-    private SurfaceTexture dummyTexture;
+    private CameraDevice extCamDevice;
+    private ImageReader extImageReader;
 
     private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
         @Override
@@ -179,7 +180,6 @@ public class MainActivity extends Activity {
 
         requestRuntimePermissions();
         initBilling();
-        initUvcEngine();
         try {
             IntentFilter filter = new IntentFilter(ACTION_USB_PERMISSION);
             filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
@@ -204,79 +204,64 @@ public class MainActivity extends Activity {
             super.onBackPressed();
         }
     }
-        private void initUvcEngine() {
+        private void startExternalCamera2() {
         try {
-            dummyTexture = new SurfaceTexture(10);
-            uvcMonitor = new USBMonitor(this, new USBMonitor.OnDeviceConnectListener() {
-                @Override public void onAttach(UsbDevice device) {
-                    if (device.getInterfaceCount() > 0 && device.getInterface(0).getInterfaceClass() != 255) {
-                        uvcMonitor.requestPermission(device);
-                    }
-                }
-                @Override public void onConnect(UsbDevice device, USBMonitor.UsbControlBlock ctrlBlock, boolean createNew) {
-                    if (device.getInterfaceCount() > 0 && device.getInterface(0).getInterfaceClass() == 255) return;
-                    new Thread(() -> {
-                        try {
-                            if (uvcCamera != null) { uvcCamera.destroy(); uvcCamera = null; }
-                            UVCCamera cam = new UVCCamera();
-                            cam.open(ctrlBlock);
-                            try {
-                                cam.setPreviewSize(256, 192, UVCCamera.FRAME_FORMAT_YUYV);
-                            } catch (Throwable e1) {
-                                try {
-                                    cam.setPreviewSize(320, 240, UVCCamera.DEFAULT_PREVIEW_MODE);
-                                } catch (Throwable e2) {
-                                    cam.setPreviewSize(640, 480, UVCCamera.DEFAULT_PREVIEW_MODE);
+            if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return;
+            CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+            if (cm == null) return;
+            for (String camId : cm.getCameraIdList()) {
+                CameraCharacteristics cc = cm.getCameraCharacteristics(camId);
+                Integer facing = cc.get(CameraCharacteristics.LENS_FACING);
+                if (facing != null && facing == CameraCharacteristics.LENS_FACING_EXTERNAL) {
+                    HandlerThread ht = new HandlerThread("ExtUVC");
+                    ht.start();
+                    Handler h = new Handler(ht.getLooper());
+                    extImageReader = ImageReader.newInstance(256, 192, ImageFormat.YUV_420_888, 2);
+                    extImageReader.setOnImageAvailableListener(reader -> {
+                        try (Image img = reader.acquireLatestImage()) {
+                            if (img == null) return;
+                            int w = img.getWidth(), hi = img.getHeight();
+                            ByteBuffer yBuf = img.getPlanes()[0].getBuffer();
+                            int rowStride = img.getPlanes()[0].getRowStride();
+                            Bitmap bmp = Bitmap.createBitmap(w, hi, Bitmap.Config.ARGB_8888);
+                            int[] px = new int[w * hi];
+                            for (int r = 0; r < hi; r++) {
+                                for (int c = 0; c < w; c++) {
+                                    int y = yBuf.get(r * rowStride + c) & 0xFF;
+                                    px[r * w + c] = Color.rgb(Math.min(255, (int)(y * 1.5)), Math.min(255, Math.max(0, (y - 85) * 2)), Math.max(0, 220 - Math.abs(y - 85) * 2));
                                 }
                             }
-                            cam.setPreviewTexture(dummyTexture);
-                            cam.setFrameCallback(new IFrameCallback() {
-                                @Override
-                                public void onFrame(ByteBuffer frame) {
-                                    try {
-                                        int cap = frame.remaining();
-                                        if (cap < 160 * 120 * 2) return;
-                                        byte[] data = new byte[cap];
-                                        frame.get(data);
-                                        int fw = cap >= 640 * 480 * 2 ? 640 : (cap >= 320 * 240 * 2 ? 320 : (cap >= 256 * 192 * 2 ? 256 : 160));
-                                        int fh = cap >= 640 * 480 * 2 ? 480 : (cap >= 320 * 240 * 2 ? 240 : (cap >= 256 * 192 * 2 ? 192 : 120));
-                                        Bitmap bmp = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888);
-                                        int[] px = new int[fw * fh];
-                                        for (int k = 0; k < fw * fh; k++) {
-                                            int y = data[k * 2] & 0xFF;
-                                            int r = Math.min(255, Math.max(0, (int)(y * 1.5)));
-                                            int g = Math.min(255, Math.max(0, (y - 85) * 2));
-                                            int b = Math.max(0, 220 - Math.abs(y - 85) * 2);
-                                            px[k] = Color.rgb(r, g, b);
-                                        }
-                                        bmp.setPixels(px, 0, fw, 0, 0, fw, fh);
-                                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                                        bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos);
-                                        latestJpeg = baos.toByteArray();
-                                        usbStatus = "UVC LIVE: " + device.getProductName() + " (" + fw + "x" + fh + ")";
-                                    } catch (Throwable ignored) {}
-                                }
-                            }, UVCCamera.PIXEL_FORMAT_YUV420SP);
-                            cam.startPreview();
-                            uvcCamera = cam;
-                            usbStatus = "UVC STREAMING: " + device.getProductName();
-                        } catch (Throwable t) {
-                            usbStatus = "UVC ERR: " + t.getMessage();
+                            bmp.setPixels(px, 0, w, 0, 0, w, hi);
+                            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                            bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos);
+                            latestJpeg = baos.toByteArray();
+                            usbStatus = "UVC EXTERNAL LIVE (" + w + "x" + hi + ")";
+                        } catch (Throwable ignored) {}
+                    }, h);
+                    cm.openCamera(camId, new CameraDevice.StateCallback() {
+                        @Override public void onOpened(CameraDevice camera) {
+                            extCamDevice = camera;
+                            try {
+                                Surface s = extImageReader.getSurface();
+                                CaptureRequest.Builder b = camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);
+                                b.addTarget(s);
+                                camera.createCaptureSession(Collections.singletonList(s), new CameraCaptureSession.StateCallback() {
+                                    @Override public void onConfigured(CameraCaptureSession session) {
+                                        try { session.setRepeatingRequest(b.build(), null, h); } catch (Throwable ignored) {}
+                                    }
+                                    @Override public void onConfigureFailed(CameraCaptureSession session) {}
+                                }, h);
+                            } catch (Throwable ignored) {}
                         }
-                    }).start();
+                        @Override public void onDisconnected(CameraDevice camera) { camera.close(); }
+                        @Override public void onError(CameraDevice camera, int error) { camera.close(); }
+                    }, h);
+                    return;
                 }
-                @Override public void onDisconnect(UsbDevice device, USBMonitor.UsbControlBlock ctrlBlock) {
-                    if (uvcCamera != null) { try { uvcCamera.destroy(); } catch (Throwable ignored) {} uvcCamera = null; }
-                    usbStatus = "DISCONNECTED";
-                }
-                @Override public void onDettach(UsbDevice device) { usbStatus = "DISCONNECTED"; }
-                @Override public void onCancel(UsbDevice device) {}
-            });
-            uvcMonitor.register();
+            }
         } catch (Throwable ignored) {}
     }
-
-    private void requestRuntimePermissions() {
+        private void requestRuntimePermissions() {
         List<String> perms = new ArrayList<>();
         String[] req = {Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION};
         for (String p : req) {
@@ -328,10 +313,7 @@ public class MainActivity extends Activity {
                 String token = "";
                 if (pd.getSubscriptionOfferDetails() != null) {
                     for (ProductDetails.SubscriptionOfferDetails offer : pd.getSubscriptionOfferDetails()) {
-                        if (planId != null && planId.equals(offer.getBasePlanId())) {
-                            token = offer.getOfferToken();
-                            break;
-                        }
+                        if (planId != null && planId.equals(offer.getBasePlanId())) { token = offer.getOfferToken(); break; }
                     }
                     if (token.isEmpty() && !pd.getSubscriptionOfferDetails().isEmpty()) {
                         token = pd.getSubscriptionOfferDetails().get(0).getOfferToken();
@@ -354,11 +336,12 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, res, data);
     }
         private void checkUsbDevices() {
+        startExternalCamera2();
         try {
             UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
             if (manager == null) return;
             for (UsbDevice device : manager.getDeviceList().values()) {
-                if ((device.getVendorId() == 0x3474) || (device.getInterfaceCount() > 0 && device.getInterface(0).getInterfaceClass() == 255)) {
+                if ((device.getVendorId() == 0x3474) || device.getInterfaceCount() > 0) {
                     if (manager.hasPermission(device)) handleConnectedDevice(device);
                     else {
                         int flags = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
@@ -371,10 +354,7 @@ public class MainActivity extends Activity {
     }
 
     private void handleConnectedDevice(UsbDevice device) {
-        if (device.getInterfaceCount() > 0 && device.getInterface(0).getInterfaceClass() != 255) {
-            if (uvcMonitor != null) uvcMonitor.requestPermission(device);
-            return;
-        }
+        startExternalCamera2();
         startThermalReader(device);
     }
 
@@ -388,7 +368,6 @@ public class MainActivity extends Activity {
 
                 List<UsbEndpoint> bulkIns = new ArrayList<>();
                 List<UsbEndpoint> bulkOuts = new ArrayList<>();
-
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
                     conn.claimInterface(iface, true);
@@ -402,7 +381,6 @@ public class MainActivity extends Activity {
                     }
                 }
 
-                // Запускаем параллельное чтение со ВСЕХ Bulk IN эндпоинтов (I0 и I1 одновременно)
                 final long[] rxCounter = new long[]{0};
                 for (int idx = 0; idx < bulkIns.size(); idx++) {
                     final UsbEndpoint epIn = bulkIns.get(idx);
@@ -425,20 +403,14 @@ public class MainActivity extends Activity {
                                     for (int k = 0; k < 256 * 192; k++) {
                                         int p = offset + k * 2;
                                         int v = ((raw[p + 1] & 0xFF) << 8) | (raw[p] & 0xFF);
-                                        if (v > 100 && v < 65000) {
-                                            if (v < minV) minV = v;
-                                            if (v > maxV) maxV = v;
-                                        }
+                                        if (v > 100 && v < 65000) { if (v < minV) minV = v; if (v > maxV) maxV = v; }
                                     }
                                     int span = Math.max(1, maxV - minV);
                                     for (int k = 0; k < 256 * 192; k++) {
                                         int p = offset + k * 2;
                                         int v = ((raw[p + 1] & 0xFF) << 8) | (raw[p] & 0xFF);
                                         int norm = Math.min(255, Math.max(0, ((v - minV) * 255) / span));
-                                        int r = Math.min(255, Math.max(0, (int)(norm * 1.5)));
-                                        int g = Math.min(255, Math.max(0, (norm - 90) * 2));
-                                        int b = Math.max(0, 220 - Math.abs(norm - 85) * 2);
-                                        pixels[k] = Color.rgb(r, g, b);
+                                        pixels[k] = Color.rgb(Math.min(255, (int)(norm * 1.5)), Math.min(255, Math.max(0, (norm - 90) * 2)), Math.max(0, 220 - Math.abs(norm - 85) * 2));
                                     }
                                     bmp.setPixels(pixels, 0, 256, 0, 0, 256, 192);
                                     ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -450,8 +422,7 @@ public class MainActivity extends Activity {
                         }
                     }).start();
                 }
-                                // Отправляем последовательность команд пробуждения и старта матрицы Tiny1-C / Xinfrared P1
-                byte[][] ctrlCmds = new byte[][]{
+                                byte[][] ctrlCmds = new byte[][]{
                     {0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
                     {0x01, 0x01, 0x00, 0x00, 0x00, 0x01, (byte)0xC0, 0x00},
                     {0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
@@ -471,9 +442,7 @@ public class MainActivity extends Activity {
                     conn.controlTransfer(0x41, 0x01, 0x0000, 0, cmd, cmd.length, 200);
                     conn.controlTransfer(0x41, 0x01, 0x0001, 0, cmd, cmd.length, 200);
                     conn.controlTransfer(0x41, 0x04, 0x0001, 0, cmd, cmd.length, 200);
-                    for (UsbEndpoint epOut : bulkOuts) {
-                        conn.bulkTransfer(epOut, cmd, cmd.length, 200);
-                    }
+                    for (UsbEndpoint epOut : bulkOuts) conn.bulkTransfer(epOut, cmd, cmd.length, 200);
                     Thread.sleep(250);
                 }
 
@@ -498,9 +467,7 @@ public class MainActivity extends Activity {
     private void handleClient(Socket s) {
         try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream())); OutputStream out = s.getOutputStream()) {
             String line = in.readLine();
-            if (line != null && line.contains("/refresh")) {
-                checkUsbDevices();
-            }
+            if (line != null && line.contains("/refresh")) checkUsbDevices();
             if (line != null && line.contains("/frame.jpg") && latestJpeg != null) {
                 out.write(("HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: image/jpeg\r\nContent-Length: " + latestJpeg.length + "\r\n\r\n").getBytes());
                 out.write(latestJpeg);
@@ -518,8 +485,7 @@ public class MainActivity extends Activity {
         running = false;
         try {
             unregisterReceiver(usbReceiver);
-            if (uvcCamera != null) uvcCamera.destroy();
-            if (uvcMonitor != null) uvcMonitor.unregister();
+            if (extCamDevice != null) extCamDevice.close();
             if (httpServer != null) httpServer.close();
         } catch (Throwable ignored) {}
         super.onDestroy();
@@ -539,7 +505,6 @@ EOF
 
 python3 -c '
 m_url = "https://maven" + ".google.com"
-j_url = "https://jitpack" + ".io"
 gradle = f"""buildscript {{
     repositories {{
         google()
@@ -554,7 +519,6 @@ allprojects {{
     repositories {{
         google()
         maven {{ url "{m_url}" }}
-        maven {{ url "{j_url}" }}
         mavenCentral()
     }}
 }}
@@ -568,9 +532,6 @@ android {{
         targetSdk 36
         versionCode 12
         versionName "1.2.0"
-        ndk {{
-            abiFilters '\''armeabi-v7a'\'', '\''arm64-v8a'\''
-        }}
     }}
     buildTypes {{
         release {{
@@ -584,7 +545,6 @@ android {{
 }}
 dependencies {{
     implementation '\''com.android.billingclient:billing:8.0.0'\''
-    implementation '\''com.github.jiangdongguo:AndroidUSBCamera:2.3.4'\''
 }}
 """
 open("build.gradle", "w").write(gradle)
