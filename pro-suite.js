@@ -1,29 +1,31 @@
 (function() {
   const PRO_BENEFITS = {
     de: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
-      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:6px;">🚀 THERMOVISION PRO — FÜR BAU, HANDWERK & FIRMEN</div>
-      <div style="color:#ffd8a8;margin-bottom:8px;">Ideal für <b>Bauunternehmen, Installateure, Energieberater, Sachverständige & Hausverwaltungen</b>:</div>
-      <div>🔌 <b>Alle USB-C Wärmebildkameras:</b> Live-Stream & Profi-Analyse für <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (inkl. 360°-Überkopf-Modus)</div>
-      <div>🔥 <b>Fußbodenheizung & Rohr-Mapper (Max-Hold):</b> Heizschlangen, Warmwasserleitungen & Leckagen präzise unter Estrich sichtbar machen</div>
-      <div>📊 <b>Vorher / Nachher-Vergleich & DIN 4108-2 PDF-Berichte:</b> Rechtssichere Energie-Audit-Protokolle mit Messpunkten, U-Wert & kWh/€-Verlust</div>
-      <div>🌡️ <b>Exakte ΔT- & Luftstrom-Messung (m/s):</b> Automatische Kältebrücken- & Schimmelrisiko-Erkennung + GPS-Live-Wetter</div>
-      <div>🎨 <b>Alle FLIR-Paletten & Fotos ohne Wasserzeichen</b></div>
+      <div style="font-size:14.5px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FÜR BAU-, SANIERUNGS- & HANDWERKSFIRMEN</div>
+      <div style="color:#ffd8a8;margin-bottom:8px;">Entwickelt für <b>Bauunternehmen, Sanierungsbetriebe, Heizungs- & Sanitärfirmen, Energieberater & Hausverwaltungen</b>:</div>
+      <div style="margin-bottom:5px;">🔌 <b>1. Externe USB-C Wärmebildkameras anschließen:</b> Sofortiger Live-Stream & Profi-Analyse für <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (inkl. 360°-Überkopf-Modus)</div>
+      <div style="margin-bottom:5px;">🔥 <b>2. Fußbodenheizung & Rohr-Mapper (Max-Hold):</b> Verdeckte Heizschlangen, Warmwasserleitungen & Leckagen präzise im Estrich orten</div>
+      <div style="margin-bottom:5px;">📊 <b>3. Vorher / Nachher-Vergleich & DIN 4108-2 PDF-Gutachten:</b> Rechtssichere Kunden- & Baustellen-Protokolle mit Messpunkten, U-Wert & kWh/€-Verlust</div>
+      <div style="margin-bottom:5px;">🌡️ <b>4. Präzise ΔT- & Luftstrom-Analyse (m/s):</b> Kältebrücken-, Feuchte- & Schimmelrisiko-Erkennung + GPS-Live-Wetter</div>
+      <div>🎨 <b>5. Alle Profi-IR-Paletten & Export ohne Wasserzeichen</b></div>
     </div>`,
     en: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
-      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:6px;">🚀 THERMOVISION PRO — FOR CONSTRUCTION & BUSINESS</div>
-      <div style="color:#ffd8a8;margin-bottom:8px;">Built for <b>Contractors, HVAC/Plumbing Pros, Energy Auditors & Property Managers</b>:</div>
-      <div>🔌 <b>Universal USB-C Thermal Cameras:</b> Live stream & analysis for <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (with 360° flip)</div>
-      <div>🔥 <b>Underfloor Heating & Pipe Mapper (Max-Hold):</b> Trace hidden heating loops, hot water pipes & leaks accurately</div>
-      <div>📊 <b>Before / After Comparison & DIN 4108-2 PDF Reports:</b> Professional client audit protocols with pins, U-value & cost loss</div>
-      <div>🌡️ <b>Precision ΔT & Airflow (m/s):</b> Cold-bridge & mold risk detection + live GPS weather & watermark-free export</div>
+      <div style="font-size:14.5px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FOR CONSTRUCTION & RENOVATION FIRMS</div>
+      <div style="color:#ffd8a8;margin-bottom:8px;">Built for <b>Construction Companies, Renovation Contractors, HVAC/Plumbing Pros, Energy Auditors & Property Managers</b>:</div>
+      <div style="margin-bottom:5px;">🔌 <b>1. Connect External USB-C Thermal Cameras:</b> Real-time live stream & analysis for <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (with 360° flip)</div>
+      <div style="margin-bottom:5px;">🔥 <b>2. Underfloor Heating & Pipe Mapper (Max-Hold):</b> Trace hidden heating loops, hot water pipes & leaks accurately</div>
+      <div style="margin-bottom:5px;">📊 <b>3. Before / After Comparison & DIN 4108-2 PDF Reports:</b> Professional client & site audit protocols with pins, U-value & cost loss</div>
+      <div style="margin-bottom:5px;">🌡️ <b>4. Precision ΔT & Airflow (m/s):</b> Cold-bridge & mold risk detection + live GPS weather</div>
+      <div>🎨 <b>5. All Pro IR Palettes & Watermark-Free Export</b></div>
     </div>`,
     ru: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
-      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:6px;">🚀 THERMOVISION PRO — ДЛЯ СТРОИТЕЛЕЙ, МАСТЕРОВ И ФИРМ</div>
-      <div style="color:#ffd8a8;margin-bottom:8px;">Профессиональный стандарт для <b>строительных компаний, сантехников, энергоаудиторов и управляющих фирм</b>:</div>
-      <div>🔌 <b>Подключение любых USB-C тепловизоров:</b> Живой поток и анализ для <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO и FLIR</b> (поворот 360°)</div>
-      <div>🔥 <b>Поиск труб тёплого пола (Max-Hold):</b> Точная трассировка контуров отопления и скрытых протечек</div>
-      <div>📊 <b>Сравнение «До / После» и PDF-отчёты DIN 4108-2:</b> Официальные акты для заказчиков с метками, U-value и расчётом потерь в €</div>
-      <div>🌡️ <b>Точный расчёт ΔT, потока воздуха (м/с) и точки росы:</b> Все палитры FLIR и фото без водяных знаков</div>
+      <div style="font-size:14.5px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — ДЛЯ СТРОИТЕЛЬНЫХ И РЕМОНТНЫХ ФИРМ</div>
+      <div style="color:#ffd8a8;margin-bottom:8px;">Профессиональный инструмент для <b>строительных и ремонтных компаний, сантехников, монтажников отопления, энергоаудиторов и УК</b>:</div>
+      <div style="margin-bottom:5px;">🔌 <b>1. Подключение внешних USB-C тепловизоров:</b> Живой видеопоток и анализ для <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO и FLIR</b> (поворот экрана 360°)</div>
+      <div style="margin-bottom:5px;">🔥 <b>2. Поиск труб тёплого пола (Max-Hold):</b> Точная трассировка контуров отопления, горячей воды и скрытых протечек в стяжке</div>
+      <div style="margin-bottom:5px;">📊 <b>3. Сравнение «До / После» и PDF-отчёты DIN 4108-2:</b> Официальные акты для клиентов и объектов с метками, U-value и расчётом потерь в €</div>
+      <div style="margin-bottom:5px;">🌡️ <b>4. Точный расчёт ΔT, потока воздуха (м/с) и точки росы:</b> Поиск мостиков холода и риска плесени + GPS-погода</div>
+      <div>🎨 <b>5. Все профессиональные палитры ИК и фото без водяных знаков</b></div>
     </div>`
   };
 
@@ -37,23 +39,24 @@
     const pkey = document.getElementById('pkey');
     if (!pkey || !pkey.parentElement) return;
     const modalBox = pkey.parentElement;
-    const curL = (typeof L !== 'undefined' && PRO_BENEFITS[L]) ? L : 'de';
+    const rawL = (typeof L !== 'undefined') ? L : 'de';
+    const curL = PRO_BENEFITS[rawL] ? rawL : (rawL === 'uk' ? 'ru' : 'de');
+
+    // Скрываем старые короткие абзацы/списки внутри модального окна PRO, чтобы не дублировались
+    Array.from(modalBox.children).forEach(el => {
+      if (el.id !== 'pro-b2b-desc' && el.id !== 'gplay-sub-box' && el.id !== 'pkey' && el.tagName !== 'INPUT' && el.tagName !== 'BUTTON') {
+        el.style.display = 'none';
+      }
+    });
 
     let infoDiv = document.getElementById('pro-b2b-desc');
     if (!infoDiv) {
       infoDiv = document.createElement('div');
       infoDiv.id = 'pro-b2b-desc';
-      infoDiv.style.cssText = 'margin-bottom:10px;padding:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,149,0,0.35);border-radius:10px;';
-      const firstChild = modalBox.firstElementChild;
-      if (firstChild && firstChild.tagName !== 'INPUT') {
-        firstChild.innerHTML = PRO_BENEFITS[curL];
-      } else {
-        modalBox.insertBefore(infoDiv, pkey);
-        infoDiv.innerHTML = PRO_BENEFITS[curL];
-      }
-    } else {
-      infoDiv.innerHTML = PRO_BENEFITS[curL];
+      infoDiv.style.cssText = 'margin-bottom:10px;padding:11px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,149,0,0.45);border-radius:10px;';
+      modalBox.insertBefore(infoDiv, modalBox.firstChild);
     }
+    infoDiv.innerHTML = PRO_BENEFITS[curL];
 
     if (!document.getElementById('gplay-sub-box')) {
       const subBox = document.createElement('div');
@@ -91,7 +94,7 @@
       document.getElementById('gplay-sub-month').onclick = () => triggerBuy('monthly-pro');
       document.getElementById('gplay-sub-year').onclick = () => triggerBuy('yearly-pro');
     }
-              }
+  }
     function injectUI() {
     const topBar = document.querySelector('#t1 .top');
     if (topBar && !document.getElementById('btn-guide')) {
@@ -153,6 +156,16 @@
         <div class="pl-cmp" id="pl-cmp" style="display:none"><img id="pl-i1"><img id="pl-i2"></div>
       </div>`;
     document.body.appendChild(lMod);
+
+    // Перехватываем глобальную функцию openPro(), чтобы B2B-описание вставлялось при КАЖДОМ открытии окна PRO
+    if (typeof window.openPro === 'function') {
+      const origOpenPro = window.openPro;
+      window.openPro = function() {
+        origOpenPro.apply(this, arguments);
+        setTimeout(enhanceProModal, 10);
+      };
+    }
+
     initLabCanvas(); applyLang(); enhanceProModal();
   }
 
@@ -180,9 +193,9 @@
 
   function openGuide() { applyLang(); document.getElementById('guide-modal').style.display = 'flex'; }
   function openLab() {
-    if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { enhanceProModal(); openPro(); return; }
+    if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { openPro(); enhanceProModal(); return; }
     applyLang(); document.getElementById('pro-lab-modal').style.display = 'flex';
-  }
+      }
     function initLabCanvas() {
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
     let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, usbMode = false, maxHold = null, pins = [];
