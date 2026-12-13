@@ -138,7 +138,11 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void buyPro() {
-                runOnUiThread(() -> launchGooglePlayBilling());
+                runOnUiThread(() -> launchGooglePlayBilling("monthly-pro"));
+            }
+            @JavascriptInterface
+            public void buyProPlan(String planId) {
+                runOnUiThread(() -> launchGooglePlayBilling(planId));
             }
         }, "AndroidBilling");
 
@@ -226,7 +230,7 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
-    private void launchGooglePlayBilling() {
+    private void launchGooglePlayBilling(String planId) {
         if (billingClient == null || !billingClient.isReady()) return;
         QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
             .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
@@ -235,8 +239,18 @@ public class MainActivity extends Activity {
             List<ProductDetails> list = result != null ? result.getProductDetailsList() : null;
             if (list != null && !list.isEmpty()) {
                 ProductDetails pd = list.get(0);
-                String token = pd.getSubscriptionOfferDetails() != null && !pd.getSubscriptionOfferDetails().isEmpty()
-                    ? pd.getSubscriptionOfferDetails().get(0).getOfferToken() : "";
+                String token = "";
+                if (pd.getSubscriptionOfferDetails() != null) {
+                    for (ProductDetails.SubscriptionOfferDetails offer : pd.getSubscriptionOfferDetails()) {
+                        if (planId != null && planId.equals(offer.getBasePlanId())) {
+                            token = offer.getOfferToken();
+                            break;
+                        }
+                    }
+                    if (token.isEmpty() && !pd.getSubscriptionOfferDetails().isEmpty()) {
+                        token = pd.getSubscriptionOfferDetails().get(0).getOfferToken();
+                    }
+                }
                 BillingFlowParams flow = BillingFlowParams.newBuilder()
                     .setProductDetailsParamsList(Collections.singletonList(
                         BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd).setOfferToken(token).build())).build();
@@ -384,8 +398,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 7
-        versionName "1.1.4"
+        versionCode 8
+        versionName "1.1.5"
     }
     buildTypes {
         release {
