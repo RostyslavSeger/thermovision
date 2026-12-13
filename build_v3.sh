@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
     }
 
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "CONNECTED:" + device.getProductName() + " (Init UVC...)";
+        usbStatus = "CONNECTED:" + device.getProductName() + " (UVC Negotiate...)";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
@@ -294,24 +294,27 @@ public class MainActivity extends Activity {
 
                 UsbInterface streamIface = null;
                 UsbEndpoint inEp = null;
-                int bestAlt = -1;
+                StringBuilder epInfo = new StringBuilder();
 
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
-                        if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getMaxPacketSize() >= 64) {
-                            if (iface.getAlternateSetting() >= bestAlt) {
-                                bestAlt = iface.getAlternateSetting();
-                                streamIface = iface;
-                                inEp = ep;
+                        if (ep.getDirection() == UsbConstants.USB_DIR_IN) {
+                            epInfo.append("I").append(iface.getId()).append(":c").append(iface.getInterfaceClass())
+                                  .append("/t").append(ep.getType()).append("/s").append(ep.getMaxPacketSize()).append(" ");
+                            if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK && ep.getMaxPacketSize() >= 64) {
+                                if (streamIface == null || iface.getInterfaceClass() == 14) {
+                                    streamIface = iface;
+                                    inEp = ep;
+                                }
                             }
                         }
                     }
                 }
 
                 if (streamIface == null || inEp == null) {
-                    usbStatus = "ERR:No IN endpoint (" + device.getInterfaceCount() + " ifaces)";
+                    usbStatus = "ERR:No Bulk IN [" + epInfo + "]";
                     return;
                 }
 
@@ -320,21 +323,41 @@ public class MainActivity extends Activity {
                     conn.setInterface(streamIface);
                 }
 
-                int vsIfaceId = streamIface.getId();
+                int vsId = streamIface.getId();
                 byte[] probe = new byte[26];
-                probe[0] = 0x01;
-                probe[2] = 0x01;
-                probe[3] = 0x01;
-                probe[4] = (byte) 0x80; probe[5] = 0x1A; probe[6] = 0x06; probe[7] = 0x00;
+                // 1. Читаем заводской дефолт камеры через GET_DEF (0x87) или GET_CUR (0x81)
+                int gDef = conn.controlTransfer(0xA1, 0x87, 0x0100, vsId, probe, 26, 1000);
+                if (gDef < 26) {
+                    gDef = conn.controlTransfer(0xA1, 0x81, 0x0100, vsId, probe, 26, 1000);
+                }
+                if (gDef < 26) {
+                    probe[0] = 0x01; probe[2] = 0x01; probe[3] = 0x01;
+                    probe[4] = (byte) 0x80; probe[5] = 0x1A; probe[6] = 0x06; probe[7] = 0x00;
+                }
 
-                int c1 = conn.controlTransfer(0x21, 0x01, 0x0100, vsIfaceId, probe, probe.length, 1000);
-                conn.controlTransfer(0xA1, 0x81, 0x0100, vsIfaceId, probe, probe.length, 1000);
-                int c2 = conn.controlTransfer(0x21, 0x01, 0x0200, vsIfaceId, probe, probe.length, 1000);
+                int c1 = conn.controlTransfer(0x21, 0x01, 0x0100, vsId, probe, 26, 1000);
+                conn.controlTransfer(0xA1, 0x81, 0x0100, vsId, probe, 26, 1000);
+                int c2 = conn.controlTransfer(0x21, 0x01, 0x0200, vsId, probe, 26, 1000);
 
-                usbStatus = "CONNECTED:" + device.getProductName() + " | EP:" + inEp.getType() + "/" + inEp.getMaxPacketSize() + " | C:" + c1 + "/" + c2;
+                // Если камера отклонила (c2 < 0), перебираем формат 1..2 и кадр 1..3
+                if (c2 < 0) {
+                    for (int fmt = 1; fmt <= 2 && c2 < 0; fmt++) {
+                        for (int frm = 1; frm <= 3 && c2 < 0; frm++) {
+                            Arrays.fill(probe, (byte) 0);
+                            probe[0] = 0x01; probe[2] = (byte) fmt; probe[3] = (byte) frm;
+                            probe[4] = (byte) 0x80; probe[5] = 0x1A; probe[6] = 0x06; probe[7] = 0x00;
+                            c1 = conn.controlTransfer(0x21, 0x01, 0x0100, vsId, probe, 26, 500);
+                            conn.controlTransfer(0xA1, 0x81, 0x0100, vsId, probe, 26, 500);
+                            c2 = conn.controlTransfer(0x21, 0x01, 0x0200, vsId, probe, 26, 500);
+                        }
+                    }
+                }
+
+                usbStatus = "P1[" + epInfo.toString().trim() + "] G:" + gDef + " C:" + c1 + "/" + c2;
                                 int w = 256, h = 192;
-                byte[] pkt = new byte[Math.max(inEp.getMaxPacketSize(), 4096)];
-                ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(w * h * 2 + 4096);
+                int xferSize = Math.max(inEp.getMaxPacketSize() * 16, 16384);
+                byte[] pkt = new byte[xferSize];
+                ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(256 * 256 * 2);
                 Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                 int[] pixels = new int[w * h];
                 long totalBytes = 0;
@@ -345,14 +368,13 @@ public class MainActivity extends Activity {
                         totalBytes += len;
                         int hdrLen = pkt[0] & 0xFF;
                         int flags = pkt[1] & 0xFF;
-                        if (hdrLen >= 2 && hdrLen <= 12 && len > hdrLen) {
+                        if (hdrLen >= 2 && hdrLen <= 12 && (pkt[1] & 0x80) != 0 && len > hdrLen) {
                             frameBuf.write(pkt, hdrLen, len - hdrLen);
-                        } else if (len >= w * h * 2) {
-                            frameBuf.reset();
+                        } else {
                             frameBuf.write(pkt, 0, len);
                         }
 
-                        if ((flags & 0x02) != 0 || frameBuf.size() >= w * h * 2) {
+                        if (((flags & 0x02) != 0 && hdrLen <= 12) || frameBuf.size() >= 256 * 192 * 2) {
                             byte[] raw = frameBuf.toByteArray();
                             frameBuf.reset();
                             if (raw.length >= 160 * 120 * 2) {
@@ -377,7 +399,7 @@ public class MainActivity extends Activity {
                             }
                         }
                     } else {
-                        usbStatus = "CONNECTED:" + device.getProductName() + " | EP:" + inEp.getType() + " | B:" + totalBytes + " | R:" + len;
+                        usbStatus = "P1[" + epInfo.toString().trim() + "] G:" + gDef + " C:" + c1 + "/" + c2 + " B:" + totalBytes + " R:" + len;
                     }
                 }
                 conn.close();
@@ -434,7 +456,7 @@ cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
-        maven { url "https://google.com" }
+        maven { url "https://maven.google.com" }
         mavenCentral()
     }
     dependencies {
@@ -444,7 +466,7 @@ buildscript {
 allprojects {
     repositories {
         google()
-        maven { url "https://google.com" }
+        maven { url "https://maven.google.com" }
         mavenCentral()
     }
 }
@@ -456,8 +478,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 9
-        versionName "1.1.6"
+        versionCode 10
+        versionName "1.1.7"
     }
     buildTypes {
         release {
