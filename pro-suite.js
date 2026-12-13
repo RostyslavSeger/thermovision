@@ -61,7 +61,7 @@
       subBox.style.cssText = 'margin:10px 0;padding:10px;background:rgba(255,149,0,0.12);border:1px solid #ff9500;border-radius:10px;text-align:center;';
       subBox.innerHTML = `
         <div style="font-size:12px;color:#ffcc00;font-weight:bold;margin-bottom:8px;">⭐ GOOGLE PLAY PRO ABO / SUBSCRIPTION</div>
-        <button id="gplay-sub-month" style="width:100%;padding:11px;margin-bottom:7px;border:none;border-radius:8px;background:#263248;border:1px solid #ff9500;color:#fff;font-weight:bold;font-size:13px;">📅 1 MONAT / MONTH — 3,99 €</button>
+        <button id="gplay-sub-month" style="width:100%;padding:11px;margin-bottom:7px;border:1px solid #ff9500;border-radius:8px;background:#263248;color:#fff;font-weight:bold;font-size:13px;">📅 1 MONAT / MONTH — 3,99 €</button>
         <button id="gplay-sub-year" style="width:100%;padding:12px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-weight:bold;font-size:13.5px;box-shadow:0 3px 10px rgba(255,85,0,0.4);">🔥 1 JAHR / YEAR — 25,99 € (-46%)</button>
       `;
       modalBox.insertBefore(subBox, pkey);
@@ -182,22 +182,31 @@
   function openLab() {
     if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { enhanceProModal(); openPro(); return; }
     applyLang(); document.getElementById('pro-lab-modal').style.display = 'flex';
-    }
+  }
     function initLabCanvas() {
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
     let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, usbMode = false, maxHold = null, pins = [];
+    let usbVideoEl = null, usbStream = null, usbStatusText = '';
     const usbImg = new Image();
     usbImg.crossOrigin = 'anonymous';
     let usbBusy = false;
     const bridgeHost = 'http://127.0' + '.0.1:8765';
 
     setInterval(() => {
-      if (!usbMode || usbBusy || document.getElementById('pro-lab-modal').style.display !== 'flex') return;
+      if (!usbMode || usbVideoEl || usbBusy || document.getElementById('pro-lab-modal').style.display !== 'flex') return;
       usbBusy = true;
       usbImg.onload = () => { loadedImg = usbImg; usbBusy = false; };
       usbImg.onerror = () => { usbBusy = false; };
       usbImg.src = bridgeHost + '/frame.jpg?t=' + Date.now();
     }, 90);
+
+    function stopUsbVideo() {
+      if (usbStream) {
+        usbStream.getTracks().forEach(t => t.stop());
+        usbStream = null;
+      }
+      usbVideoEl = null;
+    }
 
     document.getElementById('pl-rot').onclick = function() {
       flip180 = !flip180; this.classList.toggle('act', flip180);
@@ -205,23 +214,56 @@
 
     document.getElementById('pl-cam-src').onchange = async e => {
       usbMode = (e.target.value === 'usb');
-      if (e.target.value === 'live') { loadedImg = null; maxHold = null; }
-      else if (e.target.value === 'file') { document.getElementById('pl-file').click(); }
-      else if (usbMode) {
-        maxHold = null;
+      stopUsbVideo();
+      usbStatusText = '';
+
+      if (e.target.value === 'live') {
+        loadedImg = null; maxHold = null;
+      } else if (e.target.value === 'file') {
+        document.getElementById('pl-file').click();
+      } else if (usbMode) {
+        loadedImg = null; maxHold = null;
+        usbStatusText = 'Suche USB-C Kamera (Thermal Master P1)...';
+
+        try {
+          if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+            const devs = await navigator.mediaDevices.enumerateDevices();
+            const cams = devs.filter(d => d.kind === 'videoinput');
+            const extCam = cams.find(d => /usb|uvc|external|thermal|infiray|tiny|p1|otg/i.test(d.label))
+                        || (cams.length > 2 ? cams[cams.length - 1] : null);
+            if (extCam) {
+              usbStream = await navigator.mediaDevices.getUserMedia({
+                video: { deviceId: { exact: extCam.deviceId } },
+                audio: false
+              });
+              const v = document.createElement('video');
+              v.srcObject = usbStream;
+              v.muted = true;
+              v.playsInline = true;
+              await v.play();
+              usbVideoEl = v;
+              usbStatusText = 'USB UVC: ' + (extCam.label || 'External IR');
+              return;
+            }
+          }
+        } catch (uvcErr) {
+          usbStatusText = 'UVC Info: ' + uvcErr.message;
+        }
+
         try {
           const r = await fetch(bridgeHost + '/status');
           const st = await r.text();
-          if (!st.startsWith('CONNECTED')) document.getElementById('pl-file').click();
+          usbStatusText = 'USB Bridge: ' + st;
         } catch (err) {
-          document.getElementById('pl-file').click();
+          usbStatusText = 'USB-C Kamera nicht erkannt (OTG prüfen)';
         }
       }
     };
 
     document.getElementById('pl-file').onchange = e => {
       const f = e.target.files[0]; if (!f) return;
-      usbMode = false; document.getElementById('pl-cam-src').value = 'file';
+      usbMode = false; stopUsbVideo(); usbStatusText = '';
+      document.getElementById('pl-cam-src').value = 'file';
       const im = new Image(); im.onload = () => { loadedImg = im; maxHold = null; c.width = im.width; c.height = im.height; };
       im.src = URL.createObjectURL(f);
     };
@@ -246,12 +288,32 @@
     function loop() {
       requestAnimationFrame(loop);
       if (document.getElementById('pro-lab-modal').style.display !== 'flex') return;
-      const src = loadedImg || document.getElementById('ar'); if (!src) return;
-      if (!loadedImg && src.width > 0 && c.width !== src.width) { c.width = src.width; c.height = src.height; }
-      ctx.save();
-      if (flip180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
-      ctx.drawImage(src, 0, 0, c.width, c.height);
-      ctx.restore();
+
+      if (usbMode && usbVideoEl && usbVideoEl.readyState >= 2) {
+        if (usbVideoEl.videoWidth > 0 && c.width !== usbVideoEl.videoWidth) {
+          c.width = usbVideoEl.videoWidth; c.height = usbVideoEl.videoHeight;
+        }
+        ctx.save();
+        if (flip180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
+        ctx.drawImage(usbVideoEl, 0, 0, c.width, c.height);
+        ctx.restore();
+      } else if (usbMode && !loadedImg) {
+        ctx.fillStyle = '#090d1a';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#ff9500';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(usbStatusText || 'Bitte USB-C Wärmebildkamera anschließen...', c.width / 2, c.height / 2);
+        ctx.textAlign = 'left';
+      } else {
+        const src = loadedImg || document.getElementById('ar');
+        if (!src) return;
+        if (!loadedImg && src.width > 0 && c.width !== src.width) { c.width = src.width; c.height = src.height; }
+        ctx.save();
+        if (flip180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
+        ctx.drawImage(src, 0, 0, c.width, c.height);
+        ctx.restore();
+      }
 
       if (pipe) {
         const frame = ctx.getImageData(0, 0, c.width, c.height), d = frame.data;
@@ -279,4 +341,3 @@
     document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
   });
 })();
-      
