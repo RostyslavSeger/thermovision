@@ -1,73 +1,97 @@
 (function() {
+  const PRO_BENEFITS = {
+    de: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
+      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:6px;">🚀 THERMOVISION PRO — FÜR BAU, HANDWERK & FIRMEN</div>
+      <div style="color:#ffd8a8;margin-bottom:8px;">Ideal für <b>Bauunternehmen, Installateure, Energieberater, Sachverständige & Hausverwaltungen</b>:</div>
+      <div>🔌 <b>Alle USB-C Wärmebildkameras:</b> Live-Stream & Profi-Analyse für <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (inkl. 360°-Überkopf-Modus)</div>
+      <div>🔥 <b>Fußbodenheizung & Rohr-Mapper (Max-Hold):</b> Heizschlangen, Warmwasserleitungen & Leckagen präzise unter Estrich sichtbar machen</div>
+      <div>📊 <b>Vorher / Nachher-Vergleich & DIN 4108-2 PDF-Berichte:</b> Rechtssichere Energie-Audit-Protokolle mit Messpunkten, U-Wert & kWh/€-Verlust</div>
+      <div>🌡️ <b>Exakte ΔT- & Luftstrom-Messung (m/s):</b> Automatische Kältebrücken- & Schimmelrisiko-Erkennung + GPS-Live-Wetter</div>
+      <div>🎨 <b>Alle FLIR-Paletten & Fotos ohne Wasserzeichen</b></div>
+    </div>`,
+    en: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
+      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:6px;">🚀 THERMOVISION PRO — FOR CONSTRUCTION & BUSINESS</div>
+      <div style="color:#ffd8a8;margin-bottom:8px;">Built for <b>Contractors, HVAC/Plumbing Pros, Energy Auditors & Property Managers</b>:</div>
+      <div>🔌 <b>Universal USB-C Thermal Cameras:</b> Live stream & analysis for <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (with 360° flip)</div>
+      <div>🔥 <b>Underfloor Heating & Pipe Mapper (Max-Hold):</b> Trace hidden heating loops, hot water pipes & leaks accurately</div>
+      <div>📊 <b>Before / After Comparison & DIN 4108-2 PDF Reports:</b> Professional client audit protocols with pins, U-value & cost loss</div>
+      <div>🌡️ <b>Precision ΔT & Airflow (m/s):</b> Cold-bridge & mold risk detection + live GPS weather & watermark-free export</div>
+    </div>`,
+    ru: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
+      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:6px;">🚀 THERMOVISION PRO — ДЛЯ СТРОИТЕЛЕЙ, МАСТЕРОВ И ФИРМ</div>
+      <div style="color:#ffd8a8;margin-bottom:8px;">Профессиональный стандарт для <b>строительных компаний, сантехников, энергоаудиторов и управляющих фирм</b>:</div>
+      <div>🔌 <b>Подключение любых USB-C тепловизоров:</b> Живой поток и анализ для <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO и FLIR</b> (поворот 360°)</div>
+      <div>🔥 <b>Поиск труб тёплого пола (Max-Hold):</b> Точная трассировка контуров отопления и скрытых протечек</div>
+      <div>📊 <b>Сравнение «До / После» и PDF-отчёты DIN 4108-2:</b> Официальные акты для заказчиков с метками, U-value и расчётом потерь в €</div>
+      <div>🌡️ <b>Точный расчёт ΔT, потока воздуха (м/с) и точки росы:</b> Все палитры FLIR и фото без водяных знаков</div>
+    </div>`
+  };
+
   function getLang() {
     const T = window.PRO_LANG || {};
     const l = (typeof L !== 'undefined' && T[L]) ? L : 'de';
     return T[l] || T.de;
   }
 
-  async function initGooglePlayBilling() {
-    if (window.AndroidBilling) {
-      const pkey = document.getElementById('pkey');
-      if (pkey && pkey.parentElement && !document.getElementById('gplay-sub-btn')) {
-        const subBox = document.createElement('div');
-        subBox.style.cssText = 'margin:10px 0;padding:10px;background:rgba(255,149,0,0.12);border:1px solid #ff9500;border-radius:10px;text-align:center;';
-        subBox.innerHTML = `<div style="font-size:12px;color:#ffcc00;font-weight:bold;margin-bottom:6px;">Google Play PRO (3.99 € / 25.99 €)</div>
-          <button id="gplay-sub-btn" style="width:100%;padding:11px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-weight:bold;font-size:13px;">⭐ SUBSCRIBE / ABO (GOOGLE PLAY)</button>`;
-        pkey.parentElement.insertBefore(subBox, pkey);
-        document.getElementById('gplay-sub-btn').onclick = () => window.AndroidBilling.buyPro();
+  function enhanceProModal() {
+    const pkey = document.getElementById('pkey');
+    if (!pkey || !pkey.parentElement) return;
+    const modalBox = pkey.parentElement;
+    const curL = (typeof L !== 'undefined' && PRO_BENEFITS[L]) ? L : 'de';
+
+    let infoDiv = document.getElementById('pro-b2b-desc');
+    if (!infoDiv) {
+      infoDiv = document.createElement('div');
+      infoDiv.id = 'pro-b2b-desc';
+      infoDiv.style.cssText = 'margin-bottom:10px;padding:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,149,0,0.35);border-radius:10px;';
+      const firstChild = modalBox.firstElementChild;
+      if (firstChild && firstChild.tagName !== 'INPUT') {
+        firstChild.innerHTML = PRO_BENEFITS[curL];
+      } else {
+        modalBox.insertBefore(infoDiv, pkey);
+        infoDiv.innerHTML = PRO_BENEFITS[curL];
       }
-      return;
+    } else {
+      infoDiv.innerHTML = PRO_BENEFITS[curL];
     }
 
-    if (!('getDigitalGoodsService' in window)) return;
-    try {
-      const billingUrl = 'https://play.google' + '.com/billing';
-      const svc = await window.getDigitalGoodsService(billingUrl);
-      if (!svc) return;
+    if (!document.getElementById('gplay-sub-box')) {
+      const subBox = document.createElement('div');
+      subBox.id = 'gplay-sub-box';
+      subBox.style.cssText = 'margin:10px 0;padding:10px;background:rgba(255,149,0,0.12);border:1px solid #ff9500;border-radius:10px;text-align:center;';
+      subBox.innerHTML = `
+        <div style="font-size:12px;color:#ffcc00;font-weight:bold;margin-bottom:8px;">⭐ GOOGLE PLAY PRO ABO / SUBSCRIPTION</div>
+        <button id="gplay-sub-month" style="width:100%;padding:11px;margin-bottom:7px;border:none;border-radius:8px;background:#263248;border:1px solid #ff9500;color:#fff;font-weight:bold;font-size:13px;">📅 1 MONAT / MONTH — 3,99 €</button>
+        <button id="gplay-sub-year" style="width:100%;padding:12px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-weight:bold;font-size:13.5px;box-shadow:0 3px 10px rgba(255,85,0,0.4);">🔥 1 JAHR / YEAR — 25,99 € (-46%)</button>
+      `;
+      modalBox.insertBefore(subBox, pkey);
 
-      const existing = await svc.listPurchases();
-      if (existing && existing.some(p => p.itemId === 'thermovision_pro')) {
-        if (typeof isPro !== 'undefined') isPro = true;
-        localStorage.setItem('tv_pro', '1');
-        if (typeof updateProUI === 'function') updateProUI();
-      }
-
-      const details = await svc.getDetails(['thermovision_pro']);
-      const priceTxt = (details && details[0] && details[0].price)
-        ? `${details[0].price.value} ${details[0].price.currency}`
-        : '3.99 € / 25.99 €';
-
-      const pkey = document.getElementById('pkey');
-      if (pkey && pkey.parentElement && !document.getElementById('gplay-sub-btn')) {
-        const subBox = document.createElement('div');
-        subBox.style.cssText = 'margin:10px 0;padding:10px;background:rgba(255,149,0,0.12);border:1px solid #ff9500;border-radius:10px;text-align:center;';
-        subBox.innerHTML = `<div style="font-size:12px;color:#ffcc00;font-weight:bold;margin-bottom:6px;">Google Play PRO (${priceTxt})</div>
-          <button id="gplay-sub-btn" style="width:100%;padding:11px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-weight:bold;font-size:13px;">⭐ SUBSCRIBE / ABO (GOOGLE PLAY)</button>`;
-        pkey.parentElement.insertBefore(subBox, pkey);
-
-        document.getElementById('gplay-sub-btn').onclick = async () => {
+      const triggerBuy = async (planId) => {
+        if (window.AndroidBilling) {
+          if (typeof window.AndroidBilling.buyProPlan === 'function') {
+            window.AndroidBilling.buyProPlan(planId);
+          } else {
+            window.AndroidBilling.buyPro();
+          }
+          return;
+        }
+        if ('getDigitalGoodsService' in window) {
           try {
-            const req = new PaymentRequest([{
-              supportedMethods: billingUrl,
-              data: { sku: 'thermovision_pro' }
-            }]);
+            const billingUrl = 'https://play.google' + '.com/billing';
+            const req = new PaymentRequest([{ supportedMethods: billingUrl, data: { sku: 'thermovision_pro' } }]);
             const resp = await req.show();
             await resp.complete('success');
             if (typeof isPro !== 'undefined') isPro = true;
             localStorage.setItem('tv_pro', '1');
             if (typeof updateProUI === 'function') updateProUI();
-            if (typeof cA === 'function') cA();
-            if (typeof cD === 'function') cD();
-            alert('ThermoVision PRO Activated!');
-          } catch (err) {
-            console.log('Billing:', err);
-          }
-        };
-      }
-    } catch (e) {
-      console.log('Digital Goods API:', e);
+          } catch (e) {}
+        }
+      };
+
+      document.getElementById('gplay-sub-month').onclick = () => triggerBuy('monthly-pro');
+      document.getElementById('gplay-sub-year').onclick = () => triggerBuy('yearly-pro');
     }
-  }
+              }
     function injectUI() {
     const topBar = document.querySelector('#t1 .top');
     if (topBar && !document.getElementById('btn-guide')) {
@@ -106,7 +130,7 @@
         <div class="pl-row">
           <select id="pl-cam-src" class="pl-sel">
             <option value="live">📱 Phone Live Scanner</option>
-            <option value="usb">🔌 USB-C IR Live (Thermal Master P1)</option>
+            <option value="usb">🔌 USB-C IR Live (Thermal Master P1 / InfiRay / Topdon)</option>
             <option value="file">📂 Imported IR Photo (P1 / FLIR / HIKMICRO)</option>
           </select>
         </div>
@@ -129,7 +153,7 @@
         <div class="pl-cmp" id="pl-cmp" style="display:none"><img id="pl-i1"><img id="pl-i2"></div>
       </div>`;
     document.body.appendChild(lMod);
-    initLabCanvas(); applyLang(); initGooglePlayBilling();
+    initLabCanvas(); applyLang(); enhanceProModal();
   }
 
   function applyLang() {
@@ -151,13 +175,14 @@
     document.getElementById('pl-b1').textContent = t.b1;
     document.getElementById('pl-b2').textContent = t.b2;
     document.getElementById('pl-pdf').textContent = t.pdf;
+    enhanceProModal();
   }
 
   function openGuide() { applyLang(); document.getElementById('guide-modal').style.display = 'flex'; }
   function openLab() {
-    if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { openPro(); return; }
+    if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { enhanceProModal(); openPro(); return; }
     applyLang(); document.getElementById('pro-lab-modal').style.display = 'flex';
-  }
+    }
     function initLabCanvas() {
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
     let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, usbMode = false, maxHold = null, pins = [];
