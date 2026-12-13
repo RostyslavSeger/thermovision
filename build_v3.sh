@@ -27,15 +27,12 @@ xml = """<?xml version="1.0" encoding="utf-8"?>
 open("src/main/res/xml/usb_device_filter.xml", "w").write(xml)
 
 ns_a = "http://schemas.android" + ".com/apk/res/android"
-ns_t = "http://schemas.android" + ".com/tools"
-site = "https://rostyslavseger" + ".github.io"
-url = site + "/thermovision/"
-
 manifest = f"""<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="{ns_a}" xmlns:tools="{ns_t}">
+<manifest xmlns:android="{ns_a}">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="com.android.vending.BILLING" />
@@ -46,33 +43,20 @@ manifest = f"""<?xml version="1.0" encoding="utf-8"?>
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="ThermoVision PRO"
+        android:hardwareAccelerated="true"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@android:style/Theme.Translucent.NoTitleBar">
-
-        <meta-data
-            android:name="asset_statements"
-            android:value="[{{'\''relation'\'': ['\''delegate_permission/common.handle_all_urls'\''], '\''target'\'': {{'\''namespace'\'': '\''web'\'', '\''site'\'': '\''{site}'\''}}}}]" />
+        android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:screenOrientation="fullSensor"
-            tools:replace="android:screenOrientation"
             android:label="ThermoVision">
-            <meta-data
-                android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="{url}" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
-                android:value="#05070e" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
-                android:value="#05070e" />
             <meta-data
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/usb_device_filter" />
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -80,22 +64,7 @@ manifest = f"""<?xml version="1.0" encoding="utf-8"?>
             <intent-filter>
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
             </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="rostyslavseger.github.io" android:pathPrefix="/thermovision" />
-            </intent-filter>
         </activity>
-
-        <service
-            android:name="com.google.androidbrowserhelper.trusted.DelegationService"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </service>
     </application>
 </manifest>
 """
@@ -104,23 +73,31 @@ open("src/main/AndroidManifest.xml", "w").write(manifest)
 cat << 'EOF' > src/main/java/io/github/rostyslavseger/tvapp/MainActivity.java
 package io.github.rostyslavseger.tvapp;
 
+import android.Manifest;
+import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.hardware.usb.*;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import com.google.androidbrowserhelper.trusted.LauncherActivity;
+import android.webkit.*;
+import com.android.billingclient.api.*;
 import java.io.*;
 import java.net.*;
-import java.util.HashMap;
+import java.util.*;
 
-public class MainActivity extends LauncherActivity {
+public class MainActivity extends Activity {
     private static final String ACTION_USB_PERMISSION = "io.github.rostyslavseger.tvapp.USB_PERMISSION";
+    private WebView webView;
+    private ValueCallback<Uri[]> fileCallback;
+    private BillingClient billingClient;
     private volatile byte[] latestJpeg = null;
     private volatile String usbStatus = "DISCONNECTED";
     private ServerSocket httpServer;
@@ -146,6 +123,45 @@ public class MainActivity extends LauncherActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#05070e"));
+        setContentView(webView);
+
+        WebSettings ws = webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setGeolocationEnabled(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void buyPro() {
+                runOnUiThread(() -> launchGooglePlayBilling());
+            }
+        }, "AndroidBilling");
+
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> request.grant(request.getResources()));
+            }
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                callback.invoke(origin, true, false);
+            }
+            @Override
+            public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                fileCallback = cb;
+                startActivityForResult(params.createIntent(), 101);
+                return true;
+            }
+        });
+
+        requestRuntimePermissions();
+        initBilling();
         try {
             IntentFilter filter = new IntentFilter(ACTION_USB_PERMISSION);
             filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
@@ -157,21 +173,96 @@ public class MainActivity extends LauncherActivity {
             startLocalBridgeServer();
             checkUsbDevices();
         } catch (Throwable ignored) {}
+
+        String appUrl = "https://" + "rostyslavseger.github.io" + "/thermovision/";
+        webView.loadUrl(appUrl);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+        private void requestRuntimePermissions() {
+        List<String> perms = new ArrayList<>();
+        String[] req = {Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION};
+        for (String p : req) {
+            if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) perms.add(p);
+        }
+        if (!perms.isEmpty()) requestPermissions(perms.toArray(new String[0]), 100);
+    }
+
+    private void initBilling() {
+        try {
+            billingClient = BillingClient.newBuilder(this)
+                .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                .setListener((res, purchases) -> {
+                    if (res.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
+                        for (Purchase p : purchases) {
+                            if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                                if (!p.isAcknowledged()) {
+                                    billingClient.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(), r -> {});
+                                }
+                                runOnUiThread(() -> webView.evaluateJavascript("localStorage.setItem('tv_pro','1');if(typeof isPro!=='undefined')isPro=true;if(typeof updateProUI==='function')updateProUI();", null));
+                            }
+                        }
+                    }
+                }).build();
+            billingClient.startConnection(new BillingClientStateListener() {
+                @Override public void onBillingSetupFinished(BillingResult res) {
+                    if (res.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                        billingClient.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(), (r, list) -> {
+                            if (list != null && !list.isEmpty()) {
+                                runOnUiThread(() -> webView.evaluateJavascript("localStorage.setItem('tv_pro','1');if(typeof isPro!=='undefined')isPro=true;if(typeof updateProUI==='function')updateProUI();", null));
+                            }
+                        });
+                    }
+                }
+                @Override public void onBillingServiceDisconnected() {}
+            });
+        } catch (Throwable ignored) {}
+    }
+
+    private void launchGooglePlayBilling() {
+        if (billingClient == null || !billingClient.isReady()) return;
+        QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
+            .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
+                .setProductId("thermovision_pro").setProductType(BillingClient.ProductType.SUBS).build())).build();
+        billingClient.queryProductDetailsAsync(params, (res, list) -> {
+            if (list != null && !list.isEmpty()) {
+                ProductDetails pd = list.get(0);
+                String token = pd.getSubscriptionOfferDetails() != null && !pd.getSubscriptionOfferDetails().isEmpty()
+                    ? pd.getSubscriptionOfferDetails().get(0).getOfferToken() : "";
+                BillingFlowParams flow = BillingFlowParams.newBuilder()
+                    .setProductDetailsParamsList(Collections.singletonList(
+                        BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd).setOfferToken(token).build())).build();
+                runOnUiThread(() -> billingClient.launchBillingFlow(this, flow));
+            }
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req == 101 && fileCallback != null) {
+            fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+            fileCallback = null;
+        }
+        super.onActivityResult(req, res, data);
     }
 
     private void checkUsbDevices() {
         try {
             UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
             if (manager == null) return;
-            HashMap<String, UsbDevice> deviceList = manager.getDeviceList();
-            for (UsbDevice device : deviceList.values()) {
+            for (UsbDevice device : manager.getDeviceList().values()) {
                 if ((device.getVendorId() == 0x3474 && device.getProductId() == 0x45c2) || device.getInterfaceCount() > 0) {
-                    if (manager.hasPermission(device)) {
-                        startThermalReader(device);
-                    } else {
+                    if (manager.hasPermission(device)) startThermalReader(device);
+                    else {
                         int flags = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
-                        PendingIntent pi = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), flags);
-                        manager.requestPermission(device, pi);
+                        manager.requestPermission(device, PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), flags));
                     }
                     break;
                 }
@@ -186,24 +277,18 @@ public class MainActivity extends LauncherActivity {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
                 UsbDeviceConnection conn = manager.openDevice(device);
                 if (conn == null) return;
-                UsbInterface videoIface = null;
-                UsbEndpoint inEp = null;
+                UsbInterface videoIface = null; UsbEndpoint inEp = null;
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
-                        if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getMaxPacketSize() >= 64) {
-                            videoIface = iface;
-                            inEp = ep;
-                            break;
-                        }
+                        if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getMaxPacketSize() >= 64) { videoIface = iface; inEp = ep; break; }
                     }
                     if (inEp != null) break;
                 }
                 if (videoIface == null || inEp == null) return;
                 conn.claimInterface(videoIface, true);
-                byte[] buf = new byte[77440];
-                int w = 160, h = 120;
+                byte[] buf = new byte[77440]; int w = 160, h = 120;
                 Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                 while (running) {
                     int len = conn.bulkTransfer(inEp, buf, buf.length, 500);
@@ -233,30 +318,23 @@ public class MainActivity extends LauncherActivity {
         new Thread(() -> {
             try {
                 httpServer = new ServerSocket(8765, 5, InetAddress.getByName("127.0.0.1"));
-                while (running) {
-                    Socket client = httpServer.accept();
-                    handleClient(client);
-                }
+                while (running) handleClient(httpServer.accept());
             } catch (Throwable ignored) {}
         }).start();
     }
 
     private void handleClient(Socket s) {
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
-             OutputStream out = s.getOutputStream()) {
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream())); OutputStream out = s.getOutputStream()) {
             String line = in.readLine();
             if (line != null && line.contains("/frame.jpg") && latestJpeg != null) {
-                String hdr = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: image/jpeg\r\nContent-Length: " + latestJpeg.length + "\r\n\r\n";
-                out.write(hdr.getBytes());
+                out.write(("HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: image/jpeg\r\nContent-Length: " + latestJpeg.length + "\r\n\r\n").getBytes());
                 out.write(latestJpeg);
             } else {
                 byte[] body = usbStatus.getBytes();
-                String hdr = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: text/plain\r\nContent-Length: " + body.length + "\r\n\r\n";
-                out.write(hdr.getBytes());
+                out.write(("HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: text/plain\r\nContent-Length: " + body.length + "\r\n\r\n").getBytes());
                 out.write(body);
             }
-            out.flush();
-            s.close();
+            out.flush(); s.close();
         } catch (Throwable ignored) {}
     }
 
@@ -283,7 +361,7 @@ cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
-        maven { url "https://maven.google.com" }
+        maven { url "https://google.com" }
         mavenCentral()
     }
     dependencies {
@@ -293,7 +371,7 @@ buildscript {
 allprojects {
     repositories {
         google()
-        maven { url "https://maven.google.com" }
+        maven { url "https://google.com" }
         mavenCentral()
     }
 }
@@ -305,8 +383,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 6
-        versionName "1.1.3"
+        versionCode 7
+        versionName "1.1.4"
     }
     buildTypes {
         release {
@@ -319,7 +397,6 @@ android {
     }
 }
 dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
     implementation 'com.android.billingclient:billing:8.0.0'
 }
 EOF
