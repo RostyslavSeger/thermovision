@@ -1,5 +1,3 @@
-# pro-suite.js — Полный код PRO-модуля и автообновления статуса USB-IR
-
 (function() {
   const CSS = `
     #guide-modal, #pro-lab-modal {
@@ -58,7 +56,7 @@
     de: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
       <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FÜR BAU-, SANIERUNGS- & HANDWERKSFIRMEN</div>
       <div style="color:#ffd8a8;margin-bottom:8px;">Entwickelt für <b>Bauunternehmen, Sanierungsbetriebe, Heizungs- & Sanitärfirmen, Energieberater & Hausverwaltungen</b>:</div>
-      <div style="margin-bottom:5px;">🔌 <b>1. Externe USB-C Wärmebildkameras anschließen:</b> Live-Stream & Analyse für <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (inkl. 360°-Modus)</div>
+      <div style="margin-bottom:5px;">🔌 <b>1. Externe USB-C Wärmebildkameras:</b> Analyse & Import für <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (inkl. 360°-Modus)</div>
       <div style="margin-bottom:5px;">🔥 <b>2. Fußbodenheizung & Rohr-Mapper (Max-Hold):</b> Verdeckte Heizschlangen & Leckagen im Estrich orten</div>
       <div style="margin-bottom:5px;">📊 <b>3. Vorher / Nachher & DIN 4108-2 PDF-Gutachten:</b> Rechtssichere Kunden-Protokolle mit Messpunkten, U-Wert & kWh/€-Verlust</div>
       <div>🌡️ <b>4. Präzise ΔT- & Luftstrom-Analyse (m/s) + Fotos ohne Wasserzeichen</b></div>
@@ -66,14 +64,14 @@
     en: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
       <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FOR CONSTRUCTION & RENOVATION FIRMS</div>
       <div style="color:#ffd8a8;margin-bottom:8px;">Built for <b>Construction Companies, Renovation Contractors, HVAC/Plumbing Pros & Energy Auditors</b>:</div>
-      <div style="margin-bottom:5px;">🔌 <b>1. Connect External USB-C Thermal Cameras:</b> Live stream & analysis for <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b></div>
+      <div style="margin-bottom:5px;">🔌 <b>1. External USB-C Thermal Cameras:</b> Analysis & import for <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b></div>
       <div style="margin-bottom:5px;">🔥 <b>2. Underfloor Heating & Pipe Mapper (Max-Hold):</b> Trace hidden heating loops & leaks accurately</div>
       <div>📊 <b>3. Before / After & DIN 4108-2 PDF Reports + Watermark-Free Export</b></div>
     </div>`,
     ru: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
       <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — ДЛЯ СТРОИТЕЛЬНЫХ И РЕМОНТНЫХ ФИРМ</div>
       <div style="color:#ffd8a8;margin-bottom:8px;">Профессиональный инструмент для <b>строительных и ремонтных компаний, сантехников, монтажников и энергоаудиторов</b>:</div>
-      <div style="margin-bottom:5px;">🔌 <b>1. Подключение внешних USB-C тепловизоров:</b> Живой видеопоток и анализ для <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO и FLIR</b></div>
+      <div style="margin-bottom:5px;">🔌 <b>1. Внешние USB-C тепловизоры:</b> Анализ и импорт для <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO и FLIR</b></div>
       <div style="margin-bottom:5px;">🔥 <b>2. Поиск труб тёплого пола (Max-Hold):</b> Точная трассировка контуров отопления и скрытых протечек</div>
       <div>📊 <b>3. Сравнение «До / После» и PDF-отчёты DIN 4108-2 без водяных знаков</b></div>
     </div>`
@@ -140,8 +138,7 @@
       document.getElementById('gplay-sub-year').onclick = () => triggerBuy('yearly-pro');
     }
   }
-
-  function injectUI() {
+    function injectUI() {
     if (!document.getElementById('pro-suite-style')) {
       const st = document.createElement('style');
       st.id = 'pro-suite-style';
@@ -248,8 +245,7 @@
     if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { openPro(); enhanceProModal(); return; }
     applyLang(); document.getElementById('pro-lab-modal').style.display = 'flex';
   }
-
-  function initLabCanvas() {
+    function initLabCanvas() {
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
     let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, usbMode = false, maxHold = null, pins = [];
     let usbVideoEl = null, usbStream = null, usbStatusText = '', usbHasFrame = false;
@@ -269,10 +265,14 @@
       if (!usbHasFrame) {
         try {
           const r = await fetch(bridgeHost + '/status');
-          usbStatusText = await r.text();
-        } catch (e) {}
+          const raw = await r.text();
+          if (raw.includes('LIVE')) usbStatusText = raw;
+          else usbStatusText = 'USB-C Kamera bereit — Foto über "IR-Foto laden" importieren';
+        } catch (e) {
+          usbStatusText = 'Bitte USB-C Kamera anschließen oder IR-Foto laden';
+        }
       }
-    }, 300);
+    }, 400);
 
     function stopUsbVideo() {
       if (usbStream) { usbStream.getTracks().forEach(t => t.stop()); usbStream = null; }
@@ -294,7 +294,7 @@
         document.getElementById('pl-file').click();
       } else if (usbMode) {
         loadedImg = null; maxHold = null;
-        usbStatusText = 'Suche USB-C Kamera (Thermal Master P1)...';
+        usbStatusText = 'Suche USB-C Kamera...';
         try {
           if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
             const devs = await navigator.mediaDevices.enumerateDevices();
@@ -307,18 +307,11 @@
               v.srcObject = usbStream; v.muted = true; v.playsInline = true;
               await v.play();
               usbVideoEl = v;
-              usbStatusText = 'USB UVC: ' + (extCam.label || 'External IR');
               return;
             }
           }
         } catch (uvcErr) {}
-        try {
-          await fetch(bridgeHost + '/refresh');
-          const r = await fetch(bridgeHost + '/status');
-          usbStatusText = await r.text();
-        } catch (err) {
-          usbStatusText = 'USB-C Kamera nicht erkannt (OTG prüfen)';
-        }
+        try { await fetch(bridgeHost + '/refresh'); } catch (err) {}
       }
     };
 
@@ -361,7 +354,7 @@
         ctx.fillStyle = '#090d1a';
         ctx.fillRect(0, 0, c.width, c.height);
         ctx.fillStyle = '#ff9500';
-        ctx.font = 'bold 14px sans-serif';
+        ctx.font = 'bold 13px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(usbStatusText || 'Bitte USB-C Wärmebildkamera anschließen...', c.width / 2, c.height / 2);
         ctx.textAlign = 'left';
@@ -401,5 +394,3 @@
     document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
   });
 })();
-
-
