@@ -3,49 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#05070e">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<title>ThermoVision PRO — Commercial Building Audit Suite</title>
+<title>ThermoVision PRO</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#05070e;color:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
-#s0{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;background:radial-gradient(circle at top,#1c1033,#05070e 72%)}
-.badge{border:1px solid #ff9500;color:#ffcc00;font-size:11px;font-weight:800;padding:5px 14px;border-radius:20px;letter-spacing:1.2px;margin-bottom:14px;background:rgba(255,149,0,.08)}
-h1{font-size:30px;font-weight:900;letter-spacing:1px;margin-bottom:6px}
+body{background:#05070e;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden}
+#s0{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(circle at top,#1e1136,#05070e 70%)}
+.badge{border:1px solid #ff9500;color:#ffcc00;font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;letter-spacing:1px;margin-bottom:14px}
+h1{font-size:28px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
 h1 span{color:#ff5500}
-.sub{color:#cbd5e1;font-size:14px;margin-bottom:20px;max-width:340px}
-.lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:350px;margin-bottom:22px}
-.lb{background:#111729;border:1px solid #26314d;color:#e2e8f0;padding:11px 4px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;transition:.15s}
-.lb.on{background:linear-gradient(90deg,#ff3b30,#ff9500);border-color:#ffcc00;color:#fff;box-shadow:0 3px 12px rgba(255,85,0,.35)}
-.cta{width:100%;max-width:350px;padding:16px;border:none;border-radius:14px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-size:16px;font-weight:900;letter-spacing:.6px;box-shadow:0 6px 22px rgba(255,85,0,.45);cursor:pointer;margin-bottom:14px}
-.bs{background:#111729;border:1px solid #26314d;color:#cbd5e1;padding:8px 13px;border-radius:10px;font-size:12px;font-weight:700;margin:3px;cursor:pointer}
-#main{display:none;min-height:100vh;padding-bottom:76px}
-.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:10px 12px;background:#0a0e1c;border-bottom:1px solid #1e293b}
-.pro-tag{background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;border:none;padding:8px 13px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer}
+.sub{color:#cbd5e1;font-size:14px;margin-bottom:20px}
+.lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:340px;margin-bottom:22px}
+.lb{background:#121829;border:1px solid #26314d;color:#e2e8f0;padding:10px 4px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
+.lb.on{background:linear-gradient(90deg,#ff3b30,#ff9500);border-color:#ffcc00;color:#fff}
+.cta{width:100%;max-width:340px;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-size:16px;font-weight:800;letter-spacing:.5px;box-shadow:0 6px 20px rgba(255,85,0,.4);cursor:pointer;margin-bottom:14px}
+.bs{background:#121829;border:1px solid #26314d;color:#cbd5e1;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;margin:4px;cursor:pointer}
+#main{display:none;min-height:100vh;padding-bottom:74px}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:10px 12px;background:#0b0f1d;border-bottom:1px solid #1e293b}
+.pro-tag{background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer}
 .tab{display:none;padding:12px}
 .tab.on{display:block}
-.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:13px;margin-bottom:12px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;margin-bottom:12px}
 .card h3{font-size:14px;color:#ffcc00;margin-bottom:8px}
 .vwrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid #334155;background:#000;margin-bottom:10px}
-#ar{width:100%;height:50vh;object-fit:cover;display:block}
+#ar{width:100%;height:52vh;object-fit:cover;display:block}
 .hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000}
-.hud-bot{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-size:11.5px;font-weight:700}
-.pill{background:rgba(5,7,14,.76);padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15)}
+.pill{background:rgba(5,7,14,.72);padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .btn{flex:1 1 auto;background:#1e293b;color:#fff;border:1px solid #334155;padding:10px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer}
 .btn.hot{background:linear-gradient(90deg,#ff3b30,#ff9500);border:none}
-.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0a0e1c;border-top:1px solid #1e293b;z-index:50}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0b0f1d;border-top:1px solid #1e293b;z-index:50}
 .nb{background:none;border:none;color:#94a3b8;padding:11px 4px;font-size:11.5px;font-weight:700;cursor:pointer}
 .nb.on{color:#ff9500;border-top:2px solid #ff9500}
 input,select{width:100%;background:#1e293b;color:#fff;border:1px solid #334155;padding:9px;border-radius:8px;font-size:13px;margin-bottom:8px}
-#mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:9999;align-items:center;justify-content:center;padding:16px}
-.mbox{background:#0f172a;border:1px solid #ff9500;border-radius:14px;padding:16px;width:100%;max-width:410px;max-height:88vh;overflow-y:auto}
-#gdpr-mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:10000;align-items:center;justify-content:center;padding:16px}
+#mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#0f172a;border:1px solid #ff9500;border-radius:14px;padding:16px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto}
 </style>
 </head>
 <body>
-
 <div id="s0">
   <div class="badge">COMMERCIAL BUILDING AUDIT SUITE</div>
   <h1>THERMOVISION <span>PRO</span></h1>
@@ -77,10 +71,6 @@ input,select{width:100%;background:#1e293b;color:#fff;border:1px solid #334155;p
           <span class="pill" id="hud-t">ΔT: 0.0°C</span>
           <span class="pill" id="hud-p">Palette: IRON</span>
         </div>
-        <div class="hud-bot">
-          <span class="pill" id="hud-min">Min: 18.2°C</span>
-          <span class="pill" id="hud-max">Max: 24.5°C</span>
-        </div>
       </div>
       <div class="row">
         <button class="btn" id="pal-btn">🎨 Palette</button>
@@ -94,31 +84,31 @@ input,select{width:100%;background:#1e293b;color:#fff;border:1px solid #334155;p
     <div class="card">
       <h3>💨 Luftstrom & Leckage-Detektor (m/s)</h3>
       <div class="row">
-        <div class="pill">Intensität: <b id="v1">0%</b></div>
-        <div class="pill">Strömung: <b id="v2">0.0 m/s</b></div>
+        <div class="pill">Airflow: <b id="v1">0%</b></div>
+        <div class="pill">Speed: <b id="v2">0.0 m/s</b></div>
       </div>
-      <p style="font-size:12px;color:#94a3b8;line-height:1.4">Halten Sie das Mikrofon des Smartphones nah an Fensterdichtungen, Rollladenkästen oder Türspalten, um Zugluft akustisch zu messen.</p>
+      <p style="font-size:12px;color:#94a3b8">Halten Sie das Mikrofon an Fensterdichtungen oder Türspalten.</p>
     </div>
   </div>
 
   <div id="t3" class="tab">
     <div class="card">
-      <h3>💧 Taupunkt, U-Wert & Schimmel-Rechner</h3>
-      <label style="font-size:12px;color:#cbd5e1">Raumtemperatur (°C)</label>
-      <input type="number" id="tin" value="21" step="0.5">
-      <label style="font-size:12px;color:#cbd5e1">Relative Luftfeuchtigkeit (%)</label>
-      <input type="number" id="rh" value="55" step="1">
-      <label style="font-size:12px;color:#cbd5e1">Oberflächentemperatur Wand/Fenster (°C)</label>
-      <input type="number" id="tw" value="14" step="0.5">
-      <button class="btn hot" id="calc-dp" style="width:100%">Taupunkt & Verlust berechnen</button>
-      <div id="dp-res" style="margin-top:10px;font-size:13px;font-weight:700;color:#ffcc00;line-height:1.45"></div>
+      <h3>💧 Taupunkt & Schimmel-Rechner</h3>
+      <label style="font-size:12px">Raumtemperatur (°C)</label>
+      <input type="number" id="tin" value="21">
+      <label style="font-size:12px">Luftfeuchtigkeit (%)</label>
+      <input type="number" id="rh" value="55">
+      <label style="font-size:12px">Wandtemperatur (°C)</label>
+      <input type="number" id="tw" value="14">
+      <button class="btn hot" id="calc-dp" style="width:100%">Berechnen</button>
+      <div id="dp-res" style="margin-top:10px;font-size:13px;font-weight:700;color:#ffcc00"></div>
     </div>
   </div>
 
   <div id="t4" class="tab">
     <div class="card">
       <h3>📋 Audit-Verlauf & Messungen</h3>
-      <div id="log-list" style="font-size:12px;color:#cbd5e1">Noch keine Messungen gespeichert.</div>
+      <div id="log-list" style="font-size:12px;color:#cbd5e1">Keine Messungen gespeichert.</div>
     </div>
   </div>
 
@@ -132,28 +122,12 @@ input,select{width:100%;background:#1e293b;color:#fff;border:1px solid #334155;p
 
 <div id="mod">
   <div class="mbox">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <span style="color:#ffcc00;font-weight:800">THERMOVISION PRO</span>
-      <button class="bs" onclick="document.getElementById('mod').style.display='none'">✕</button>
-    </div>
+    <div style="color:#ffcc00;font-weight:800;margin-bottom:8px">THERMOVISION PRO</div>
     <input type="text" id="pkey" placeholder="PRO Lizenzschlüssel...">
     <div class="row">
       <button class="btn hot" id="act-key">Aktivieren</button>
       <button class="btn" id="close-mod">Schließen</button>
     </div>
-  </div>
-</div>
-
-<div id="gdpr-mod">
-  <div class="mbox">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <span style="color:#ffcc00;font-weight:800">Legal & DSGVO / GDPR</span>
-      <button class="bs" onclick="document.getElementById('gdpr-mod').style.display='none'">✕</button>
-    </div>
-    <p style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-bottom:10px">
-      Alle Kamera-, Mikrofon- und Wärmebilddaten werden ausschließlich lokal auf Ihrem Gerät verarbeitet und nicht an externe Server übertragen.
-    </p>
-    <button class="btn hot" style="width:100%" onclick="document.getElementById('gdpr-mod').style.display='none'">Verstanden / Schließen</button>
   </div>
 </div>
 <script>
@@ -206,7 +180,7 @@ document.querySelectorAll('.lb').forEach(btn => {
 });
 
 document.getElementById('gdpr-btn').onclick = () => {
-  document.getElementById('gdpr-mod').style.display = 'flex';
+  document.getElementById('mod').style.display = 'flex';
 };
 
 document.getElementById('back-s0').onclick = () => {
@@ -248,9 +222,9 @@ document.getElementById('lmp-btn').onclick = async () => {
 document.getElementById('snap').onclick = () => {
   const list = document.getElementById('log-list');
   const item = document.createElement('div');
-  item.style.cssText = 'padding:7px 0;border-bottom:1px solid #1e293b';
+  item.style.cssText = 'padding:6px 0;border-bottom:1px solid #1e293b';
   item.textContent = new Date().toLocaleTimeString() + ' — ' + document.getElementById('hud-t').textContent + ' (' + pals[palIdx] + ')';
-  if (list.textContent.includes('Noch keine')) list.innerHTML = '';
+  if (list.textContent.includes('Keine')) list.innerHTML = '';
   list.prepend(item);
 };
 
@@ -307,10 +281,7 @@ function lp() {
       }
     }
     ax.putImageData(img, 0, 0);
-    const delta = ((maxL - minL) * 0.08).toFixed(1);
-    document.getElementById('hud-t').textContent = 'ΔT: ' + delta + '°C';
-    document.getElementById('hud-min').textContent = 'Min: ' + (18.0 + minL * 0.02).toFixed(1) + '°C';
-    document.getElementById('hud-max').textContent = 'Max: ' + (18.0 + maxL * 0.04).toFixed(1) + '°C';
+    document.getElementById('hud-t').textContent = 'ΔT: ' + ((maxL - minL) * 0.08).toFixed(1) + '°C';
   }
   if (an && dt) {
     an.getByteFrequencyData(dt);
@@ -322,9 +293,8 @@ function lp() {
   }
 }
 lp();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 <script src="pro-lang.js?v=25"></script>
-<script src="pro-suite.js?v=30"></script>
+<script src="pro-suite.js?v=31"></script>
 </body>
 </html>
