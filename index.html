@@ -49,9 +49,6 @@ body{background:#05070e;color:#fff;overflow:hidden}
 .mbox{background:#111827;border:1px solid #ff9500;border-radius:14px;padding:16px;max-width:340px;font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow-y:auto}
 .item{background:#1e293b;padding:8px;border-radius:8px;font-size:11px;display:flex;justify-content:space-between;align-items:center}
 </style>
-<script src="pro-lang.js?v=25"></script>
-<script src="pro-lang-ext.js"></script>
-<script src="pro-suite.js?v=31"></script>
 </head>
 <body>
 <div id="s0">
@@ -215,6 +212,16 @@ ax.beginPath();ax.strokeStyle='#00e5ff';wh.forEach((v,idx)=>{const gx=cx-60+(idx
 if(sm>18){const r=70+sm*1.3,g=ax.createRadialGradient(cx,cy,5,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.88)');g.addColorStop(.4,'rgba(255,204,0,.65)');g.addColorStop(1,'rgba(255,0,0,0)');ax.fillStyle=g;ax.beginPath();ax.arc(cx,cy,r,0,Math.PI*2);ax.fill()}
 }lp()
 };if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script><script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+}
 </script>
+<script src="pro-lang.js?v=25"></script>
+<script src="pro-lang-ext.js?v=25"></script>
+<script src="pro-suite.js?v=32"></script>
+</body>
+</html>
+
 </body>
 </html>
