@@ -154,6 +154,17 @@ body{background:#05070e;color:#fff;overflow:hidden}
 
 <script src="pro-lang.js?v=25"></script>
 <script src="pro-lang-ext.js?v=25"></script>
-<script src="pro-suite.js?v=33"></script>
+<script src="pro-suite.js?v=33"></script><div id="err-bar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999999;background:#dc2626;color:#fff;padding:10px;font-size:12px;font-weight:bold;"></div>
+<script>
+window.onerror = function(msg, url, line) {
+  var b = document.getElementById('err-bar');
+  b.style.display = 'block';
+  b.textContent = 'ERR: ' + msg + ' (line ' + line + ' in ' + url.split('/').pop() + ')';
+};
+</script>
+<script src="pro-suite.js?v=35"></script>
+</body>
+</html>
+
 </body>
 </html>
