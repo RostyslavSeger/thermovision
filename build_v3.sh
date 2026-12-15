@@ -494,57 +494,51 @@ cat << 'EOF' > settings.gradle
 rootProject.name = "twa"
 EOF
 
-python3 -c '
-m_url = "https://maven" + ".google.com"
-gradle = f"""buildscript {{
-    repositories {{
+cat << 'EOF' > build.gradle
+buildscript {
+    repositories {
         google()
-        maven {{ url "{m_url}" }}
         mavenCentral()
-    }}
-    dependencies {{
-        classpath '\''com.android.tools.build:gradle:8.5.2'\''
-    }}
-}}
-allprojects {{
-    repositories {{
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.5.2'
+    }
+}
+allprojects {
+    repositories {
         google()
-        maven {{ url "{m_url}" }}
         mavenCentral()
-    }}
-}}
-apply plugin: '\''com.android.application'\''
-android {{
-    namespace '\''io.github.rostyslavseger.tvapp'\''
+    }
+}
+apply plugin: 'com.android.application'
+android {
+    namespace 'io.github.rostyslavseger.tvapp'
     compileSdk 36
-    defaultConfig {{
+    defaultConfig {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
         versionCode 13
         versionName "1.2.1"
-    }}
-    buildTypes {{
-        release {{
+    }
+    buildTypes {
+        release {
             minifyEnabled false
-        }}
-    }}
-    compileOptions {{
+        }
+    }
+    compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-    }}
-}}
-dependencies {{
-    implementation '\''com.android.billingclient:billing:8.0.0'\''
-}}
-"""
-open("build.gradle", "w").write(gradle)
-'
+    }
+}
+dependencies {
+    implementation 'com.android.billingclient:billing:8.0.0'
+}
+EOF
 
 gradle wrapper --gradle-version 8.7
-./gradlew bundleRelease --max-workers=2 --console=plain \
+./gradlew bundleRelease --no-daemon --max-workers=1 --console=plain \
   -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/release.keystore" \
   -Pandroid.injected.signing.store.password="Thermo2026" \
   -Pandroid.injected.signing.key.alias="tvkey" \
   -Pandroid.injected.signing.key.password="Thermo2026"
-  
