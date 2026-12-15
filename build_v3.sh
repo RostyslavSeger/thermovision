@@ -369,32 +369,40 @@ public class MainActivity extends Activity {
     }
 
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "P1: Inspecting descriptors...";
+        usbStatus = "P1: Opening I1(a1) EP:0x81...";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
                 UsbDeviceConnection conn = manager.openDevice(device);
                 if (conn == null) { usbStatus = "ERR:openDevice null"; return; }
 
-                StringBuilder descInfo = new StringBuilder();
+                UsbInterface iface0 = null;
                 UsbEndpoint ep81 = null;
                 UsbInterface ep81Iface = null;
 
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
-                    descInfo.append("I").append(iface.getId()).append("(c").append(iface.getInterfaceClass()).append("/a").append(iface.getAlternateSetting()).append("):");
+                    if (iface.getId() == 0 && iface.getAlternateSetting() == 0) {
+                        iface0 = iface;
+                    }
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
-                        descInfo.append("0x").append(Integer.toHexString(ep.getAddress())).append("[t").append(ep.getType()).append(",m").append(ep.getMaxPacketSize()).append("] ");
-                        if (ep.getDirection() == UsbConstants.USB_DIR_IN && (ep.getAddress() == 0x81 || ep81 == null)) {
+                        if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getAddress() == 0x81) {
                             ep81 = ep;
                             ep81Iface = iface;
                         }
                     }
                 }
 
+                if (iface0 != null) {
+                    conn.claimInterface(iface0, true);
+                }
+
                 if (ep81Iface != null) {
                     conn.claimInterface(ep81Iface, true);
+                    if (Build.VERSION.SDK_INT >= 21) {
+                        conn.setInterface(ep81Iface);
+                    }
                 }
 
                 String[] wakeHex = new String[] {
@@ -407,20 +415,17 @@ public class MainActivity extends Activity {
                     "010181000f0000000000000004000000b857"
                 };
 
-                int ctrlOk = 0;
-                int lastCtrlRet = 0;
                 byte[] ackBuf = new byte[64];
                 for (String hex : wakeHex) {
                     byte[] cmd = hexBytes(hex);
-                    lastCtrlRet = conn.controlTransfer(0x41, 0x20, 0x0000, 0x0000, cmd, cmd.length, 300);
-                    if (lastCtrlRet > 0) ctrlOk++;
+                    conn.controlTransfer(0x41, 0x20, 0x0000, 0x0000, cmd, cmd.length, 300);
                     Thread.sleep(10);
                     conn.controlTransfer(0xC1, 0x21, 0x0000, 0x0000, ackBuf, ackBuf.length, 150);
                     Thread.sleep(10);
                 }
 
                 if (ep81 == null) {
-                    usbStatus = "NO_EP | " + descInfo;
+                    usbStatus = "ERR:EP 0x81 not found";
                     return;
                 }
 
@@ -488,7 +493,7 @@ public class MainActivity extends Activity {
                             usbStatus = "P1 LIVE (" + W + "x" + H + ") F:" + framesOk;
                         }
                     } else {
-                        usbStatus = "C:" + ctrlOk + "/7(" + lastCtrlRet + ") R:" + len + " | " + descInfo;
+                        usbStatus = "P1 I1(a" + ep81Iface.getAlternateSetting() + ") EP:0x81 R:" + len + " B:" + frameBuf.size();
                     }
                 }
                 usbReq.close();
@@ -572,8 +577,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 17
-        versionName "1.2.5"
+        versionCode 18
+        versionName "1.2.6"
     }
     buildTypes {
         release {
