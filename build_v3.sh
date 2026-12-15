@@ -544,13 +544,11 @@ cat << 'EOF' > gradle.properties
 android.useAndroidX=true
 android.enableJetifier=true
 android.suppressUnsupportedCompileSdk=36
-org.gradle.jvmargs=-Xmx2048m
+org.gradle.jvmargs=-Xmx2048m -Djava.net.preferIPv4Stack=true
 EOF
-
 cat << 'EOF' > settings.gradle
 rootProject.name = "twa"
 EOF
-
 cat << 'EOF' > build.gradle
 buildscript {
     repositories {
