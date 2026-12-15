@@ -360,7 +360,7 @@ public class MainActivity extends Activity {
     }
 
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "P1: Init Config & AltSetting...";
+        usbStatus = "P1: Starting stream...";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
@@ -371,37 +371,31 @@ public class MainActivity extends Activity {
                     conn.setConfiguration(device.getConfiguration(0));
                 }
 
-                UsbInterface bestIface = null;
-                UsbEndpoint ep81 = null;
+                List<UsbInterface> ifaces = new ArrayList<>();
+                List<UsbEndpoint> eps = new ArrayList<>();
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
                         if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK && ep.getDirection() == UsbConstants.USB_DIR_IN) {
-                            if (ep.getAddress() == 0x81) {
-                                if (bestIface == null || iface.getAlternateSetting() >= bestIface.getAlternateSetting()) {
-                                    bestIface = iface;
-                                    ep81 = ep;
-                                }
-                            } else if (ep81 == null) {
-                                bestIface = iface;
-                                ep81 = ep;
-                            }
+                            ifaces.add(iface);
+                            eps.add(ep);
                         }
                     }
                 }
 
-                if (bestIface == null || ep81 == null) {
+                if (eps.isEmpty()) {
                     usbStatus = "ERR:No Bulk IN Endpoint";
                     return;
                 }
 
-                conn.claimInterface(bestIface, true);
-                if (Build.VERSION.SDK_INT >= 21) {
-                    conn.setInterface(bestIface);
+                int curIdx = 0;
+                conn.claimInterface(ifaces.get(curIdx), true);
+                if (Build.VERSION.SDK_INT >= 21 && ifaces.get(curIdx).getAlternateSetting() > 0) {
+                    conn.setInterface(ifaces.get(curIdx));
                 }
-
-                conn.controlTransfer(0x01, 0x0B, bestIface.getAlternateSetting(), bestIface.getId(), null, 0, 300);
+                // Сброс HALT на эндпоинте без отправки STALL-команд
+                conn.controlTransfer(0x02, 0x01, 0x0000, eps.get(curIdx).getAddress(), null, 0, 200);
 
                 final int FRAME_TOTAL = 77312;
                 final int HEADER_SIZE = 512;
@@ -413,10 +407,13 @@ public class MainActivity extends Activity {
                 Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
                 int[] pixels = new int[W * H];
                 long framesOk = 0;
+                int failCount = 0;
 
                 while (running) {
-                    int len = conn.bulkTransfer(ep81, chunk, chunk.length, 500);
+                    UsbEndpoint activeEp = eps.get(curIdx);
+                    int len = conn.bulkTransfer(activeEp, chunk, chunk.length, 600);
                     if (len > 0) {
+                        failCount = 0;
                         frameBuf.write(chunk, 0, len);
                         if (frameBuf.size() >= FRAME_TOTAL) {
                             byte[] raw = frameBuf.toByteArray();
@@ -449,7 +446,16 @@ public class MainActivity extends Activity {
                             usbStatus = "P1 LIVE (" + W + "x" + H + ") F:" + framesOk;
                         }
                     } else {
-                        usbStatus = "P1 ALT:" + bestIface.getAlternateSetting() + " EP:0x" + Integer.toHexString(ep81.getAddress()) + " R:" + len + " B:" + frameBuf.size();
+                        failCount++;
+                        usbStatus = "P1 EP:0x" + Integer.toHexString(activeEp.getAddress()) + " [" + (curIdx + 1) + "/" + eps.size() + "] R:" + len + " B:" + frameBuf.size();
+                        if (failCount >= 3 && eps.size() > 1) {
+                            failCount = 0;
+                            frameBuf.reset();
+                            try { conn.releaseInterface(ifaces.get(curIdx)); } catch (Throwable ignored) {}
+                            curIdx = (curIdx + 1) % eps.size();
+                            conn.claimInterface(ifaces.get(curIdx), true);
+                            conn.controlTransfer(0x02, 0x01, 0x0000, eps.get(curIdx).getAddress(), null, 0, 200);
+                        }
                     }
                 }
                 conn.close();
@@ -530,8 +536,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 14
-        versionName "1.2.2"
+        versionCode 15
+        versionName "1.2.3"
     }
     buildTypes {
         release {
