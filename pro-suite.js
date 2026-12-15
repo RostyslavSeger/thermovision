@@ -7,47 +7,21 @@
       background: #070b14; color: #f8fafc; flex-direction: column;
       overflow-y: auto; padding: 14px; font-family: system-ui, sans-serif;
     }
-    .pl-head {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 12px;
-    }
-    .pl-head h2 { margin: 0; font-size: 16px; color: #ff9500; letter-spacing: 0.5px; }
-    .pl-close {
-      background: #1e293b; color: #fff; border: 1px solid #334155;
-      border-radius: 8px; padding: 6px 12px; font-size: 15px; font-weight: bold;
-    }
-    .gd-sec {
-      background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
-      padding: 11px; margin-bottom: 10px; line-height: 1.45; font-size: 13px;
-    }
-    .gd-sec b { display: block; color: #ffcc00; margin-bottom: 4px; font-size: 13.5px; }
-    .pl-card {
-      background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
-      padding: 10px; margin-bottom: 10px;
-    }
-    .pl-card h3 { margin: 0 0 8px 0; font-size: 13px; color: #ffcc00; }
+    .pl-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 12px; }
+    .pl-head h2 { margin: 0; font-size: 16px; color: #ff9500; }
+    .pl-close { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 6px 12px; font-size: 15px; font-weight: bold; }
+    .gd-sec, .pl-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
+    .gd-sec b, .pl-card h3 { display: block; color: #ffcc00; margin: 0 0 6px 0; font-size: 13.5px; }
     .pl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .pl-sel {
-      width: 100%; background: #1e293b; color: #fff; border: 1px solid #334155;
-      border-radius: 8px; padding: 9px; font-size: 13px;
-    }
-    .pl-btn {
-      flex: 1 1 auto; background: #1e293b; color: #fff; border: 1px solid #334155;
-      border-radius: 8px; padding: 9px 10px; font-size: 12px; font-weight: bold;
-    }
+    .pl-sel { width: 100%; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 9px; font-size: 13px; }
+    .pl-btn { flex: 1 1 auto; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 9px 10px; font-size: 12px; font-weight: bold; }
     .pl-btn.pro { background: linear-gradient(90deg, #ff3b30, #ff9500); border: none; }
     .pl-btn.act { background: #ff5500; border-color: #ffcc00; }
-    .pl-box {
-      background: #000; border: 1px solid #334155; border-radius: 10px;
-      overflow: hidden; margin-bottom: 10px; text-align: center;
-    }
+    .pl-box { background: #000; border: 1px solid #334155; border-radius: 10px; overflow: hidden; margin-bottom: 10px; text-align: center; }
     #pl-canvas { width: 100%; max-height: 45vh; object-fit: contain; display: block; }
     .pl-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
     .pl-cmp img { width: 100%; border-radius: 6px; border: 1px solid #334155; }
-    .pl-pin-item {
-      display: flex; justify-content: space-between; font-size: 12px;
-      padding: 5px 8px; background: #1e293b; border-radius: 6px; margin-top: 4px;
-    }
+    .pl-pin-item { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 8px; background: #1e293b; border-radius: 6px; margin-top: 4px; }
     #fs-exit-btn { display: none; position: fixed; top: 12px; right: 12px; z-index: 100001; background: #ff3b30; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: bold; }
     #pro-lab-modal.fs-mode .no-print, #pro-lab-modal.fs-mode .pl-head { display: none !important; }
     #pro-lab-modal.fs-mode #fs-exit-btn { display: block; }
@@ -138,7 +112,7 @@
       document.getElementById('gplay-sub-month').onclick = () => triggerBuy('monthly-pro');
       document.getElementById('gplay-sub-year').onclick = () => triggerBuy('yearly-pro');
     }
-        }
+  }
     function injectUI() {
     if (!document.getElementById('pro-suite-style')) {
       const st = document.createElement('style');
@@ -169,6 +143,7 @@
 
     const gMod = document.createElement('div');
     gMod.id = 'guide-modal';
+    gMod.style.display = 'none';
     gMod.innerHTML = `<div class="pl-head"><h2 id="gd-h"></h2><button class="pl-close" onclick="document.getElementById('guide-modal').style.display='none'">✕</button></div>
       <div class="gd-sec"><b id="gd-1t"></b><span id="gd-1d"></span></div>
       <div class="gd-sec"><b id="gd-2t"></b><span id="gd-2d"></span></div>
@@ -178,6 +153,7 @@
 
     const lMod = document.createElement('div');
     lMod.id = 'pro-lab-modal';
+    lMod.style.display = 'none';
     lMod.innerHTML = `<div class="pl-head"><h2 id="pl-h"></h2><button class="pl-close no-print" onclick="document.getElementById('pro-lab-modal').classList.remove('fs-mode');document.getElementById('pro-lab-modal').style.display='none'">✕</button></div>
       <button id="fs-exit-btn" onclick="document.getElementById('pro-lab-modal').classList.remove('fs-mode')">⛶ EXIT FULLSCREEN</button>
       <div class="pl-card no-print">
@@ -250,8 +226,7 @@
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
     let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, usbMode = false, maxHold = null, pins = [];
     let usbVideoEl = null, usbStream = null, usbStatusText = '', usbHasFrame = false;
-    const usbImg = new Image();
-    usbImg.crossOrigin = 'anonymous';
+    const usbImg = new Image(); usbImg.crossOrigin = 'anonymous';
     let usbBusy = false;
     const bridgeHost = 'http://127.0' + '.0.1:8765';
 
@@ -267,11 +242,8 @@
         try {
           const r = await fetch(bridgeHost + '/status');
           const raw = await r.text();
-          if (raw.includes('LIVE')) usbStatusText = raw;
-          else usbStatusText = 'USB-C Kamera bereit — Foto über "IR-Foto laden" importieren';
-        } catch (e) {
-          usbStatusText = 'Bitte USB-C Kamera anschließen oder IR-Foto laden';
-        }
+          usbStatusText = raw.includes('LIVE') ? raw : 'USB-C Kamera bereit — Foto über "IR-Foto laden" importieren';
+        } catch (e) { usbStatusText = 'Bitte USB-C Kamera anschließen oder IR-Foto laden'; }
       }
     }, 400);
 
@@ -280,35 +252,25 @@
       usbVideoEl = null; usbHasFrame = false;
     }
 
-    document.getElementById('pl-rot').onclick = function() {
-      flip180 = !flip180; this.classList.toggle('act', flip180);
-    };
+    document.getElementById('pl-rot').onclick = function() { flip180 = !flip180; this.classList.toggle('act', flip180); };
 
     document.getElementById('pl-cam-src').onchange = async e => {
       usbMode = (e.target.value === 'usb');
-      stopUsbVideo();
-      usbStatusText = '';
-
-      if (e.target.value === 'live') {
-        loadedImg = null; maxHold = null;
-      } else if (e.target.value === 'file') {
-        document.getElementById('pl-file').click();
-      } else if (usbMode) {
-        loadedImg = null; maxHold = null;
-        usbStatusText = 'Suche USB-C Kamera...';
+      stopUsbVideo(); usbStatusText = '';
+      if (e.target.value === 'live') { loadedImg = null; maxHold = null; }
+      else if (e.target.value === 'file') { document.getElementById('pl-file').click(); }
+      else if (usbMode) {
+        loadedImg = null; maxHold = null; usbStatusText = 'Suche USB-C Kamera...';
         try {
           if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
             const devs = await navigator.mediaDevices.enumerateDevices();
             const cams = devs.filter(d => d.kind === 'videoinput');
-            const extCam = cams.find(d => /usb|uvc|external|thermal|infiray|tiny|p1|otg/i.test(d.label))
-                        || (cams.length > 2 ? cams[cams.length - 1] : null);
+            const extCam = cams.find(d => /usb|uvc|external|thermal|infiray|tiny|p1|otg/i.test(d.label)) || (cams.length > 2 ? cams[cams.length - 1] : null);
             if (extCam) {
               usbStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: extCam.deviceId } }, audio: false });
               const v = document.createElement('video');
-              v.srcObject = usbStream; v.muted = true; v.playsInline = true;
-              await v.play();
-              usbVideoEl = v;
-              return;
+              v.srcObject = usbStream; v.muted = true; v.playsInline = true; await v.play();
+              usbVideoEl = v; return;
             }
           }
         } catch (uvcErr) {}
@@ -327,16 +289,9 @@
     document.getElementById('pl-pipe').onclick = function() { pipe = !pipe; maxHold = null; this.classList.toggle('act', pipe); };
 
     document.getElementById('pl-clr').onclick = () => {
-      pins = [];
-      maxHold = null;
-      ghostImg = null;
-      pipe = false;
-      loadedImg = null;
-      flip180 = false;
-      const pBtn = document.getElementById('pl-pipe');
-      if (pBtn) pBtn.classList.remove('act');
-      const rBtn = document.getElementById('pl-rot');
-      if (rBtn) rBtn.classList.remove('act');
+      pins = []; maxHold = null; ghostImg = null; pipe = false; loadedImg = null; flip180 = false;
+      const pBtn = document.getElementById('pl-pipe'); if (pBtn) pBtn.classList.remove('act');
+      const rBtn = document.getElementById('pl-rot'); if (rBtn) rBtn.classList.remove('act');
       document.getElementById('pl-plist').innerHTML = '';
       document.getElementById('pl-cmp').style.display = 'none';
       document.getElementById('pl-i1').removeAttribute('src');
@@ -344,8 +299,7 @@
       const clrBtn = document.getElementById('pl-clr');
       if (clrBtn) {
         const oldTxt = clrBtn.textContent;
-        clrBtn.textContent = '✓ Reset OK';
-        clrBtn.classList.add('act');
+        clrBtn.textContent = '✓ Reset OK'; clrBtn.classList.add('act');
         setTimeout(() => { clrBtn.textContent = oldTxt; clrBtn.classList.remove('act'); }, 1200);
       }
     };
@@ -408,8 +362,7 @@
       document.getElementById('btn-export-rep').onclick = async () => {
         const expBtn = document.getElementById('btn-export-rep');
         expBtn.textContent = '⏳ Erstelle Protokoll...';
-        const rc = document.createElement('canvas');
-        rc.width = 800; rc.height = 1000;
+        const rc = document.createElement('canvas'); rc.width = 800; rc.height = 1000;
         const rctx = rc.getContext('2d');
         rctx.fillStyle = '#ffffff'; rctx.fillRect(0, 0, 800, 1000);
         rctx.fillStyle = '#ea580c'; rctx.font = 'bold 26px Arial';
@@ -419,20 +372,13 @@
         rctx.fillText('Datum / Zeit: ' + dateStr, 30, 100);
         rctx.fillText('Norm: DIN 4108-2 Wärmebrücken- & Leckage-Prüfung', 30, 128);
         rctx.fillText('System: ThermoVision PRO', 30, 156);
-        const im1 = document.getElementById('rep-img-1');
-        const im2 = document.getElementById('rep-img-2');
+        const im1 = document.getElementById('rep-img-1'), im2 = document.getElementById('rep-img-2');
         if (im1 && im1.complete) rctx.drawImage(im1, 30, 190, 355, 420);
         if (im2 && im2.complete) rctx.drawImage(im2, 415, 190, 355, 420);
-        rctx.font = 'bold 20px Arial';
-        rctx.fillText('Dokumentierte Messpunkte:', 30, 650);
+        rctx.font = 'bold 20px Arial'; rctx.fillText('Dokumentierte Messpunkte:', 30, 650);
         rctx.font = '17px Arial';
-        if (pins.length === 0) {
-          rctx.fillText('• Standard-Thermografie-Scan (DIN 4108-2)', 30, 685);
-        } else {
-          pins.slice(0, 8).forEach((p, idx) => {
-            rctx.fillText(`#${p.id} ${p.lbl} (X:${Math.round(p.x)}, Y:${Math.round(p.y)})`, 30, 685 + idx * 30);
-          });
-        }
+        if (pins.length === 0) rctx.fillText('• Standard-Thermografie-Scan (DIN 4108-2)', 30, 685);
+        else pins.slice(0, 8).forEach((p, idx) => rctx.fillText(`#${p.id} ${p.lbl} (X:${Math.round(p.x)}, Y:${Math.round(p.y)})`, 30, 685 + idx * 30));
         rc.toBlob(async (blob) => {
           if (blob && navigator.share && navigator.canShare) {
             const file = new File([blob], 'DIN4108_Protokoll.png', { type: 'image/png' });
@@ -451,7 +397,6 @@
           function loop() {
       requestAnimationFrame(loop);
       if (document.getElementById('pro-lab-modal').style.display !== 'flex') return;
-
       if (usbMode && usbVideoEl && usbVideoEl.readyState >= 2) {
         if (usbVideoEl.videoWidth > 0 && c.width !== usbVideoEl.videoWidth) { c.width = usbVideoEl.videoWidth; c.height = usbVideoEl.videoHeight; }
         ctx.save();
@@ -459,11 +404,8 @@
         ctx.drawImage(usbVideoEl, 0, 0, c.width, c.height);
         ctx.restore();
       } else if (usbMode && !loadedImg) {
-        ctx.fillStyle = '#090d1a';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.fillStyle = '#ff9500';
-        ctx.font = 'bold 13px sans-serif';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = '#090d1a'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#ff9500'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(usbStatusText || 'Bitte USB-C Wärmebildkamera anschließen...', c.width / 2, c.height / 2);
         ctx.textAlign = 'left';
       } else {
@@ -475,7 +417,6 @@
         ctx.drawImage(src, 0, 0, c.width, c.height);
         ctx.restore();
       }
-
       if (pipe) {
         const frame = ctx.getImageData(0, 0, c.width, c.height), d = frame.data;
         if (!maxHold || maxHold.length !== d.length) maxHold = new Uint8ClampedArray(d);
@@ -498,7 +439,8 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    injectUI();
+    try { injectUI(); } catch (e) { console.error(e); }
     document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
   });
 })();
+    
