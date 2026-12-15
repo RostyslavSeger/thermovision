@@ -550,6 +550,7 @@ cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
+        maven { url "https://googleapis.com" }
         mavenCentral()
     }
     dependencies {
@@ -559,6 +560,7 @@ buildscript {
 allprojects {
     repositories {
         google()
+        maven { url "https://googleapis.com" }
         mavenCentral()
     }
 }
