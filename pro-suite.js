@@ -137,8 +137,8 @@
       document.getElementById('gplay-sub-month').onclick = () => triggerBuy('monthly-pro');
       document.getElementById('gplay-sub-year').onclick = () => triggerBuy('yearly-pro');
     }
-  }
-    function injectUI() {
+}
+                function injectUI() {
     if (!document.getElementById('pro-suite-style')) {
       const st = document.createElement('style');
       st.id = 'pro-suite-style';
@@ -202,7 +202,7 @@
         <div id="pl-plist"></div>
       </div>
       <div class="pl-card">
-        <div class="pl-row no-print"><button class="pl-btn" id="pl-b1"></button><button class="pl-btn" id="pl-b2"></button><button class="pl-btn pro" id="pl-pdf" onclick="window.print()"></button></div>
+        <div class="pl-row no-print"><button class="pl-btn" id="pl-b1"></button><button class="pl-btn" id="pl-b2"></button><button class="pl-btn pro" id="pl-pdf"></button></div>
         <div class="pl-cmp" id="pl-cmp" style="display:none"><img id="pl-i1"><img id="pl-i2"></div>
       </div>`;
     document.body.appendChild(lMod);
@@ -322,8 +322,17 @@
       const im = new Image(); im.onload = () => { loadedImg = im; maxHold = null; c.width = im.width; c.height = im.height; };
       im.src = URL.createObjectURL(f);
     };
+
     document.getElementById('pl-pipe').onclick = function() { pipe = !pipe; maxHold = null; this.classList.toggle('act', pipe); };
-    document.getElementById('pl-clr').onclick = () => { pins = []; maxHold = null; ghostImg = null; document.getElementById('pl-plist').innerHTML = ''; };
+
+    document.getElementById('pl-clr').onclick = () => {
+      pins = []; maxHold = null; ghostImg = null; pipe = false; loadedImg = null;
+      document.getElementById('pl-pipe').classList.remove('act');
+      document.getElementById('pl-plist').innerHTML = '';
+      document.getElementById('pl-cmp').style.display = 'none';
+      document.getElementById('pl-i1').removeAttribute('src');
+      document.getElementById('pl-i2').removeAttribute('src');
+    };
 
     c.onclick = e => {
       const r = c.getBoundingClientRect();
@@ -338,6 +347,38 @@
     };
     document.getElementById('pl-b2').onclick = () => {
       ghostImg = null; document.getElementById('pl-i2').src = c.toDataURL('image/jpeg', 0.9); document.getElementById('pl-cmp').style.display = 'grid';
+    };
+
+    document.getElementById('pl-pdf').onclick = () => {
+      const snap = c.toDataURL('image/jpeg', 0.92);
+      const i1 = document.getElementById('pl-i1').src || snap;
+      const i2 = document.getElementById('pl-i2').src || snap;
+      const dateStr = new Date().toLocaleString('de-DE');
+      const pinRows = pins.length
+        ? pins.map(p => `<tr><td>#${p.id}</td><td>${p.lbl}</td><td>X:${Math.round(p.x)} / Y:${Math.round(p.y)}</td></tr>`).join('')
+        : '<tr><td colspan="3">Keine manuellen Messpunkte gesetzt (Standard-Scan)</td></tr>';
+
+      const reportHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>DIN 4108-2 Protokoll</title>
+        <style>body{font-family:Arial,sans-serif;padding:20px;color:#111;background:#fff}h1{color:#d9480f;font-size:20px;border-bottom:2px solid #d9480f;padding-bottom:6px}
+        .grid{display:flex;gap:12px;margin:14px 0}.grid div{flex:1;text-align:center}.grid img{width:100%;border:1px solid #ccc;border-radius:6px}
+        table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#f1f5f9}</style></head>
+        <body><h1>THERMOVISION PRO — ENERGIE-AUDIT PROTOKOLL (DIN 4108-2)</h1>
+        <p><b>Datum / Zeit:</b> ${dateStr}<br><b>Prüfstandard:</b> DIN 4108-2 Wärmebrücken- & Leckage-Analyse</p>
+        <div class="grid"><div><b>1. VORHER / SCAN</b><br><img src="${i1}"></div><div><b>2. NACHHER / ANALYSE</b><br><img src="${i2}"></div></div>
+        <h3>Dokumentierte Messpunkte & Schwachstellen</h3>
+        <table><tr><th>Nr.</th><th>Kategorie</th><th>Position</th></tr>${pinRows}</table>
+        <p style="margin-top:20px;font-size:12px;color:#555">Erstellt mit ThermoVision PRO • Energie-Audit & Bauthermografie</p></body></html>`;
+
+      const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ThermoVision_DIN4108_Protokoll_' + Date.now() + '.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      const w = window.open(url, '_blank');
+      if (w) setTimeout(() => { try { w.print(); } catch (e) {} }, 500);
     };
 
     function loop() {
@@ -394,3 +435,4 @@
     document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
   });
 })();
+          
