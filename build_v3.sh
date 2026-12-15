@@ -360,35 +360,49 @@ public class MainActivity extends Activity {
     }
 
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "P1: Connecting EP 0x81...";
+        usbStatus = "P1: Init Config & AltSetting...";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
                 UsbDeviceConnection conn = manager.openDevice(device);
                 if (conn == null) { usbStatus = "ERR:openDevice null"; return; }
 
+                if (Build.VERSION.SDK_INT >= 21 && device.getConfigurationCount() > 0) {
+                    conn.setConfiguration(device.getConfiguration(0));
+                }
+
+                UsbInterface bestIface = null;
                 UsbEndpoint ep81 = null;
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
-                    conn.claimInterface(iface, true);
-                    if (iface.getAlternateSetting() > 0) conn.setInterface(iface);
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
                         if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK && ep.getDirection() == UsbConstants.USB_DIR_IN) {
-                            if (ep.getAddress() == 0x81 || ep81 == null) {
+                            if (ep.getAddress() == 0x81) {
+                                if (bestIface == null || iface.getAlternateSetting() >= bestIface.getAlternateSetting()) {
+                                    bestIface = iface;
+                                    ep81 = ep;
+                                }
+                            } else if (ep81 == null) {
+                                bestIface = iface;
                                 ep81 = ep;
                             }
                         }
                     }
                 }
 
-                if (ep81 == null) {
-                    usbStatus = "ERR:No Bulk IN 0x81";
+                if (bestIface == null || ep81 == null) {
+                    usbStatus = "ERR:No Bulk IN Endpoint";
                     return;
                 }
 
-                // Точный формат кадра Thermal Master P1 из Wireshark:
-                // 77312 байт = 512 байт заголовка + 76800 байт (256 x 150 YUYV)
+                conn.claimInterface(bestIface, true);
+                if (Build.VERSION.SDK_INT >= 21) {
+                    conn.setInterface(bestIface);
+                }
+
+                conn.controlTransfer(0x01, 0x0B, bestIface.getAlternateSetting(), bestIface.getId(), null, 0, 300);
+
                 final int FRAME_TOTAL = 77312;
                 final int HEADER_SIZE = 512;
                 final int W = 256;
@@ -408,8 +422,7 @@ public class MainActivity extends Activity {
                             byte[] raw = frameBuf.toByteArray();
                             frameBuf.reset();
                             if (raw.length > FRAME_TOTAL) {
-                                int extra = raw.length - FRAME_TOTAL;
-                                frameBuf.write(raw, FRAME_TOTAL, extra);
+                                frameBuf.write(raw, FRAME_TOTAL, raw.length - FRAME_TOTAL);
                             }
 
                             int minY = 255, maxY = 0;
@@ -436,7 +449,7 @@ public class MainActivity extends Activity {
                             usbStatus = "P1 LIVE (" + W + "x" + H + ") F:" + framesOk;
                         }
                     } else {
-                        usbStatus = "P1 WAIT EP:0x" + Integer.toHexString(ep81.getAddress()) + " R:" + len + " B:" + frameBuf.size();
+                        usbStatus = "P1 ALT:" + bestIface.getAlternateSetting() + " EP:0x" + Integer.toHexString(ep81.getAddress()) + " R:" + len + " B:" + frameBuf.size();
                     }
                 }
                 conn.close();
@@ -445,8 +458,7 @@ public class MainActivity extends Activity {
             }
         }).start();
     }
-
-    private void startLocalBridgeServer() {
+        private void startLocalBridgeServer() {
         new Thread(() -> {
             try {
                 httpServer = new ServerSocket(8765, 5, InetAddress.getByName("127.0.0.1"));
@@ -518,8 +530,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 13
-        versionName "1.2.1"
+        versionCode 14
+        versionName "1.2.2"
     }
     buildTypes {
         release {
@@ -542,3 +554,4 @@ gradle wrapper --gradle-version 8.7
   -Pandroid.injected.signing.store.password="Thermo2026" \
   -Pandroid.injected.signing.key.alias="tvkey" \
   -Pandroid.injected.signing.key.password="Thermo2026"
+  
