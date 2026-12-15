@@ -28,7 +28,7 @@
       <div>📊 <b>3. Отчёты DIN 4108-2, ΔT, м/с и фото без водяных знаков</b></div>
     </div>`
   };
-    let L = 'de', pal = 'IRON', base32 = null, sm = new Array(40).fill(0), torch = false, logs = [];
+      let L = 'de', pal = 'IRON', base32 = null, sm = new Array(40).fill(0), torch = false, logs = [];
   let isPro = localStorage.getItem('tv_pro') === '1';
   const $ = id => document.getElementById(id);
 
@@ -235,7 +235,7 @@
     setupTopButtons();
     setL('de');
     }
-    function pIron(o, i, v) {
+            function pIron(o, i, v) {
     if (v < 64) { o[i] = 0; o[i + 1] = 0; o[i + 2] = v * 2.5; }
     else if (v < 128) { o[i] = (v - 64) * 2.4; o[i + 1] = 0; o[i + 2] = 160 - (v - 64); }
     else if (v < 192) { o[i] = 255; o[i + 1] = (v - 128) * 2.5; o[i + 2] = 0; }
@@ -283,8 +283,17 @@
         try { await vtrack.applyConstraints({ advanced: [{ torch }] }); this.style.borderColor = torch ? '#ffcc00' : '#475569'; } catch (e) {}
       };
       try {
-        const vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        vid.srcObject = vs; vtrack = vs.getVideoTracks()[0]; await vid.play();
+        let vs = null;
+        try {
+          vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        } catch (e1) {
+          vs = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+        if (vs) {
+          vid.srcObject = vs;
+          vtrack = vs.getVideoTracks()[0];
+          await vid.play();
+        }
       } catch (e) {}
       try {
         const as = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false } });
@@ -386,12 +395,13 @@
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           <input type="file" id="lab-file" accept="image/*" style="display:none">
+          <button class="bs" id="lab-usb-btn" style="background:#16a34a;border:none;padding:9px 10px;">🔌 USB-C P1</button>
           <button class="bs" onclick="document.getElementById('lab-file').click()" style="background:#ff5500;border:none;padding:9px 10px;">📂 IR-Foto</button>
           <button class="bs" id="lab-pipe" style="padding:9px 10px;">🔥 Rohr-Spur</button>
           <button class="bs" id="lab-rot" style="padding:9px 10px;">🔄 180°</button>
           <button class="bs" id="lab-rst" style="padding:9px 10px;">Reset</button>
         </div>
-        <div id="usb-st" style="color:#ffcc00;font-size:12px;font-weight:bold;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #1e293b;">Verbinde USB-C Kamera...</div>
+        <div id="usb-st" style="color:#ffcc00;font-size:12px;font-weight:bold;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #ff9500;">Suche USB-C Thermal Master P1...</div>
         <canvas id="lab-cv" width="512" height="300" style="width:100%;max-height:52vh;object-fit:contain;background:#000;border:1px solid #334155;border-radius:10px;"></canvas>
         <div style="display:flex;gap:6px;">
           <button class="bs" id="lab-b1" style="flex:1;padding:10px;">1. Vorher</button>
@@ -405,14 +415,20 @@
     }
     ov.style.display = 'flex';
     fetch('http://127.0' + '.0.1:8765/refresh').catch(() => {});
-    }
-    function setupLabLogic(ov) {
+  }
+
+  function setupLabLogic(ov) {
     const cv = $('lab-cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
     let fileImg = null, flip = false, pipe = false, maxH = null;
     const usbIm = new Image(); usbIm.crossOrigin = 'anonymous';
     let usbLoaded = false, busy = false;
     const host = 'http://127.0' + '.0.1:8765';
 
+    $('lab-usb-btn').onclick = async () => {
+      fileImg = null; usbLoaded = false;
+      $('usb-st').textContent = 'Verbinde USB-C Thermal Master P1...';
+      try { await fetch(host + '/refresh'); } catch (e) {}
+    };
     $('lab-rot').onclick = function() { flip = !flip; this.style.borderColor = flip ? '#ffcc00' : '#475569'; };
     $('lab-pipe').onclick = function() { pipe = !pipe; maxH = null; this.style.borderColor = pipe ? '#ffcc00' : '#475569'; };
     $('lab-rst').onclick = function() {
@@ -443,19 +459,26 @@
       try {
         const r = await fetch(host + '/status');
         $('usb-st').textContent = await r.text();
-      } catch (e) { $('usb-st').textContent = 'USB-Bridge nicht aktiv (OTG prüfen)'; }
+      } catch (e) { $('usb-st').textContent = 'USB-Bridge nicht aktiv (Update 1.2.1 prüfen)'; }
     }, 150);
-          function drawLab() {
+
+    function drawLab() {
       requestAnimationFrame(drawLab);
       if (ov.style.display === 'none') return;
-      const src = fileImg || (usbLoaded ? usbIm : $('ar'));
-      if (!src) return;
-      if (src.width > 0 && cv.width !== src.width) { cv.width = src.width; cv.height = src.height; }
-      ctx.save();
-      if (flip) { ctx.translate(cv.width, cv.height); ctx.rotate(Math.PI); }
-      ctx.drawImage(src, 0, 0, cv.width, cv.height);
-      ctx.restore();
-      if (pipe) {
+      if (fileImg || usbLoaded) {
+        const src = fileImg || usbIm;
+        if (src.width > 0 && cv.width !== src.width) { cv.width = src.width; cv.height = src.height; }
+        ctx.save();
+        if (flip) { ctx.translate(cv.width, cv.height); ctx.rotate(Math.PI); }
+        ctx.drawImage(src, 0, 0, cv.width, cv.height);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#090d1a'; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = '#ff9500'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText($('usb-st').textContent || 'USB-C Kamera anschließen...', cv.width / 2, cv.height / 2);
+        ctx.textAlign = 'left';
+      }
+      if (pipe && (fileImg || usbLoaded)) {
         const fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data;
         if (!maxH || maxH.length !== d.length) maxH = new Uint8ClampedArray(d);
         else {
