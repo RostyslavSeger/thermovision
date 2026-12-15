@@ -76,8 +76,7 @@
       <div>📊 <b>3. Сравнение «До / После» и PDF-отчёты DIN 4108-2 без водяных знаков</b></div>
     </div>`
   };
-
-  function getLang() {
+    function getLang() {
     const T = window.PRO_LANG || {};
     const l = (typeof L !== 'undefined' && T[L]) ? L : 'de';
     return T[l] || T.de;
@@ -137,8 +136,8 @@
       document.getElementById('gplay-sub-month').onclick = () => triggerBuy('monthly-pro');
       document.getElementById('gplay-sub-year').onclick = () => triggerBuy('yearly-pro');
     }
-}
-                function injectUI() {
+  }
+    function injectUI() {
     if (!document.getElementById('pro-suite-style')) {
       const st = document.createElement('style');
       st.id = 'pro-suite-style';
@@ -326,12 +325,21 @@
     document.getElementById('pl-pipe').onclick = function() { pipe = !pipe; maxHold = null; this.classList.toggle('act', pipe); };
 
     document.getElementById('pl-clr').onclick = () => {
-      pins = []; maxHold = null; ghostImg = null; pipe = false; loadedImg = null;
-      document.getElementById('pl-pipe').classList.remove('act');
+      pins = [];
+      maxHold = null;
+      ghostImg = null;
+      pipe = false;
+      loadedImg = null;
+      flip180 = false;
+      const pBtn = document.getElementById('pl-pipe');
+      if (pBtn) pBtn.classList.remove('act');
+      const rBtn = document.getElementById('pl-rot');
+      if (rBtn) rBtn.classList.remove('act');
       document.getElementById('pl-plist').innerHTML = '';
       document.getElementById('pl-cmp').style.display = 'none';
       document.getElementById('pl-i1').removeAttribute('src');
       document.getElementById('pl-i2').removeAttribute('src');
+      alert('Reset OK!');
     };
 
     c.onclick = e => {
@@ -348,37 +356,46 @@
     document.getElementById('pl-b2').onclick = () => {
       ghostImg = null; document.getElementById('pl-i2').src = c.toDataURL('image/jpeg', 0.9); document.getElementById('pl-cmp').style.display = 'grid';
     };
-
-    document.getElementById('pl-pdf').onclick = () => {
+          document.getElementById('pl-pdf').onclick = () => {
       const snap = c.toDataURL('image/jpeg', 0.92);
-      const i1 = document.getElementById('pl-i1').src || snap;
-      const i2 = document.getElementById('pl-i2').src || snap;
+      const i1 = document.getElementById('pl-i1').getAttribute('src') || snap;
+      const i2 = document.getElementById('pl-i2').getAttribute('src') || snap;
       const dateStr = new Date().toLocaleString('de-DE');
       const pinRows = pins.length
-        ? pins.map(p => `<tr><td>#${p.id}</td><td>${p.lbl}</td><td>X:${Math.round(p.x)} / Y:${Math.round(p.y)}</td></tr>`).join('')
-        : '<tr><td colspan="3">Keine manuellen Messpunkte gesetzt (Standard-Scan)</td></tr>';
+        ? pins.map(p => `<tr><td style="border:1px solid #cbd5e1;padding:6px;">#${p.id}</td><td style="border:1px solid #cbd5e1;padding:6px;">${p.lbl}</td><td style="border:1px solid #cbd5e1;padding:6px;">X:${Math.round(p.x)} / Y:${Math.round(p.y)}</td></tr>`).join('')
+        : '<tr><td colspan="3" style="border:1px solid #cbd5e1;padding:6px;">Standard-Thermografie-Scan (DIN 4108-2)</td></tr>';
 
-      const reportHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>DIN 4108-2 Protokoll</title>
-        <style>body{font-family:Arial,sans-serif;padding:20px;color:#111;background:#fff}h1{color:#d9480f;font-size:20px;border-bottom:2px solid #d9480f;padding-bottom:6px}
-        .grid{display:flex;gap:12px;margin:14px 0}.grid div{flex:1;text-align:center}.grid img{width:100%;border:1px solid #ccc;border-radius:6px}
-        table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#f1f5f9}</style></head>
-        <body><h1>THERMOVISION PRO — ENERGIE-AUDIT PROTOKOLL (DIN 4108-2)</h1>
-        <p><b>Datum / Zeit:</b> ${dateStr}<br><b>Prüfstandard:</b> DIN 4108-2 Wärmebrücken- & Leckage-Analyse</p>
-        <div class="grid"><div><b>1. VORHER / SCAN</b><br><img src="${i1}"></div><div><b>2. NACHHER / ANALYSE</b><br><img src="${i2}"></div></div>
-        <h3>Dokumentierte Messpunkte & Schwachstellen</h3>
-        <table><tr><th>Nr.</th><th>Kategorie</th><th>Position</th></tr>${pinRows}</table>
-        <p style="margin-top:20px;font-size:12px;color:#555">Erstellt mit ThermoVision PRO • Energie-Audit & Bauthermografie</p></body></html>`;
-
-      const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'ThermoVision_DIN4108_Protokoll_' + Date.now() + '.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      const w = window.open(url, '_blank');
-      if (w) setTimeout(() => { try { w.print(); } catch (e) {} }, 500);
+      let repModal = document.getElementById('din-report-overlay');
+      if (!repModal) {
+        repModal = document.createElement('div');
+        repModal.id = 'din-report-overlay';
+        repModal.style.cssText = 'position:fixed;inset:0;z-index:100005;background:#ffffff;color:#0f172a;overflow-y:auto;padding:16px;font-family:Arial,sans-serif;';
+        document.body.appendChild(repModal);
+      }
+      repModal.style.display = 'block';
+      repModal.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #ea580c;padding-bottom:8px;margin-bottom:12px;">
+          <b style="color:#ea580c;font-size:15px;">📄 DIN 4108-2 AUDIT-PROTOKOLL</b>
+          <button onclick="document.getElementById('din-report-overlay').style.display='none'" style="background:#0f172a;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;">✕ Schließen</button>
+        </div>
+        <div style="font-size:12px;margin-bottom:10px;line-height:1.4;">
+          <b>Datum / Zeit:</b> ${dateStr}<br>
+          <b>Norm:</b> DIN 4108-2 Wärmebrücken- & Leckage-Prüfung<br>
+          <b>System:</b> ThermoVision PRO
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <div style="text-align:center;"><b style="font-size:11px;">1. VORHER / SCAN</b><img src="${i1}" style="width:100%;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;"></div>
+          <div style="text-align:center;"><b style="font-size:11px;">2. NACHHER / ANALYSE</b><img src="${i2}" style="width:100%;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;"></div>
+        </div>
+        <b style="font-size:13px;">Dokumentierte Messpunkte:</b>
+        <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12px;">
+          <tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Nr.</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Kategorie</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Koordinaten</th></tr>
+          ${pinRows}
+        </table>
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button onclick="window.print()" style="flex:1;padding:11px;background:#ea580c;color:#fff;border:none;border-radius:8px;font-weight:bold;">🖨️ Drucken / Als PDF speichern</button>
+        </div>
+      `;
     };
 
     function loop() {
@@ -435,4 +452,3 @@
     document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
   });
 })();
-          
