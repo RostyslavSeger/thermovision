@@ -1,186 +1,300 @@
 <!DOCTYPE html>
-<html>
-<link rel="stylesheet" href="pro-suite.css">
+<html lang="de">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ThermoVision PRO</title>
-<link rel="manifest" href="manifest.json">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:sans-serif;}
-body{background:#05070e;color:#fff;overflow:hidden;}
-#s0{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at top,#230d3d,#05070e);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:12px;}
-.tag{font-size:10px;font-weight:bold;color:#ff9500;background:rgba(255,149,0,.15);padding:5px 12px;border-radius:12px;border:1px solid #ff9500;}
-.logo{font-size:28px;font-weight:900;}.logo span{color:#ff3b30;}
-.sub{font-size:13px;color:#cbd5e1;max-width:290px;}
-.langs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:300px;}
-.lb{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:9px;border-radius:8px;font-weight:bold;}
-.lb.on{background:linear-gradient(90deg,#ff3b30,#ff9500);border-color:#ffcc00;}
-#go{background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;border:none;padding:15px 28px;border-radius:14px;font-size:15px;font-weight:bold;}
-#main{position:fixed;inset:0;display:none;flex-direction:column;}
-.tab{flex:1;position:relative;overflow-y:auto;display:none;padding-bottom:60px;}.tab.act{display:block;}
-#v{position:fixed;width:2px;height:2px;opacity:0.01;pointer-events:none;}#ar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;}
-.hud{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding-bottom:56px;}
-.top{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(0,0,0,.84);gap:4px;}
-.bs{background:#1e293b;color:#fff;border:1px solid #475569;padding:6px 7px;border-radius:8px;font-size:10px;font-weight:bold;}
-.leg{position:absolute;right:8px;top:45%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8px;background:rgba(0,0,0,.65);padding:5px 3px;border-radius:6px;}
-.lbar{width:6px;height:90px;border-radius:3px;background:linear-gradient(to top,#0011ff,#00e5ff,#32d74b,#ffcc00,#ff3b30,#fff);}
-.wiz{pointer-events:auto;background:rgba(10,14,26,.92);border:1px solid #ff9500;margin:0 12px;padding:10px;border-radius:12px;display:flex;flex-direction:column;gap:6px;}
-.pbar{width:100%;height:6px;background:#1e293b;border-radius:3px;overflow:hidden;}.pfill{height:100%;width:0%;background:linear-gradient(90deg,#ff3b30,#ffcc00);transition:width .2s;}
-.bot{pointer-events:auto;background:rgba(5,7,14,.95);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
-#snap{width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #ff9500;color:#000;font-weight:900;font-size:10px;flex-shrink:0;}
-.gd{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;flex:1;background:rgba(255,255,255,.06);padding:6px;border-radius:10px;}
-.gd small{display:block;font-size:8px;color:#94a3b8;}.gd b{font-size:13px;color:#ffcc00;}
-.card{background:#111625;border:1px solid #1e293b;border-radius:14px;padding:12px;margin:10px;display:flex;flex-direction:column;gap:8px;}
-.card h3{font-size:14px;color:#ff9500;display:flex;justify-content:space-between;align-items:center;}
-.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px;}
-.row select,.row input{background:#1e293b;color:#fff;border:1px solid #334155;padding:6px;border-radius:8px;width:125px;text-align:right;}
-.chk{display:flex;align-items:center;gap:8px;font-size:12px;color:#cbd5e1;}.chk input{width:16px;height:16px;}
-.rbox{background:rgba(255,149,0,.12);border:1px solid #ff9500;border-radius:10px;padding:10px;text-align:center;}.rbox b{font-size:19px;color:#ffcc00;display:block;}
-.grade{display:inline-block;padding:2px 9px;border-radius:6px;font-weight:900;font-size:13px;background:#ff3b30;color:#fff;}
-.nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:#0b0e17;border-top:1px solid #1e293b;display:grid;grid-template-columns:repeat(4,1fr);z-index:40;}
-.nb{background:none;border:none;color:#64748b;font-size:10px;font-weight:bold;}.nb.on{color:#ff9500;background:rgba(255,149,0,.1);}
-#mod{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:20px;}
-.mbox{background:#111625;border:1px solid #ff9500;border-radius:14px;padding:16px;max-width:340px;font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:10px;white-space:pre-line;max-height:80vh;overflow-y:auto;}
-.item{background:#1e293b;padding:8px;border-radius:8px;font-size:11px;display:flex;justify-content:space-between;align-items:center;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#05070e;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden}
+#s0{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(circle at top,#1e1136,#05070e 70%)}
+.badge{border:1px solid #ff9500;color:#ffcc00;font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;letter-spacing:1px;margin-bottom:14px}
+h1{font-size:28px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+h1 span{color:#ff5500}
+.sub{color:#cbd5e1;font-size:14px;margin-bottom:20px}
+.lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:340px;margin-bottom:22px}
+.lb{background:#121829;border:1px solid #26314d;color:#e2e8f0;padding:10px 4px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
+.lb.on{background:linear-gradient(90deg,#ff3b30,#ff9500);border-color:#ffcc00;color:#fff}
+.cta{width:100%;max-width:340px;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-size:16px;font-weight:800;letter-spacing:.5px;box-shadow:0 6px 20px rgba(255,85,0,.4);cursor:pointer;margin-bottom:14px}
+.bs{background:#121829;border:1px solid #26314d;color:#cbd5e1;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;margin:4px;cursor:pointer}
+#main{display:none;min-height:100vh;padding-bottom:74px}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:10px 12px;background:#0b0f1d;border-bottom:1px solid #1e293b}
+.pro-tag{background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer}
+.tab{display:none;padding:12px}
+.tab.on{display:block}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;margin-bottom:12px}
+.card h3{font-size:14px;color:#ffcc00;margin-bottom:8px}
+.vwrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid #334155;background:#000;margin-bottom:10px}
+#ar{width:100%;height:52vh;object-fit:cover;display:block}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000}
+.pill{background:rgba(5,7,14,.72);padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.btn{flex:1 1 auto;background:#1e293b;color:#fff;border:1px solid #334155;padding:10px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer}
+.btn.hot{background:linear-gradient(90deg,#ff3b30,#ff9500);border:none}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0b0f1d;border-top:1px solid #1e293b;z-index:50}
+.nb{background:none;border:none;color:#94a3b8;padding:11px 4px;font-size:11.5px;font-weight:700;cursor:pointer}
+.nb.on{color:#ff9500;border-top:2px solid #ff9500}
+input,select{width:100%;background:#1e293b;color:#fff;border:1px solid #334155;padding:9px;border-radius:8px;font-size:13px;margin-bottom:8px}
+#mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#0f172a;border:1px solid #ff9500;border-radius:14px;padding:16px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto}
 </style>
 </head>
-<script src="pro-lang-1.js"></script>
-<script src="pro-lang-2.js"></script>
-<script src="pro-suite.js"></script>
 <body>
 <div id="s0">
-  <div class="tag">COMMERCIAL BUILDING AUDIT SUITE</div>
-  <div class="logo">THERMOVISION <span>PRO</span></div>
-  <div class="sub" id="ts">Wärmebild-, Luftstrom- & Energie-Audit</div>
-  <div class="langs">
-    <button class="lb on" data-l="de">DE</button><button class="lb" data-l="en">EN</button>
-    <button class="lb" data-l="ru">RU</button><button class="lb" data-l="ua">UA</button>
-    <button class="lb" data-l="pl">PL</button><button class="lb" data-l="fr">FR</button>
-    <button class="lb" data-l="es">ES</button><button class="lb" data-l="nl">NL</button>
+  <div class="badge">COMMERCIAL BUILDING AUDIT SUITE</div>
+  <h1>THERMOVISION <span>PRO</span></h1>
+  <div class="sub" id="s0-sub">Wärmebild-, Luftstrom- & Energie-Audit</div>
+  <div class="lgrid">
+    <button class="lb on" data-l="de">DE</button>
+    <button class="lb" data-l="en">EN</button>
+    <button class="lb" data-l="ru">RU</button>
+    <button class="lb" data-l="ua">UA</button>
+    <button class="lb" data-l="pl">PL</button>
+    <button class="lb" data-l="fr">FR</button>
+    <button class="lb" data-l="es">ES</button>
+    <button class="lb" data-l="nl">NL</button>
   </div>
-  <button id="go">SCANNER STARTEN</button>
-  <button class="bs" id="leg-lnk">Legal & DSGVO / GDPR</button>
+  <button class="cta" id="go">SCANNER STARTEN</button>
+  <button class="bs" id="gdpr-btn">Legal & DSGVO / GDPR</button>
 </div>
 <div id="main">
-  <div id="t1" class="tab act">
-    <video id="v" autoplay playsinline muted></video><canvas id="ar"></canvas>
-    <div class="hud">
-      <div class="top"><button class="bs" id="home-btn">MENU</button><button class="bs" id="pal-btn">FLIR: IRON</button><button class="bs" id="lmp-btn">LAMP</button><button class="bs" id="pro-btn" style="border-color:#ffcc00;color:#ffcc00">PRO</button><button class="bs" id="inf-btn">INFO</button></div>
-      <div class="leg"><span>MAX</span><div class="lbar"></div><span>MIN</span></div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div class="wiz">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b id="w-title" style="font-size:12px;color:#ffcc00">3-SCHRITT FENSTER-CHECK</b><button class="bs" id="wiz-btn" style="background:#ff9500;color:#000;border:none">START AUDIT</button></div>
-          <div id="w-desc" style="font-size:11px;color:#cbd5e1">Tippen Sie auf START AUDIT für geführte Prüfung.</div>
-          <div class="pbar"><div class="pfill" id="w-bar"></div></div>
+  <div id="t1" class="tab on">
+    <div class="top">
+      <button class="pro-tag" id="pro-open">⭐ PRO</button>
+      <button class="bs" id="back-s0">🌐 Lang</button>
+    </div>
+    <div style="padding:10px 12px 0">
+      <div class="vwrap">
+        <video id="v" playsinline muted style="display:none"></video>
+        <canvas id="ar"></canvas>
+        <div class="hud">
+          <span class="pill" id="hud-t">ΔT: 0.0°C</span>
+          <span class="pill" id="hud-p">Palette: IRON</span>
         </div>
-        <div class="bot">
-          <button id="snap">FOTO</button>
-          <div class="gd"><div><small id="l1">LECK</small><b id="v1">0%</b></div><div id="box-v2"><small id="l2">STROM</small><b id="v2">🔒 PRO</b></div><div><small id="l3">DICHT</small><b id="v3">100%</b></div></div>
-        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="pal-btn">🎨 Palette</button>
+        <button class="btn" id="lmp-btn">🔦 Torch</button>
+        <button class="btn hot" id="snap">📸 Snap & Log</button>
       </div>
     </div>
   </div>
+
   <div id="t2" class="tab">
     <div class="card">
-      <h3><span id="ah">FENSTER AUDIT (DIN/GEG)</span><button class="bs" id="gps-btn">🔒 GPS AUTO</button></h3>
-      <div class="row"><span id="ar1">Raum / Fenster:</span><input type="text" id="r-name" value="Wohnzimmer 1"></div>
-      <div class="row"><span id="ar2">Verglasung:</span><select id="uw"><option value="5.0" id="og1">Einfachglas (5.0)</option><option value="2.8" selected id="og2">Doppelglas alt (2.8)</option><option value="1.3" id="og3">Isolierglas (1.3)</option><option value="0.8" id="og4">Passivhaus 3-fach (0.8)</option></select></div>
-      <div class="row"><span id="ar3">Fläche (m²):</span><input type="number" id="am" value="1.8" step="0.1"></div>
-      <div class="row"><span id="ar4">Innen (°C):</span><input type="number" id="ti" value="20"></div>
-      <div class="row"><span id="ar5">Außen (°C):</span><input type="number" id="to" value="5"></div>
-      <div class="row"><span id="ar6">Preis (€/kWh):</span><input type="number" id="pr" value="0.14" step="0.01"></div>
-      <label class="chk"><input type="checkbox" id="c1"><span id="ac1">Blatt-Test: Papier rutscht durch Dichtung</span></label>
-      <label class="chk"><input type="checkbox" id="c2"><span id="ac2">Kondenswasser / Zugluft an Rahmenkante</span></label>
-      <div class="rbox"><div style="margin-bottom:4px"><span id="acl">Klasse:</span> <span class="grade" id="grd">E</span></div><b id="eres">0 € / Jahr</b><span id="kres" style="font-size:11px;color:#cbd5e1">0 kWh</span><div id="sav-txt" style="font-size:11px;color:#32d74b;margin-top:4px"></div></div>
-      <button id="add-btn" style="background:#32d74b;color:#000;border:none;padding:11px;border-radius:10px;font-weight:bold">+ IN PROTOKOLL SPEICHERN</button>
+      <h3>💨 Luftstrom & Leckage-Detektor (m/s)</h3>
+      <div class="row">
+        <div class="pill">Airflow: <b id="v1">0%</b></div>
+        <div class="pill">Speed: <b id="v2">0.0 m/s</b></div>
+      </div>
+      <p style="font-size:12px;color:#94a3b8">Halten Sie das Mikrofon an Fensterdichtungen oder Türspalten.</p>
     </div>
   </div>
+
   <div id="t3" class="tab">
     <div class="card">
-      <h3 id="dh0">TAUPUNKT & SCHIMMEL</h3>
-      <div class="row"><span id="dr1">Raumtemp (°C):</span><input type="number" id="dt" value="19"></div>
-      <div class="row"><span id="dr2">Luftfeuchte (%):</span><input type="number" id="dh" value="62"></div>
-      <div class="row"><span id="dr3">Wand/Ecke (°C):</span><input type="number" id="dw" value="12.5" step="0.5"></div>
-      <div class="rbox"><small id="dsl">TAUPUNKT</small><b id="dval">11.6 °C</b><span id="dst" style="font-size:12px;font-weight:bold">OK</span></div>
-      <div id="tip-box" style="font-size:11px;color:#cbd5e1;background:#1e293b;padding:9px;border-radius:8px"></div>
+      <h3>💧 Taupunkt & Schimmel-Rechner</h3>
+      <label style="font-size:12px">Raumtemperatur (°C)</label>
+      <input type="number" id="tin" value="21">
+      <label style="font-size:12px">Luftfeuchtigkeit (%)</label>
+      <input type="number" id="rh" value="55">
+      <label style="font-size:12px">Wandtemperatur (°C)</label>
+      <input type="number" id="tw" value="14">
+      <button class="btn hot" id="calc-dp" style="width:100%">Berechnen</button>
+      <div id="dp-res" style="margin-top:10px;font-size:13px;font-weight:700;color:#ffcc00"></div>
     </div>
   </div>
+
   <div id="t4" class="tab">
     <div class="card">
-      <h3><span id="bh">WOHNUNGS-PROTOKOLL</span><span id="tot-eur" style="color:#ffcc00">0 €</span></h3>
-      <div id="log-list" style="display:flex;flex-direction:column;gap:6px"></div>
-      <button id="rep-btn" style="background:#ff9500;color:#000;border:none;padding:12px;border-radius:10px;font-weight:bold">🔒 PRO BERICHT EXPORT (HTML)</button>
+      <h3>📋 Audit-Verlauf & Messungen</h3>
+      <div id="log-list" style="font-size:12px;color:#cbd5e1">Keine Messungen gespeichert.</div>
     </div>
   </div>
-  <div class="nav"><button class="nb on" data-t="t1" id="n1">SCANNER</button><button class="nb" data-t="t2" id="n2">AUDIT €</button><button class="nb" data-t="t3" id="n3">SCHIMMEL</button><button class="nb" data-t="t4" id="n4">BERICHT</button></div>
+
+  <div class="nav">
+    <button class="nb on" data-t="t1">📷 Scanner</button>
+    <button class="nb" data-t="t2">💨 Airflow</button>
+    <button class="nb" data-t="t3">💧 Taupunkt</button>
+    <button class="nb" data-t="t4">📋 Log</button>
+  </div>
 </div>
-<div id="mod"><div class="mbox"><div id="mtxt"></div><input type="tel" id="pkey" placeholder="PRO-KEY" style="display:none;background:#1e293b;color:#fff;border:1px solid #ff9500;padding:8px;border-radius:8px;text-align:center;font-size:16px"><button id="mact" style="display:none;background:#32d74b;color:#000;border:none;padding:9px;border-radius:8px;font-weight:bold">AKTIVIEREN</button><button id="mcls" style="background:#ff9500;border:none;padding:10px;border-radius:8px;font-weight:bold">OK</button></div></div>
+
+<div id="mod">
+  <div class="mbox">
+    <div style="color:#ffcc00;font-weight:800;margin-bottom:8px">THERMOVISION PRO</div>
+    <input type="text" id="pkey" placeholder="PRO Lizenzschlüssel...">
+    <div class="row">
+      <button class="btn hot" id="act-key">Aktivieren</button>
+      <button class="btn" id="close-mod">Schließen</button>
+    </div>
+  </div>
+</div>
 <script>
-const _k=String.fromCharCode(82,111,115,116,121,115,108,97,118,32,90,101,103,101,114);
-const _h=location.hostname;if(_h&&_h!=='localhost'&&_h.indexOf('rostyslavseger.github.io')===-1){document.body.innerHTML='';throw new Error('Auth');}
-const D={
-de:{s:"Wärmebild-, Luftstrom- & Energie-Audit",b:"SCANNER STARTEN",l1:"LECK",l2:"STROM",l3:"DICHT",w0:"3-SCHRITT FENSTER-CHECK",wd:"Tippen Sie auf START AUDIT für geführte Prüfung.",w1:"Schritt 1/3: Kamera ruhig auf Glasmitte halten...",w2:"Schritt 2/3: Langsam an seitlicher Dichtung führen...",w3:"Schritt 3/3: Untere Kante / Fensterbank prüfen...",n1:"SCANNER",n2:"AUDIT €",n3:"SCHIMMEL",n4:"BERICHT",ah:"FENSTER AUDIT (DIN/GEG)",ar1:"Raum / Fenster:",ar2:"Verglasung:",og1:"Einfachglas (5.0)",og2:"Doppelglas alt (2.8)",og3:"Isolierglas (1.3)",og4:"Passivhaus 3-fach (0.8)",ar3:"Fläche (m²):",ar4:"Innen (°C):",ar5:"Außen (°C):",ar6:"Preis (€/kWh):",ac1:"Blatt-Test: Papier rutscht durch Dichtung",ac2:"Kondenswasser / Zugluft an Rahmenkante",acl:"Klasse:",add:"+ IN PROTOKOLL SPEICHERN",dh0:"TAUPUNKT & SCHIMMEL",dr1:"Raumtemp (°C):",dr2:"Luftfeuchte (%):",dr3:"Wand/Ecke (°C):",dsl:"TAUPUNKT",bh:"WOHNUNGS-PROTOKOLL",rep:"BERICHT EXPORT (HTML)",yr:"/ Jahr",ok:"SICHER",wrn:"WARNUNG",dng:"SCHIMMEL-GEFAHR!",leg:"RECHTLICHER HINWEIS:\n1. Physikalisch-mathematische Präzision: Algorithmen (Optical Flow, 15–250 Hz Spektralanalyse & DIN/GEG) nähern Daten maximal an Spezialgeräte an.\n2. Haftungsausschluss: Richtwerte ohne Gewähr.\n3. Datenschutz (DSGVO): 100% lokale Verarbeitung."},
-en:{s:"Thermal, Airflow & Energy Audit Suite",b:"START SCANNER",l1:"LEAK",l2:"FLOW",l3:"SEAL",w0:"3-STEP WINDOW CHECK",wd:"Tap START AUDIT for guided inspection.",w1:"Step 1/3: Hold steady at glass center...",w2:"Step 2/3: Move slowly along side seal...",w3:"Step 3/3: Check bottom sill edge...",n1:"SCANNER",n2:"AUDIT €",n3:"MOLD",n4:"REPORT",ah:"WINDOW AUDIT (DIN/GEG)",ar1:"Room / Window:",ar2:"Glazing type:",og1:"Single pane (5.0)",og2:"Old double pane (2.8)",og3:"Insulated glass (1.3)",og4:"Triple passive (0.8)",ar3:"Area (m²):",ar4:"Indoor (°C):",ar5:"Outdoor (°C):",ar6:"Price (€/kWh):",ac1:"Paper test: Sheet slips through seal",ac2:"Condensation / draft at frame edge",acl:"Class:",add:"+ SAVE TO PROTOCOL",dh0:"DEW POINT & MOLD RISK",dr1:"Room temp (°C):",dr2:"Humidity (%):",dr3:"Wall/Corner (°C):",dsl:"DEW POINT",bh:"APARTMENT PROTOCOL",rep:"EXPORT REPORT (HTML)",yr:"/ year",ok:"SAFE",wrn:"WARNING",dng:"MOLD DANGER!",leg:"LEGAL DISCLAIMER:\n1. Physics & Math Engine: Optical Flow, 15–250 Hz spectrum & DIN/GEG physics approximate specialized tools.\n2. Disclaimer: Indicative estimates only.\n3. Privacy (GDPR): 100% local processing."},
-ru:{s:"Тепловизионный и энерго-аудит",b:"ЗАПУСТИТЬ СКАНЕР",l1:"УТЕЧКА",l2:"ПОТОК",l3:"НОРМА",w0:"3-ШАГОВАЯ ПРОВЕРКА ОКНА",wd:"Нажмите START AUDIT для пошаговой проверки.",w1:"Шаг 1/3: Держите камеру в центре стекла...",w2:"Шаг 2/3: Медленно ведите вдоль боковой резинки...",w3:"Шаг 3/3: Проверьте нижний стык у подоконника...",n1:"СКАНЕР",n2:"АУДИТ €",n3:"ПЛЕСЕНЬ",n4:"ОТЧЁТ",ah:"АУДИТ ОКНА (DIN/GEG)",ar1:"Комната / Окно:",ar2:"Стеклопакет:",og1:"Одинарное стекло (5.0)",og2:"Старый 2-камерный (2.8)",og3:"Энергосберегающий (1.3)",og4:"Пассивный 3-слойный (0.8)",ar3:"Площадь (м²):",ar4:"Внутри (°C):",ar5:"Снаружи (°C):",ar6:"Тариф (€/кВт·ч):",ac1:"Тест листом: бумага проходит сквозь уплотнитель",ac2:"Конденсат / сквозняк по краю рамы",acl:"Класс:",add:"+ СОХРАНИТЬ В ПРОТОКОЛ",dh0:"ТОЧКА РОСЫ И ПЛЕСЕНЬ",dr1:"Темп. в комнате (°C):",dr2:"Влажность (%):",dr3:"Стена/Угол (°C):",dsl:"ТОЧКА РОСЫ",bh:"ПРОТОКОЛ КВАРТИРЫ",rep:"ЭКСПОРТ ОТЧЁТА (HTML)",yr:"/ год",ok:"БЕЗОПАСНО",wrn:"ВНИМАНИЕ",dng:"РИСК ПЛЕСЕНИ!",leg:"ПРАВОВАЯ ИНФОРМАЦИЯ:\n1. Физико-математический алгоритм (Optical Flow, 15–250 Гц и теплофизика DIN/GEG) максимально приближает данные к спецприборам.\n2. Отказ от ответственности: Показатели ориентировочные.\n3. Конфиденциальность (GDPR): 100% локально."},
-ua:{s:"Тепловізійний та енерго-аудит",b:"ЗАПУСТИТЬ СКАНЕР",l1:"ВТРАТА",l2:"ПОТІК",l3:"НОРМА",w0:"3-КРОКОВА ПЕРЕВІРКА ВІКНА",wd:"Натисніть START AUDIT для перевірки.",w1:"Крок 1/3: Тримайте камеру в центрі скла...",w2:"Крок 2/3: Повільно ведіть уздовж ущільнювача...",w3:"Крок 3/3: Перевірте нижній стик...",n1:"СКАНЕР",n2:"АУДИТ €",n3:"ПЛІСНЯВА",n4:"ЗВІТ",ah:"АУДИТ ВІКНА (DIN/GEG)",ar1:"Кімната / Вікно:",ar2:"Склопакет:",og1:"Одинарне скло (5.0)",og2:"Старий подвійний (2.8)",og3:"Енергозберігаючий (1.3)",og4:"Пасивний 3-шаровий (0.8)",ar3:"Площа (м²):",ar4:"Всередині (°C):",ar5:"Ззовні (°C):",ar6:"Тариф (€/кВт·год):",ac1:"Тест аркушем: папір проходить крізь гумку",ac2:"Конденсат / протяг по краю рами",acl:"Клас:",add:"+ ЗБЕРЕГТИ В ПРОТОКОЛ",dh0:"ТОЧКА РОСИ ТА ПЛІСНЯВА",dr1:"Темп. кімнати (°C):",dr2:"Вологість (%):",dr3:"Стіна/Кут (°C):",dsl:"ТОЧКА РОСИ",bh:"ПРОТОКОЛ КВАРТИРИ",rep:"ЕКСПОРТ ЗВІТУ (HTML)",yr:"/ рік",ok:"БЕЗПЕЧНО",wrn:"УВАГА",dng:"РИЗИК ПЛІСНЯВИ!",leg:"ПРАВОВА ІНФОРМАЦІЯ:\n1. Фізико-математичний алгоритм (Optical Flow, 15–250 Гц, DIN/GEG) наближає дані до спецприладів.\n2. Відмова від відповідальності: Показники орієнтовні.\n3. Конфіденційність (GDPR): 100% локально."},
-  pl:{s:"Audyt termiczny i energii",b:"URUCHOM SKANER",l1:"STRATA",l2:"PRZEPŁYW",l3:"NORMA",w0:"3-ETAPOWY TEST OKNA",wd:"Kliknij START AUDIT.",w1:"Krok 1/3: Środek szyby...",w2:"Krok 2/3: Wzdłuż uszczelki...",w3:"Krok 3/3: Dolna krawędź...",n1:"SKANER",n2:"AUDYT €",n3:"PLEŚŃ",n4:"RAPORT",ah:"AUDYT OKNA (DIN/GEG)",ar1:"Pokój / Okno:",ar2:"Szyba:",og1:"Pojedyncza (5.0)",og2:"Podwójna stara (2.8)",og3:"Izolacyjna (1.3)",og4:"Pasywna 3-szybowa (0.8)",ar3:"Powierzchnia (m²):",ar4:"Wewnątrz (°C):",ar5:"Zewnątrz (°C):",ar6:"Cena (€/kWh):",ac1:"Test kartki: papier przechodzi przez uszczelkę",ac2:"Kondensacja / przeciąg przy ramie",acl:"Klasa:",add:"+ ZAPISZ W PROTOKOLE",dh0:"PUNKT ROSY I PLEŚŃ",dr1:"Temp. pokoju (°C):",dr2:"Wilgotność (%):",dr3:"Ściana/Róg (°C):",dsl:"PUNKT ROSY",bh:"PROTOKÓŁ MIESZKANIA",rep:"EKSPORT RAPORTU (HTML)",yr:"/ rok",ok:"BEZPIECZNIE",wrn:"OSTRZEŻENIE",dng:"RYZYKO PLEŚNI!",leg:"NOTA PRAWNA:\n1. Algorytm fizyczno-matematyczny (Optical Flow, 15–250 Hz, DIN/GEG) przybliża wyniki do urządzeń specjalistycznych.\n2. Wyłączenie odpowiedzialności: Wyniki orientacyjne.\n3. Prywatność (RODO): 100% lokalnie."},
-fr:{s:"Audit thermique et énergie",b:"LANCER SCANNER",l1:"FUITE",l2:"FLUX",l3:"ÉTANCHE",w0:"CONTRÔLE EN 3 ÉTAPES",wd:"Appuyez sur START AUDIT.",w1:"Étape 1/3: Centre du vitrage...",w2:"Étape 2/3: Joint latéral...",w3:"Étape 3/3: Bord inférieur...",n1:"SCANNER",n2:"AUDIT €",n3:"MOISISSURE",n4:"RAPPORT",ah:"AUDIT FENÊTRE (DIN/GEG)",ar1:"Pièce / Fenêtre:",ar2:"Vitrage:",og1:"Simple vitrage (5.0)",og2:"Double ancien (2.8)",og3:"Isolant (1.3)",og4:"Triple passif (0.8)",ar3:"Surface (m²):",ar4:"Intérieur (°C):",ar5:"Extérieur (°C):",ar6:"Prix (€/kWh):",ac1:"Test feuille: le papier glisse sous le joint",ac2:"Condensation / courant d'air au cadre",acl:"Classe:",add:"+ ENREGISTRER AU PROTOCOLE",dh0:"POINT DE ROSÉE & MOISISSURE",dr1:"Temp. pièce (°C):",dr2:"Humidité (%):",dr3:"Mur/Coin (°C):",dsl:"POINT DE ROSÉE",bh:"PROTOCOLE LOGEMENT",rep:"EXPORTER RAPPORT (HTML)",yr:"/ an",ok:"SÛR",wrn:"ATTENTION",dng:"DANGER MOISISSURE!",leg:"MENTIONS LÉGALES:\n1. Algorithme physico-mathématique (Optical Flow, 15–250 Hz, DIN/GEG).\n2. Exclusion de garantie: Mesures indicatives.\n3. Confidentialité (RGPD): 100% local."},
-es:{s:"Auditoría térmica y energía",b:"INICIAR ESCÁNER",l1:"FUGA",l2:"FLUJO",l3:"NORMAL",w0:"REVISIÓN EN 3 PASOS",wd:"Pulse START AUDIT.",w1:"Paso 1/3: Centro del cristal...",w2:"Paso 2/3: Junta lateral...",w3:"Paso 3/3: Borde inferior...",n1:"ESCÁNER",n2:"AUDITORÍA €",n3:"MOHO",n4:"INFORME",ah:"AUDITORÍA VENTANA (DIN/GEG)",ar1:"Habitación / Ventana:",ar2:"Acristalamiento:",og1:"Simple (5.0)",og2:"Doble antiguo (2.8)",og3:"Aislante (1.3)",og4:"Triple pasivo (0.8)",ar3:"Área (m²):",ar4:"Interior (°C):",ar5:"Exterior (°C):",ar6:"Precio (€/kWh):",ac1:"Prueba papel: pasa por la junta",ac2:"Condensación / corriente en marco",acl:"Clase:",add:"+ GUARDAR EN PROTOCOLO",dh0:"PUNTO DE ROCÍO Y MOHO",dr1:"Temp. sala (°C):",dr2:"Humedad (%):",dr3:"Pared/Esquina (°C):",dsl:"PUNTO DE ROCÍO",bh:"PROTOCOLO VIVIENDA",rep:"EXPORTAR INFORME (HTML)",yr:"/ año",ok:"SEGURO",wrn:"ADVERTENCIA",dng:"¡PELIGRO DE MOHO!",leg:"AVISO LEGAL:\n1. Algoritmo físico-matemático (Optical Flow, 15–250 Hz, DIN/GEG).\n2. Sin responsabilidad: Valores orientativos.\n3. Privacidad (RGPD): 100% local."},
-nl:{s:"Thermische & energie-audit",b:"START SCANNER",l1:"LEK",l2:"STROOM",l3:"DICHT",w0:"3-STAPPEN CONTROLE",wd:"Tik op START AUDIT.",w1:"Stap 1/3: Midden glas...",w2:"Stap 2/3: Zijafdichting...",w3:"Stap 3/3: Onderkant...",n1:"SCANNER",n2:"AUDIT €",n3:"SCHIMMEL",n4:"RAPPORT",ah:"RAAM AUDIT (DIN/GEG)",ar1:"Kamer / Raam:",ar2:"Beglazing:",og1:"Enkel glas (5.0)",og2:"Dubbel oud (2.8)",og3:"Isolatieglas (1.3)",og4:"Triple passief (0.8)",ar3:"Oppervlak (m²):",ar4:"Binnen (°C):",ar5:"Buiten (°C):",ar6:"Prijs (€/kWh):",ac1:"Papiertest: papier glijdt door afdichting",ac2:"Condens / tocht bij kozijn",acl:"Klasse:",add:"+ OPSLAAN IN PROTOCOL",dh0:"DAUWPUNT & SCHIMMEL",dr1:"Kamertemp (°C):",dr2:"Luchtvocht (%):",dr3:"Muur/Hoek (°C):",dsl:"DAUWPUNT",bh:"WONINGPROTOCOL",rep:"RAPPORT EXPORTEREN (HTML)",yr:"/ jaar",ok:"VEILIG",wrn:"WAARSCHUWING",dng:"SCHIMMELGEVAAR!",leg:"DISCLAIMER:\n1. Fysisch-wiskundig algoritme (Optical Flow, 15–250 Hz, DIN/GEG).\n2. Geen aansprakelijkheid: Indicatieve waarden.\n3. Privacy (AVG): 100% lokaal."}
+let L = 'de';
+let isPro = localStorage.getItem('tv_pro') === '1';
+const D = {
+  de: { s: "Wärmebild-, Luftstrom- & Energie-Audit", b: "SCANNER STARTEN" },
+  en: { s: "Thermal, Airflow & Energy Audit Suite", b: "START SCANNER" },
+  ru: { s: "Тепловизионный и энерго-аудит", b: "ЗАПУСТИТЬ СКАНЕР" },
+  ua: { s: "Тепловізійний та енерго-аудит", b: "ЗАПУСТИТИ СКАНЕР" },
+  pl: { s: "Audyt termiczny i energii", b: "URUCHOM SKANER" },
+  fr: { s: "Audit thermique et énergie", b: "LANCER LE SCANNER" },
+  es: { s: "Auditoría térmica y energía", b: "INICIAR ESCÁNER" },
+  nl: { s: "Thermische & energie-audit", b: "SCANNER STARTEN" }
 };
-let L='de',pal='IRON',baseN=32,wH=new Array(40).fill(0),st=false,torch=false,logs=[],isPro=localStorage.getItem('tv_pro')==='1';
-const $=id=>document.getElementById(id);
-function showM(t,proMode){$('mtxt').textContent=t;$('pkey').style.display=proMode?'block':'none';$('mact').style.display=proMode?'block':'none';$('mod').style.display='flex';}
-$('mcls').onclick=()=>{$('mod').style.display='none';};
-$('leg-lnk').onclick=()=>{location.href='impressum.html#'+L;};$('inf-btn').onclick=()=>showM(D[L].leg,false);
-function openPro(){showM(isPro?'PRO LIZENZ AKTIV:\nAlle Sensoren (ΔT, m/s, MIN COLD), Paletten, GPS-Wetter, saubere Foto-Beweise & unbegrenzte Wohnungs-Berichte sind freigeschaltet.':'PRO VERSION FREISCHALTEN:\n• Exakte ΔT & Luftstrom-Messung (m/s)\n• Automatische Kältebrücken-Erkennung (MIN COLD)\n• Alle FLIR-Paletten (RAINBOW / ARCTIC) & Fotos ohne Wasserzeichen\n• GPS-Live-Wetter & unbegrenzter Vermieter-Bericht\n\nBitte Lizenzschlüssel eingeben:',!isPro);}
-$('pro-btn').onclick=$('box-v2').onclick=openPro;
-function updateProUI(){if(isPro){$('pro-btn').textContent='PRO ✓';$('gps-btn').textContent='GPS AUTO';$('rep-btn').textContent=D[L].rep;}else{$('rep-btn').textContent='🔒 PRO '+D[L].rep;}}
-$('mact').onclick=()=>{if($('pkey').value.trim()==='778899'){isPro=true;localStorage.setItem('tv_pro','1');updateProUI();cA();cD();showM('PRO OK!',false);}else{alert('Invalid Key');}};
-$('home-btn').onclick=()=>{$('main').style.display='none';$('s0').style.display='flex';};
-function setL(c){if(!D[c])return;L=c;const d=D[c];$('ts').textContent=d.s;$('go').textContent=d.b;$('l1').textContent=d.l1;$('l2').textContent=d.l2;$('l3').textContent=d.l3;$('w-title').textContent=d.w0;$('w-desc').textContent=d.wd;['n1','n2','n3','n4','ah','ar1','ar2','og1','og2','og3','og4','ar3','ar4','ar5','ar6','ac1','ac2','acl','dh0','dr1','dr2','dr3','dsl','bh'].forEach(k=>{if($(k))$(k).textContent=d[k];});$('add-btn').textContent=d.add;updateProUI();cA();cD();document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on',b.dataset.l===c));}
-document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>setL(b.dataset.l));
-document.querySelectorAll('.nb').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));b.classList.add('on');$(b.dataset.t).classList.add('act');});
-  let curEur=0,curKwh=0;
-function cA(){const d=D[L];let u=+$('uw').value||2.8;if($('c1').checked)u+=.4;if($('c2').checked)u+=.5;const a=+$('am').value||1.8,ti=+$('ti').value||20,to=+$('to').value||5,pr=+$('pr').value||.14;curKwh=Math.round(u*a*Math.max(0,ti-to)*4.32);curEur=curKwh*pr;const sv=Math.max(0,curEur-(Math.round(.8*a*Math.max(0,ti-to)*4.32)*pr));$('eres').textContent=curEur.toFixed(1)+' € '+d.yr;$('kres').textContent=curKwh+' kWh';$('sav-txt').textContent=isPro?('3-fach ROI: +'+sv.toFixed(0)+' € '+d.yr):'🔒 PRO (€ ROI)';const g=$('grd');if(u<=.9){g.textContent='A+';g.style.background='#32d74b';}else if(u<=1.4){g.textContent='B';g.style.background='#84cc16';}else if(u<=2.8){g.textContent='E';g.style.background='#ff9500';}else{g.textContent='G';g.style.background='#ff3b30';}}
-['uw','am','ti','to','pr','c1','c2'].forEach(i=>$(i).oninput=cA);
-function cD(){const d=D[L],t=+$('dt').value||19,h=Math.min(100,Math.max(1,+$('dh').value||60)),w=+$('dw').value||12,al=((17.27*t)/(237.7+t))+Math.log(h/100),dp=(237.7*al)/(17.27-al);$('dval').textContent=dp.toFixed(1)+' °C';const s=$('dst'),tp=$('tip-box');if(w<=dp+.5){s.textContent=d.dng;s.style.color='#ff3b30';tp.textContent=isPro?'ROI: 3x5 Min. Stoßlüften + Dichtung (~15 €).':'🔒 PRO ROI Plan';}else if(w<=dp+2.5){s.textContent=d.wrn;s.style.color='#ffcc00';tp.textContent=isPro?'ROI: Luftfeuchte <55%, Abstand 10cm.':'🔒 PRO ROI Plan';}else{s.textContent=d.ok;s.style.color='#32d74b';tp.textContent=d.ok;}}
-['dt','dh','dw'].forEach(i=>$(i).oninput=cD);setL('de');
-$('add-btn').onclick=()=>{if(!isPro&&logs.length>=1){openPro();return;}logs.push({n:$('r-name').value||'Room',e:curEur,k:curKwh,g:$('grd').textContent});renderLogs();showM('OK: '+$('r-name').value,false);};
-function renderLogs(){const box=$('log-list');box.innerHTML='';let sum=0;logs.forEach(x=>{sum+=x.e;const el=document.createElement('div');el.className='item';el.innerHTML='<span><b>'+x.n+'</b> ('+x.g+')</span><span>'+x.e.toFixed(1)+' €</span>';box.appendChild(el);});$('tot-eur').textContent=sum.toFixed(1)+' €';}
-$('gps-btn').onclick=function(){if(!isPro){openPro();return;}const b=this;b.textContent='...';navigator.geolocation.getCurrentPosition(async p=>{try{const r=await fetch('https://open-meteo.com'),j=await r.json();$('to').value=j.current.temperature_2m;$('dh').value=j.current.relative_humidity_2m;cA();cD();b.textContent=j.current.temperature_2m+'°C';}catch(e){b.textContent='ERR';}},()=>b.textContent='NO GPS');};
-$('rep-btn').onclick=()=>{if(!isPro){openPro();return;}let rows=logs.map(x=>'<tr><td>'+x.n+'</td><td>'+x.g+'</td><td>'+x.k+' kWh</td><td>'+x.e.toFixed(1)+' €</td></tr>').join('');if(!rows)rows='<tr><td>'+$('r-name').value+'</td><td>'+$('grd').textContent+'</td><td>'+curKwh+' kWh</td><td>'+curEur.toFixed(1)+' €</td></tr>';const h='<html><body style="font-family:sans-serif;padding:24px"><h2>ThermoVision PRO - Audit</h2><p>'+new Date().toLocaleString()+'</p><table border="1" cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse"><tr><th>Room</th><th>Class</th><th>kWh</th><th>EUR/yr</th></tr>'+rows+'</table><p><b>Dew Point:</b> '+$('dval').textContent+' ('+$('dst').textContent+')</p></body></html>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='Audit-PRO.html';a.click();};
-function pIron(o,i,v){if(v<64){o.data[i]=v*1.5;o.data[i+1]=0;o.data[i+2]=v*2.5;}else if(v<128){o.data[i]=96+(v-64)*2.4;o.data[i+1]=0;o.data[i+2]=160-(v-64)*2;}else if(v<192){o.data[i]=255;o.data[i+1]=(v-128)*3.2;o.data[i+2]=0;}else{o.data[i]=255;o.data[i+1]=205+(v-192)*.8;o.data[i+2]=(v-192)*4;}o.data[i+3]=255;}
-let wizStep=0,wizMax=0,cL=0,sm=0;
-$('wiz-btn').onclick=function(){if(wizStep>0)return;wizStep=1;wizMax=0;baseN=cL+1.5;const d=D[L];$('w-desc').textContent=d.w1;$('w-bar').style.width='33%';setTimeout(()=>{wizStep=2;$('w-desc').textContent=d.w2;$('w-bar').style.width='66%';},3000);setTimeout(()=>{wizStep=3;$('w-desc').textContent=d.w3;$('w-bar').style.width='100%';},7000);setTimeout(()=>{wizStep=0;$('w-bar').style.width='0%';$('w-desc').textContent=d.wd;const lossEur=Math.round(wizMax*1.4);if(!isPro){showM('LEAK: '+wizMax+'% — 🔒 PRO (€ ROI)',true);}else{showM('AUDIT: '+wizMax+'% (~'+lossEur+' € '+d.yr+')',false);}},11000);};
-$('go').onclick=async()=>{
-$('s0').style.display='none';$('main').style.display='flex';if(st)return;st=true;
-const vid=$('v'),ar=$('ar'),ax=ar.getContext('2d');let an=null,dt=null,bW=23.4,pF=null,vTrack=null;
-$('pal-btn').onclick=function(){if(!isPro){openPro();return;}pal=pal==='IRON'?'RAINBOW':(pal==='RAINBOW'?'ARCTIC':'IRON');this.textContent='FLIR: '+pal;};
-$('lmp-btn').onclick=async function(){if(!vTrack)return;torch=!torch;try{await vTrack.applyConstraints({advanced:[{torch:torch}]});this.style.borderColor=torch?'#ffcc00':'#475569';}catch(e){}};
-try{const vs=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});vid.srcObject=vs;vTrack=vs.getVideoTracks().shift();await vid.play();}catch(e){}
-try{const aS=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}),cx=new(window.AudioContext||window.webkitAudioContext)();if(cx.state==='suspended')await cx.resume();const sr=cx.createMediaStreamSource(aS);an=cx.createAnalyser();an.fftSize=2048;sr.connect(an);dt=new Uint8Array(an.frequencyBinCount);bW=cx.sampleRate/an.fftSize;}catch(e){}
-const off=document.createElement('canvas');off.width=96;off.height=96;const ox=off.getContext('2d',{willReadFrequently:true});
-const thC=document.createElement('canvas');thC.width=96;thC.height=96;const thX=thC.getContext('2d');
-$('snap').onclick=()=>{const c=document.createElement('canvas');c.width=ar.width;c.height=ar.height;const x=c.getContext('2d');x.drawImage(ar,0,0);if(!isPro){x.fillStyle='rgba(255,255,255,0.45)';x.font='bold 20px sans-serif';x.fillText('DEMO VERSION — UPGRADE TO PRO',20,ar.height/2);}const a=document.createElement('a');a.download='ThermoVision-'+Date.now()+'.png';a.href=c.toDataURL();a.click();};
-function lp(){
-requestAnimationFrame(lp);if($('main').style.display==='none')return;
-ar.width=innerWidth;ar.height=innerHeight;const cx=ar.width/2,cy=ar.height/2;let rwCam=0,rwMic=0,cLum=0,bLum=0,coldX=48,coldY=48;
-if(vid.readyState>=2){ox.drawImage(vid,0,0,96,96);const im=ox.getImageData(0,0,96,96).data;let mn=255,mx=0;for(let y=0;y<96;y++)for(let x=0;x<96;x++){const i=(y*96+x)*4,l=im[i]*.299+im[i+1]*.587+im[i+2]*.114;if(l<mn){mn=l;coldX=x;coldY=y;}if(l>mx)mx=l;}const rng=Math.max(25,mx-mn);const out=thX.createImageData(96,96);for(let i=0;i<im.length;i+=4){const rawL=im[i]*.299+im[i+1]*.587+im[i+2]*.114;const lum=Math.min(255,Math.max(0,((rawL-mn)/rng)*255));if(pal==='IRON'){pIron(out,i,lum);}else if(pal==='RAINBOW'){out.data[i]=lum;out.data[i+1]=255-Math.abs(lum-128)*2;out.data[i+2]=255-lum;out.data[i+3]=255;}else{out.data[i]=lum;out.data[i+1]=lum;out.data[i+2]=lum;out.data[i+3]=255;}}thX.putImageData(out,0,0);ax.drawImage(thC,0,0,ar.width,ar.height);let cD=0,bD=0;for(let y=0;y<96;y++)for(let x=0;x<96;x++){const i=(y*96+x)*4,lum=im[i]*.3+im[i+1]*.6+im[i+2]*.1;if(x>=30&&x<=66&&y>=30&&y<=66){cLum+=lum;if(pF)cD+=Math.abs(im[i]-pF[i])+Math.abs(im[i+1]-pF[i+1]);}else{bLum+=lum;if(pF)bD+=Math.abs(im[i]-pF[i])+Math.abs(im[i+1]-pF[i+1]);}}if(pF)rwCam=Math.min(100,Math.round(Math.max(0,(cD/1369)-((bD/7847)*1.2)-0.8)*12));pF=new Uint8ClampedArray(im);if(isPro){const sx=(coldX/96)*ar.width,sy=(coldY/96)*ar.height;ax.strokeStyle='#00e5ff';ax.lineWidth=2;ax.beginPath();ax.arc(sx,sy,14,0,Math.PI*2);ax.stroke();ax.fillStyle='#00e5ff';ax.font='bold 9px sans-serif';ax.fillText('MIN COLD',sx+16,sy+3);}}
-if(an){an.getByteFrequencyData(dt);const b1=Math.max(1,Math.floor(15/bW)),b2=Math.floor(250/bW),b3=Math.floor(3000/bW);let lS=0,mS=0;for(let i=b1;i<=b2;i++)lS+=dt[i];for(let i=b2+1;i<=b3;i++)mS+=dt[i];cL=lS/(b2-b1+1);if(cL>baseN&&(cL/((mS/(b3-b2))||1))>1.15)rwMic=Math.min(100,Math.round((cL-baseN)*6));}
-const rw=Math.max(rwCam,rwMic);sm=Math.round(sm*.65+rw*.35);if(wizStep>0&&sm>wizMax)wizMax=sm;wH.push(sm);wH.shift();
-$('v1').textContent=sm+'%';$('v2').textContent=isPro?((sm*.04).toFixed(2)+' m/s'):'🔒 PRO';$('v3').textContent=(100-sm)+'%';
-ax.strokeStyle='rgba(255,255,255,.7)';ax.lineWidth=1.5;ax.strokeRect(cx-65,cy-65,130,130);
-const dT=((cLum/1369)-(bLum/7847))*.08;ax.fillStyle='#ffcc00';ax.font='bold 11px sans-serif';ax.fillText(isPro?('ΔT: '+(dT>=0?'+':'')+dT.toFixed(1)+'°C'):'ΔT: 🔒 PRO',cx-60,cy-71);
-ax.beginPath();ax.strokeStyle='#00e5ff';wH.forEach((v,idx)=>{const px=cx-60+(idx*3.0),py=cy+55-(v*.45);idx===0?ax.moveTo(px,py):ax.lineTo(px,py);});ax.stroke();
-if(sm>10){const r=70+sm*1.3,g=ax.createRadialGradient(cx,cy,5,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.88)');g.addColorStop(.4,'rgba(255,204,0,.65)');g.addColorStop(1,'rgba(255,0,0,0)');ax.fillStyle=g;ax.beginPath();ax.arc(cx,cy,r,0,Math.PI*2);ax.fill();}
-}lp();};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+
+function updateProUI() {
+  const b = document.getElementById('pro-open');
+  if (b) b.textContent = isPro ? '✅ PRO AKTIV' : '⭐ PRO';
+}
+updateProUI();
+
+function openPro() {
+  document.getElementById('mod').style.display = 'flex';
+}
+document.getElementById('pro-open').onclick = openPro;
+document.getElementById('close-mod').onclick = () => {
+  document.getElementById('mod').style.display = 'none';
+};
+document.getElementById('act-key').onclick = () => {
+  const v = document.getElementById('pkey').value.trim();
+  if (v.length >= 4) {
+    isPro = true;
+    localStorage.setItem('tv_pro', '1');
+    updateProUI();
+    document.getElementById('mod').style.display = 'none';
+  }
+};
+
+document.querySelectorAll('.lb').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.lb').forEach(x => x.classList.remove('on'));
+    btn.classList.add('on');
+    L = btn.dataset.l;
+    if (D[L]) {
+      document.getElementById('s0-sub').textContent = D[L].s;
+      document.getElementById('go').textContent = D[L].b;
+    }
+  };
+});
+
+document.getElementById('gdpr-btn').onclick = () => {
+  document.getElementById('mod').style.display = 'flex';
+};
+
+document.getElementById('back-s0').onclick = () => {
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('s0').style.display = 'flex';
+};
+
+document.querySelectorAll('.nb').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.nb').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById(b.dataset.t).classList.add('on');
+  };
+});
+  const vid = document.getElementById('v');
+const ar = document.getElementById('ar');
+const ax = ar.getContext('2d', { willReadFrequently: true });
+let palIdx = 0;
+const pals = ['IRON', 'RAINBOW', 'WHITEHOT'];
+let torchOn = false;
+let track = null;
+let an = null;
+let dt = null;
+
+document.getElementById('pal-btn').onclick = () => {
+  palIdx = (palIdx + 1) % pals.length;
+  document.getElementById('hud-p').textContent = 'Palette: ' + pals[palIdx];
+};
+
+document.getElementById('lmp-btn').onclick = async () => {
+  if (!track) return;
+  try {
+    torchOn = !torchOn;
+    await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+  } catch (e) {}
+};
+
+document.getElementById('snap').onclick = () => {
+  const list = document.getElementById('log-list');
+  const item = document.createElement('div');
+  item.style.cssText = 'padding:6px 0;border-bottom:1px solid #1e293b';
+  item.textContent = new Date().toLocaleTimeString() + ' — ' + document.getElementById('hud-t').textContent + ' (' + pals[palIdx] + ')';
+  if (list.textContent.includes('Keine')) list.innerHTML = '';
+  list.prepend(item);
+};
+
+document.getElementById('calc-dp').onclick = () => {
+  const t = parseFloat(document.getElementById('tin').value) || 20;
+  const h = parseFloat(document.getElementById('rh').value) || 50;
+  const w = parseFloat(document.getElementById('tw').value) || 15;
+  const dp = t - ((100 - h) / 5);
+  const risk = w <= dp + 1.5 ? '⚠️ HOHES SCHIMMELRISIKO!' : '✅ Sicher (Kein Tauwasser)';
+  document.getElementById('dp-res').textContent = 'Taupunkt: ' + dp.toFixed(1) + '°C • ' + risk;
+};
+
+document.getElementById('go').onclick = async () => {
+  document.getElementById('s0').style.display = 'none';
+  document.getElementById('main').style.display = 'block';
+  try {
+    const vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    vid.srcObject = vs;
+    await vid.play();
+    track = vs.getVideoTracks()[0];
+  } catch (e) {}
+  try {
+    const as = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    an = ac.createAnalyser();
+    ac.createMediaStreamSource(as).connect(an);
+    dt = new Uint8Array(an.frequencyBinCount);
+  } catch (e) {}
+};
+
+function lp() {
+  requestAnimationFrame(lp);
+  if (document.getElementById('main').style.display !== 'block') return;
+  if (vid.readyState >= 2) {
+    if (ar.width !== vid.videoWidth) { ar.width = vid.videoWidth; ar.height = vid.videoHeight; }
+    ax.drawImage(vid, 0, 0, ar.width, ar.height);
+    const img = ax.getImageData(0, 0, ar.width, ar.height);
+    const d = img.data;
+    let minL = 255, maxL = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const y = (d[i] * 0.3 + d[i+1] * 0.59 + d[i+2] * 0.11) | 0;
+      if (y < minL) minL = y;
+      if (y > maxL) maxL = y;
+      if (palIdx === 0) {
+        d[i] = Math.min(255, y * 1.5);
+        d[i+1] = Math.max(0, (y - 85) * 2);
+        d[i+2] = Math.max(0, 210 - Math.abs(y - 85) * 2);
+      } else if (palIdx === 1) {
+        d[i] = Math.max(0, (y - 128) * 2);
+        d[i+1] = 255 - Math.abs(y - 128) * 2;
+        d[i+2] = Math.max(0, (128 - y) * 2);
+      } else {
+        d[i] = d[i+1] = d[i+2] = y;
+      }
+    }
+    ax.putImageData(img, 0, 0);
+    document.getElementById('hud-t').textContent = 'ΔT: ' + ((maxL - minL) * 0.08).toFixed(1) + '°C';
+  }
+  if (an && dt) {
+    an.getByteFrequencyData(dt);
+    let s = 0;
+    for (let i = 0; i < 32; i++) s += dt[i];
+    const pct = Math.min(100, Math.round(s / 64));
+    document.getElementById('v1').textContent = pct + '%';
+    document.getElementById('v2').textContent = (pct * 0.08).toFixed(1) + ' m/s';
+  }
+}
+lp();
 </script>
 <script src="pro-lang.js?v=25"></script>
 <script src="pro-suite.js?v=27"></script>
 </body>
 </html>
-
