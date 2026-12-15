@@ -1,6 +1,6 @@
-# pro-suite.js — Полный код без системного окна alert
-
 (function() {
+  window.alert = function() {};
+
   const CSS = `
     #guide-modal, #pro-lab-modal {
       display: none; position: fixed; inset: 0; z-index: 99999;
@@ -78,8 +78,7 @@
       <div>📊 <b>3. Сравнение «До / После» и PDF-отчёты DIN 4108-2 без водяных знаков</b></div>
     </div>`
   };
-
-  function getLang() {
+    function getLang() {
     const T = window.PRO_LANG || {};
     const l = (typeof L !== 'undefined' && T[L]) ? L : 'de';
     return T[l] || T.de;
@@ -139,9 +138,8 @@
       document.getElementById('gplay-sub-month').onclick = () => triggerBuy('monthly-pro');
       document.getElementById('gplay-sub-year').onclick = () => triggerBuy('yearly-pro');
     }
-  }
-
-  function injectUI() {
+        }
+    function injectUI() {
     if (!document.getElementById('pro-suite-style')) {
       const st = document.createElement('style');
       st.id = 'pro-suite-style';
@@ -248,8 +246,7 @@
     if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { openPro(); enhanceProModal(); return; }
     applyLang(); document.getElementById('pro-lab-modal').style.display = 'flex';
   }
-
-  function initLabCanvas() {
+    function initLabCanvas() {
     const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
     let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, usbMode = false, maxHold = null, pins = [];
     let usbVideoEl = null, usbStream = null, usbStatusText = '', usbHasFrame = false;
@@ -367,9 +364,141 @@
     document.getElementById('pl-b2').onclick = () => {
       ghostImg = null; document.getElementById('pl-i2').src = c.toDataURL('image/jpeg', 0.9); document.getElementById('pl-cmp').style.display = 'grid';
     };
-
-    document.getElementById('pl-pdf').onclick = () => {
+          document.getElementById('pl-pdf').onclick = () => {
       const snap = c.toDataURL('image/jpeg', 0.92);
       const i1 = document.getElementById('pl-i1').getAttribute('src') || snap;
       const i2 = document.getElementById('pl-i2').getAttribute('src') || snap;
-     
+      const dateStr = new Date().toLocaleString('de-DE');
+      const pinRows = pins.length
+        ? pins.map(p => `<tr><td style="border:1px solid #cbd5e1;padding:6px;">#${p.id}</td><td style="border:1px solid #cbd5e1;padding:6px;">${p.lbl}</td><td style="border:1px solid #cbd5e1;padding:6px;">X:${Math.round(p.x)} / Y:${Math.round(p.y)}</td></tr>`).join('')
+        : '<tr><td colspan="3" style="border:1px solid #cbd5e1;padding:6px;">Standard-Thermografie-Scan (DIN 4108-2)</td></tr>';
+
+      let repModal = document.getElementById('din-report-overlay');
+      if (!repModal) {
+        repModal = document.createElement('div');
+        repModal.id = 'din-report-overlay';
+        repModal.style.cssText = 'position:fixed;inset:0;z-index:100005;background:#ffffff;color:#0f172a;overflow-y:auto;padding:16px;font-family:Arial,sans-serif;';
+        document.body.appendChild(repModal);
+      }
+      repModal.style.display = 'block';
+      repModal.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #ea580c;padding-bottom:8px;margin-bottom:12px;">
+          <b style="color:#ea580c;font-size:15px;">📄 DIN 4108-2 AUDIT-PROTOKOLL</b>
+          <button onclick="document.getElementById('din-report-overlay').style.display='none'" style="background:#0f172a;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;">✕ Schließen</button>
+        </div>
+        <div style="font-size:12px;margin-bottom:10px;line-height:1.4;">
+          <b>Datum / Zeit:</b> ${dateStr}<br>
+          <b>Norm:</b> DIN 4108-2 Wärmebrücken- & Leckage-Prüfung<br>
+          <b>System:</b> ThermoVision PRO
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <div style="text-align:center;"><b style="font-size:11px;">1. VORHER / SCAN</b><img id="rep-img-1" src="${i1}" style="width:100%;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;"></div>
+          <div style="text-align:center;"><b style="font-size:11px;">2. NACHHER / ANALYSE</b><img id="rep-img-2" src="${i2}" style="width:100%;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;"></div>
+        </div>
+        <b style="font-size:13px;">Dokumentierte Messpunkte:</b>
+        <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12px;">
+          <tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Nr.</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Kategorie</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Koordinaten</th></tr>
+          ${pinRows}
+        </table>
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button id="btn-export-rep" style="flex:1;padding:12px;background:#ea580c;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13px;">📤 Protokoll teilen / als Bild speichern</button>
+        </div>
+      `;
+
+      document.getElementById('btn-export-rep').onclick = async () => {
+        const expBtn = document.getElementById('btn-export-rep');
+        expBtn.textContent = '⏳ Erstelle Protokoll...';
+        const rc = document.createElement('canvas');
+        rc.width = 800; rc.height = 1000;
+        const rctx = rc.getContext('2d');
+        rctx.fillStyle = '#ffffff'; rctx.fillRect(0, 0, 800, 1000);
+        rctx.fillStyle = '#ea580c'; rctx.font = 'bold 26px Arial';
+        rctx.fillText('DIN 4108-2 AUDIT-PROTOKOLL', 30, 50);
+        rctx.fillRect(30, 65, 740, 3);
+        rctx.fillStyle = '#0f172a'; rctx.font = '18px Arial';
+        rctx.fillText('Datum / Zeit: ' + dateStr, 30, 100);
+        rctx.fillText('Norm: DIN 4108-2 Wärmebrücken- & Leckage-Prüfung', 30, 128);
+        rctx.fillText('System: ThermoVision PRO', 30, 156);
+        const im1 = document.getElementById('rep-img-1');
+        const im2 = document.getElementById('rep-img-2');
+        if (im1 && im1.complete) rctx.drawImage(im1, 30, 190, 355, 420);
+        if (im2 && im2.complete) rctx.drawImage(im2, 415, 190, 355, 420);
+        rctx.font = 'bold 20px Arial';
+        rctx.fillText('Dokumentierte Messpunkte:', 30, 650);
+        rctx.font = '17px Arial';
+        if (pins.length === 0) {
+          rctx.fillText('• Standard-Thermografie-Scan (DIN 4108-2)', 30, 685);
+        } else {
+          pins.slice(0, 8).forEach((p, idx) => {
+            rctx.fillText(`#${p.id} ${p.lbl} (X:${Math.round(p.x)}, Y:${Math.round(p.y)})`, 30, 685 + idx * 30);
+          });
+        }
+        rc.toBlob(async (blob) => {
+          if (blob && navigator.share && navigator.canShare) {
+            const file = new File([blob], 'DIN4108_Protokoll.png', { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              try { await navigator.share({ files: [file], title: 'DIN 4108-2 Protokoll' }); expBtn.textContent = '✓ Geteilt!'; return; } catch (e) {}
+            }
+          }
+          const imgUrl = rc.toDataURL('image/png');
+          repModal.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <b style="color:#ea580c;">✓ Protokoll bereit (Gedrückt halten zum Speichern)</b>
+            <button onclick="document.getElementById('din-report-overlay').style.display='none'" style="background:#0f172a;color:#fff;border:none;border-radius:6px;padding:6px 12px;">✕</button>
+          </div><img src="${imgUrl}" style="width:100%;border:1px solid #94a3b8;border-radius:8px;">`;
+        }, 'image/png');
+      };
+    };
+          function loop() {
+      requestAnimationFrame(loop);
+      if (document.getElementById('pro-lab-modal').style.display !== 'flex') return;
+
+      if (usbMode && usbVideoEl && usbVideoEl.readyState >= 2) {
+        if (usbVideoEl.videoWidth > 0 && c.width !== usbVideoEl.videoWidth) { c.width = usbVideoEl.videoWidth; c.height = usbVideoEl.videoHeight; }
+        ctx.save();
+        if (flip180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
+        ctx.drawImage(usbVideoEl, 0, 0, c.width, c.height);
+        ctx.restore();
+      } else if (usbMode && !loadedImg) {
+        ctx.fillStyle = '#090d1a';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#ff9500';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(usbStatusText || 'Bitte USB-C Wärmebildkamera anschließen...', c.width / 2, c.height / 2);
+        ctx.textAlign = 'left';
+      } else {
+        const src = loadedImg || document.getElementById('ar');
+        if (!src) return;
+        if (!loadedImg && src.width > 0 && c.width !== src.width) { c.width = src.width; c.height = src.height; }
+        ctx.save();
+        if (flip180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
+        ctx.drawImage(src, 0, 0, c.width, c.height);
+        ctx.restore();
+      }
+
+      if (pipe) {
+        const frame = ctx.getImageData(0, 0, c.width, c.height), d = frame.data;
+        if (!maxHold || maxHold.length !== d.length) maxHold = new Uint8ClampedArray(d);
+        else {
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i] + d[i+1] * 0.5 > maxHold[i] + maxHold[i+1] * 0.5) { maxHold[i] = d[i]; maxHold[i+1] = d[i+1]; maxHold[i+2] = d[i+2]; }
+            d[i] = maxHold[i]; d[i+1] = maxHold[i+1]; d[i+2] = maxHold[i+2];
+          }
+          ctx.putImageData(frame, 0, 0);
+        }
+      }
+      if (ghostImg) { ctx.save(); ctx.globalAlpha = 0.35; ctx.drawImage(ghostImg, 0, 0, c.width, c.height); ctx.restore(); }
+      pins.forEach(p => {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, 6.28); ctx.fillStyle = '#ff5500'; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(`#${p.id}`, p.x + 13, p.y + 4);
+      });
+    }
+    loop();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    injectUI();
+    document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
+  });
+})();
