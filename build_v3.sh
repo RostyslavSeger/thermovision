@@ -359,8 +359,17 @@ public class MainActivity extends Activity {
         startThermalReader(device);
     }
 
+    private static byte[] hexBytes(String hex) {
+        int len = hex.length();
+        byte[] out = new byte[len / 2];
+        for (int i = 0; i < len; i += 2) {
+            out[i / 2] = (byte) ((Character.digit(hex.charAt(i), 16) << 4) + Character.digit(hex.charAt(i + 1), 16));
+        }
+        return out;
+    }
+
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "P1: Starting stream...";
+        usbStatus = "P1: Sending 7 Wireshark wake commands...";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
@@ -371,31 +380,47 @@ public class MainActivity extends Activity {
                     conn.setConfiguration(device.getConfiguration(0));
                 }
 
-                List<UsbInterface> ifaces = new ArrayList<>();
-                List<UsbEndpoint> eps = new ArrayList<>();
+                UsbEndpoint ep81 = null;
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
+                    conn.claimInterface(iface, true);
+                    if (Build.VERSION.SDK_INT >= 21 && iface.getAlternateSetting() > 0) {
+                        conn.setInterface(iface);
+                    }
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
                         if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK && ep.getDirection() == UsbConstants.USB_DIR_IN) {
-                            ifaces.add(iface);
-                            eps.add(ep);
+                            if (ep.getAddress() == 0x81 || ep81 == null) {
+                                ep81 = ep;
+                            }
                         }
                     }
                 }
 
-                if (eps.isEmpty()) {
-                    usbStatus = "ERR:No Bulk IN Endpoint";
-                    return;
+                // Точная цепочка 7 команд старта из Wireshark (пакеты 31, 39, 47, 55, 63, 71, 79)
+                String[] wakeHex = new String[] {
+                    "0101810001000000000000001e0000004f90",
+                    "0101810002000000000000000c0000001f63",
+                    "01018100060000000000000004000000654f",
+                    "01018100070000000000000004000000104c",
+                    "010181000a00000000000000040000001959",
+                    "1021810000000000000000000200000095d1",
+                    "010181000f0000000000000004000000b857"
+                };
+
+                byte[] ackBuf = new byte[64];
+                for (String hex : wakeHex) {
+                    byte[] cmd = hexBytes(hex);
+                    conn.controlTransfer(0x41, 0x20, 0x0000, 0x0000, cmd, cmd.length, 300);
+                    Thread.sleep(12);
+                    conn.controlTransfer(0xC1, 0x21, 0x0000, 0x0000, ackBuf, ackBuf.length, 200);
+                    Thread.sleep(10);
                 }
 
-                int curIdx = 0;
-                conn.claimInterface(ifaces.get(curIdx), true);
-                if (Build.VERSION.SDK_INT >= 21 && ifaces.get(curIdx).getAlternateSetting() > 0) {
-                    conn.setInterface(ifaces.get(curIdx));
+                if (ep81 == null) {
+                    usbStatus = "ERR:No Bulk IN 0x81";
+                    return;
                 }
-                // Сброс HALT на эндпоинте без отправки STALL-команд
-                conn.controlTransfer(0x02, 0x01, 0x0000, eps.get(curIdx).getAddress(), null, 0, 200);
 
                 final int FRAME_TOTAL = 77312;
                 final int HEADER_SIZE = 512;
@@ -407,13 +432,10 @@ public class MainActivity extends Activity {
                 Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
                 int[] pixels = new int[W * H];
                 long framesOk = 0;
-                int failCount = 0;
 
                 while (running) {
-                    UsbEndpoint activeEp = eps.get(curIdx);
-                    int len = conn.bulkTransfer(activeEp, chunk, chunk.length, 600);
+                    int len = conn.bulkTransfer(ep81, chunk, chunk.length, 500);
                     if (len > 0) {
-                        failCount = 0;
                         frameBuf.write(chunk, 0, len);
                         if (frameBuf.size() >= FRAME_TOTAL) {
                             byte[] raw = frameBuf.toByteArray();
@@ -446,16 +468,7 @@ public class MainActivity extends Activity {
                             usbStatus = "P1 LIVE (" + W + "x" + H + ") F:" + framesOk;
                         }
                     } else {
-                        failCount++;
-                        usbStatus = "P1 EP:0x" + Integer.toHexString(activeEp.getAddress()) + " [" + (curIdx + 1) + "/" + eps.size() + "] R:" + len + " B:" + frameBuf.size();
-                        if (failCount >= 3 && eps.size() > 1) {
-                            failCount = 0;
-                            frameBuf.reset();
-                            try { conn.releaseInterface(ifaces.get(curIdx)); } catch (Throwable ignored) {}
-                            curIdx = (curIdx + 1) % eps.size();
-                            conn.claimInterface(ifaces.get(curIdx), true);
-                            conn.controlTransfer(0x02, 0x01, 0x0000, eps.get(curIdx).getAddress(), null, 0, 200);
-                        }
+                        usbStatus = "P1 WAIT EP:0x" + Integer.toHexString(ep81.getAddress()) + " R:" + len + " B:" + frameBuf.size();
                     }
                 }
                 conn.close();
@@ -536,8 +549,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 15
-        versionName "1.2.3"
+        versionCode 16
+        versionName "1.2.4"
     }
     buildTypes {
         release {
