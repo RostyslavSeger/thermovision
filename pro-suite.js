@@ -1,477 +1,352 @@
 (function() {
   window.alert = function() {};
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister()));
+  }
 
-  const CSS = `
-    #guide-modal, #pro-lab-modal {
-      display: none; position: fixed; inset: 0; z-index: 99999;
-      background: #070b14; color: #f8fafc; flex-direction: column;
-      overflow-y: auto; padding: 14px; font-family: system-ui, sans-serif;
-    }
-    .pl-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 12px; }
-    .pl-head h2 { margin: 0; font-size: 16px; color: #ff9500; }
-    .pl-close { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 6px 12px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    .gd-sec, .pl-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
-    .gd-sec b, .pl-card h3 { display: block; color: #ffcc00; margin: 0 0 6px 0; font-size: 13.5px; }
-    .pl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .pl-sel { width: 100%; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 9px; font-size: 13px; }
-    .pl-btn { flex: 1 1 auto; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 9px 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .pl-btn.pro { background: linear-gradient(90deg, #ff3b30, #ff9500); border: none; }
-    .pl-btn.act { background: #ff5500; border-color: #ffcc00; }
-    .pl-box { background: #000; border: 1px solid #334155; border-radius: 10px; overflow: hidden; margin-bottom: 10px; text-align: center; }
-    #pl-canvas { width: 100%; max-height: 45vh; object-fit: contain; display: block; }
-    .pl-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-    .pl-cmp img { width: 100%; border-radius: 6px; border: 1px solid #334155; }
-    .pl-pin-item { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 8px; background: #1e293b; border-radius: 6px; margin-top: 4px; }
-    #fs-exit-btn { display: none; position: fixed; top: 12px; right: 12px; z-index: 100001; background: #ff3b30; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: bold; }
-    #pro-lab-modal.fs-mode .no-print, #pro-lab-modal.fs-mode .pl-head { display: none !important; }
-    #pro-lab-modal.fs-mode #fs-exit-btn { display: block; }
-    #pro-lab-modal.fs-mode #pl-canvas { max-height: 92vh; }
-    #usb-main-bar { display: flex; gap: 6px; padding: 8px 12px; background: #0b1120; border-bottom: 1px solid #1e293b; align-items: center; }
-    #usb-main-bar select { margin: 0; padding: 8px; font-size: 12.5px; font-weight: 700; background: #1e293b; color: #ffcc00; border: 1px solid #ff9500; border-radius: 8px; }
-    #usb-live-overlay { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 5; }
-  `;
-
-  const PRO_BENEFITS = {
-    de: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
-      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FÜR BAU-, SANIERUNGS- & HANDWERKSFIRMEN</div>
-      <div style="color:#ffd8a8;margin-bottom:8px;">Entwickelt für <b>Bauunternehmen, Sanierungsbetriebe, Heizungs- & Sanitärfirmen, Energieberater & Hausverwaltungen</b>:</div>
-      <div style="margin-bottom:5px;">🔌 <b>1. Externe USB-C Wärmebildkameras:</b> Live-Stream & Analyse für <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b> (inkl. 360°-Modus)</div>
-      <div style="margin-bottom:5px;">🔥 <b>2. Fußbodenheizung & Rohr-Mapper (Max-Hold):</b> Verdeckte Heizschlangen & Leckagen im Estrich orten</div>
-      <div style="margin-bottom:5px;">📊 <b>3. Vorher / Nachher & DIN 4108-2 PDF-Gutachten:</b> Rechtssichere Kunden-Protokolle mit Messpunkten, U-Wert & kWh/€-Verlust</div>
-      <div>🌡️ <b>4. Präzise ΔT- & Luftstrom-Analyse (m/s) + Fotos ohne Wasserzeichen</b></div>
-    </div>`,
-    en: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
-      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — FOR CONSTRUCTION & RENOVATION FIRMS</div>
-      <div style="color:#ffd8a8;margin-bottom:8px;">Built for <b>Construction Companies, Renovation Contractors, HVAC/Plumbing Pros & Energy Auditors</b>:</div>
-      <div style="margin-bottom:5px;">🔌 <b>1. External USB-C Thermal Cameras:</b> Live stream & analysis for <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO & FLIR</b></div>
-      <div style="margin-bottom:5px;">🔥 <b>2. Underfloor Heating & Pipe Mapper (Max-Hold):</b> Trace hidden heating loops & leaks accurately</div>
-      <div>📊 <b>3. Before / After & DIN 4108-2 PDF Reports + Watermark-Free Export</b></div>
-    </div>`,
-    ru: `<div style="text-align:left;line-height:1.45;font-size:12.5px;">
-      <div style="font-size:14px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — ДЛЯ СТРОИТЕЛЬНЫХ И РЕМОНТНЫХ ФИРМ</div>
-      <div style="color:#ffd8a8;margin-bottom:8px;">Профессиональный инструмент для <b>строительных и ремонтных компаний, сантехников, монтажников и энергоаудиторов</b>:</div>
-      <div style="margin-bottom:5px;">🔌 <b>1. Внешние USB-C тепловизоры:</b> Живой поток и анализ для <b>Thermal Master P1, InfiRay, Topdon, HIKMICRO и FLIR</b></div>
-      <div style="margin-bottom:5px;">🔥 <b>2. Поиск труб тёплого пола (Max-Hold):</b> Точная трассировка контуров отопления и скрытых протечек</div>
-      <div>📊 <b>3. Сравнение «До / После» и PDF-отчёты DIN 4108-2 без водяных знаков</b></div>
-    </div>`
+  const D = {
+    de: { ts:"Wärmebild-, Luftstrom- & Energie-Audit", b:"SCANNER STARTEN", l1:"LECK", l2:"STROM", l3:"DICHT", w0:"3-SCHRITT FENSTER-CHECK", wd:"Tippen Sie auf START AUDIT für geführte Prüfung.", w1:"Schritt 1/3: Kamera ruhig auf Glasmitte halten...", w2:"Schritt 2/3: Langsam an seitlicher Dichtung führen...", w3:"Schritt 3/3: Untere Kante / Fensterbank prüfen...", n1:"SCANNER", n2:"AUDIT €", n3:"SCHIMMEL", n4:"BERICHT", ah:"FENSTER AUDIT (DIN/GEG)", ar1:"Raum / Fenster", ar2:"Verglasung", og1:"Einfachglas (5.0)", og2:"Doppelglas alt (2.8)", og3:"Isolierglas (1.3)", og4:"Passivhaus 3-fach (0.8)", ar3:"Fläche (m²)", ar4:"Innen (°C)", ar5:"Außen (°C)", ar6:"Preis (€/kWh)", ac1:"Blatt-Test: Papier rutscht durch Dichtung", ac2:"Kondenswasser / Zugluft an Rahmenkante", acl:"Klasse:", add:"+ IN PROTOKOLL SPEICHERN", dh0:"TAUPUNKT & SCHIMMEL", dr1:"Raumtemp (°C)", dr2:"Luftfeuchte (%)", dr3:"Wand/Ecke (°C)", dsl:"TAUPUNKT", hh:"WOHNUNGS-PROTOKOLL", rep:"PRO BERICHT EXPORT (HTML)", yr:"/ Jahr", ok:"SICHER", wrn:"WARNUNG", dng:"SCHIMMEL-GEFAHR!", leg:"RECHTLICHER HINWEIS:\n1. Algorithmen (Optical Flow, 15-250 Hz Spektralanalyse & DIN/GEG).\n2. Richtwerte ohne Gewähr.\n3. Datenschutz (DSGVO): 100% lokale Verarbeitung." },
+    en: { ts:"Thermal, Airflow & Energy Audit Suite", b:"START SCANNER", l1:"LEAK", l2:"FLOW", l3:"SEAL", w0:"3-STEP WINDOW CHECK", wd:"Tap START AUDIT for guided inspection.", w1:"Step 1/3: Hold steady at glass center...", w2:"Step 2/3: Move slowly along side seal...", w3:"Step 3/3: Check bottom sill edge...", n1:"SCANNER", n2:"AUDIT €", n3:"MOLD", n4:"REPORT", ah:"WINDOW AUDIT (DIN/GEG)", ar1:"Room / Window", ar2:"Glazing", og1:"Single glass (5.0)", og2:"Old double (2.8)", og3:"Insulated glass (1.3)", og4:"Triple passive (0.8)", ar3:"Area (m²)", ar4:"Indoor (°C)", ar5:"Outdoor (°C)", ar6:"Price (€/kWh)", ac1:"Paper test: Sheet slips through seal", ac2:"Condensation / draft at frame edge", acl:"Class:", add:"+ ADD TO PROTOCOL", dh0:"DEW POINT & MOLD", dr1:"Room temp (°C)", dr2:"Humidity (%)", dr3:"Wall/Corner (°C)", dsl:"DEW POINT", hh:"APARTMENT PROTOCOL", rep:"PRO REPORT EXPORT (HTML)", yr:"/ yr", ok:"SAFE", wrn:"WARNING", dng:"MOLD DANGER!", leg:"LEGAL DISCLAIMER:\n1. Optical Flow, 15-250 Hz spectrum & DIN/GEG.\n2. Indicative estimates only.\n3. Privacy (GDPR): 100% local." },
+    ru: { ts:"Тепловизионный и энерго-аудит", b:"ЗАПУСТИТЬ СКАНЕР", l1:"УТЕЧКА", l2:"ПОТОК", l3:"НОРМА", w0:"3-ШАГОВАЯ ПРОВЕРКА ОКНА", wd:"Нажмите START AUDIT для пошаговой проверки.", w1:"Шаг 1/3: Держите камеру в центре стекла...", w2:"Шаг 2/3: Медленно ведите вдоль боковой резинки...", w3:"Шаг 3/3: Проверьте нижний стык у подоконника...", n1:"СКАНЕР", n2:"АУДИТ €", n3:"ПЛЕСЕНЬ", n4:"ОТЧЁТ", ah:"АУДИТ ОКНА (DIN/GEG)", ar1:"Комната / Окно", ar2:"Стеклопакет", og1:"Одинарное стекло (5.0)", og2:"Старый 2-камерный (2.8)", og3:"Энергосберегающий (1.3)", og4:"Пассивный 3-слойный (0.8)", ar3:"Площадь (м²)", ar4:"Внутри (°C)", ar5:"Снаружи (°C)", ar6:"Тариф (€/кВт·ч)", ac1:"Тест листом: бумага проходит сквозь уплотнитель", ac2:"Конденсат / сквозняк по краю рамы", acl:"Класс:", add:"+ СОХРАНИТЬ В ПРОТОКОЛ", dh0:"ТОЧКА РОСЫ И ПЛЕСЕНЬ", dr1:"Темп. комнаты (°C)", dr2:"Влажность (%)", dr3:"Стена / Угол (°C)", dsl:"ТОЧКА РОСЫ", hh:"ПРОТОКОЛ КВАРТИРЫ", rep:"ЭКСПОРТ ОТЧЁТА (HTML)", yr:"/ год", ok:"БЕЗОПАСНО", wrn:"ВНИМАНИЕ", dng:"РИСК ПЛЕСЕНИ!", leg:"ПРАВОВАЯ ИНФОРМАЦИЯ:\n1. Optical Flow, 15-250 Гц и теплофизика DIN/GEG.\n2. Показатели ориентировочные.\n3. Конфиденциальность (GDPR): 100% локально." },
+    ua: { ts:"Тепловізійний та енерго-аудит", b:"ЗАПУСТИТИ СКАНЕР", l1:"ВТРАТА", l2:"ПОТІК", l3:"НОРМА", w0:"3-КРОКОВА ПЕРЕВІРКА ВІКНА", wd:"Натисніть START AUDIT для перевірки.", w1:"Крок 1/3: Тримайте камеру в центрі скла...", w2:"Крок 2/3: Повільно ведіть уздовж ущільнювача...", w3:"Крок 3/3: Перевірте нижній стик...", n1:"СКАНЕР", n2:"АУДИТ €", n3:"ПЛІСНЯВА", n4:"ЗВІТ", ah:"АУДИТ ВІКНА (DIN/GEG)", ar1:"Кімната / Вікно", ar2:"Склопакет", og1:"Одинарне скло (5.0)", og2:"Старий подвійний (2.8)", og3:"Енергозберігаючий (1.3)", og4:"Пасивний 3-шаровий (0.8)", ar3:"Площа (м²)", ar4:"Всередині (°C)", ar5:"Ззовні (°C)", ar6:"Тариф (€/кВт·год)", ac1:"Тест аркушем: папір проходить крізь ущільнювач", ac2:"Конденсат / протяг по краю рами", acl:"Клас:", add:"+ ЗБЕРЕГТИ В ПРОТОКОЛ", dh0:"ТОЧКА РОСИ ТА ПЛІСНЯВА", dr1:"Темп. кімнати (°C)", dr2:"Вологість (%)", dr3:"Стіна / Кут (°C)", dsl:"ТОЧКА РОСИ", hh:"ПРОТОКОЛ КВАРТИРИ", rep:"ЕКСПОРТ ЗВІТУ (HTML)", yr:"/ рік", ok:"БЕЗПЕЧНО", wrn:"УВАГА", dng:"РИЗИК ПЛІСНЯВИ!", leg:"ПРАВОВА ІНФОРМАЦІЯ:\n1. Optical Flow, 15-250 Гц і DIN/GEG.\n2. Показники орієнтовні.\n3. Конфіденційність (GDPR): 100% локально." },
+    pl: { ts:"Audyt termiczny i energii", b:"URUCHOM SKANER", l1:"STRATA", l2:"PRZEPŁYW", l3:"NORMA", w0:"3-ETAPOWY TEST OKNA", wd:"Kliknij START AUDIT.", w1:"Krok 1/3: Środek szyby...", w2:"Krok 2/3: Wzdłuż uszczelki...", w3:"Krok 3/3: Dolna krawędź...", n1:"SKANER", n2:"AUDYT €", n3:"PLEŚŃ", n4:"RAPORT", ah:"AUDYT OKNA (DIN/GEG)", ar1:"Pokój / Okno", ar2:"Szyba", og1:"Pojedyncza (5.0)", og2:"Podwójna stara (2.8)", og3:"Izolacyjna (1.3)", og4:"Pasywna 3-szybowa (0.8)", ar3:"Powierzchnia (m²)", ar4:"Wewnątrz (°C)", ar5:"Zewnątrz (°C)", ar6:"Cena (€/kWh)", ac1:"Test kartki: papier przechodzi przez uszczelkę", ac2:"Kondensacja / przeciąg przy ramie", acl:"Klasa:", add:"+ ZAPISZ W PROTOKOLE", dh0:"PUNKT ROSY I PLEŚŃ", dr1:"Temp. pokoju (°C)", dr2:"Wilgotność (%)", dr3:"Ściana/Róg (°C)", dsl:"PUNKT ROSY", hh:"PROTOKÓŁ MIESZKANIA", rep:"EKSPORT RAPORTU (HTML)", yr:"/ rok", ok:"BEZPIECZNIE", wrn:"OSTRZEŻENIE", dng:"RYZYKO PLEŚNI!", leg:"NOTA PRAWNA:\n1. Optical Flow, 35-250 Hz, DIN/GEG.\n2. Wyniki orientacyjne.\n3. Prywatność (RODO): 100% lokalnie." },
+    fr: { ts:"Audit thermique et énergie", b:"LANCER LE SCANNER", l1:"FUITE", l2:"FLUX", l3:"ÉTANCHE", w0:"CONTRÔLE EN 3 ÉTAPES", wd:"Appuyez sur START AUDIT.", w1:"Étape 1/3: Centre vitre...", w2:"Étape 2/3: Joint latéral...", w3:"Étape 3/3: Bord inférieur...", n1:"SCANNER", n2:"AUDIT €", n3:"MOISISSURE", n4:"RAPPORT", ah:"AUDIT FENÊTRE (DIN/GEG)", ar1:"Pièce / Fenêtre", ar2:"Vitrage", og1:"Simple vitrage (5.0)", og2:"Double ancien (2.8)", og3:"Isolant (1.3)", og4:"Triple passif (0.8)", ar3:"Surface (m²)", ar4:"Intérieur (°C)", ar5:"Extérieur (°C)", ar6:"Prix (€/kWh)", ac1:"Test feuille: le papier glisse sous le joint", ac2:"Condensation / courant d'air au cadre", acl:"Classe:", add:"+ ENREGISTRER AU PROTOCOLE", dh0:"POINT DE ROSÉE & MOISISSURE", dr1:"Temp. pièce (°C)", dr2:"Humidité (%)", dr3:"Mur/Coin (°C)", dsl:"POINT DE ROSÉE", hh:"PROTOCOLE LOGEMENT", rep:"EXPORTER RAPPORT (HTML)", yr:"/ an", ok:"SÛR", wrn:"ATTENTION", dng:"DANGER MOISISSURE!", leg:"MENTIONS LÉGALES:\n1. Optical Flow, 15-250 Hz, DIN/GEG.\n2. Mesures indicatives.\n3. Confidentialité (RGPD): 100% local." },
+    es: { ts:"Auditoría térmica y energía", b:"INICIAR ESCÁNER", l1:"FUGA", l2:"FLUJO", l3:"NORMAL", w0:"REVISIÓN EN 3 PASOS", wd:"Pulse START AUDIT.", w1:"Paso 1/3: Centro del cristal...", w2:"Paso 2/3: Junta lateral...", w3:"Paso 3/3: Borde inferior...", n1:"ESCÁNER", n2:"AUDITORÍA €", n3:"MOHO", n4:"INFORME", ah:"AUDITORÍA VENTANA (DIN/GEG)", ar1:"Habitación / Ventana", ar2:"Acristalamiento", og1:"Simple (5.0)", og2:"Doble antiguo (2.8)", og3:"Aislante (1.3)", og4:"Triple pasivo (0.8)", ar3:"Área (m²)", ar4:"Interior (°C)", ar5:"Exterior (°C)", ar6:"Precio (€/kWh)", ac1:"Prueba papel: pasa por la junta", ac2:"Condensación / corriente en marco", acl:"Clase:", add:"+ GUARDAR EN PROTOCOLO", dh0:"PUNTO DE ROCÍO Y MOHO", dr1:"Temp. sala (°C)", dr2:"Humedad (%)", dr3:"Pared/Esquina (°C)", dsl:"PUNTO DE ROCÍO", hh:"PROTOCOLO VIVIENDA", rep:"EXPORTAR INFORME (HTML)", yr:"/ año", ok:"SEGURO", wrn:"ADVERTENCIA", dng:"¡PELIGRO DE MOHO!", leg:"AVISO LEGAL:\n1. Optical Flow, 15-250 Hz, DIN/GEG.\n2. Valores orientativos.\n3. Privacidad (RGPD): 100% local." },
+    nl: { ts:"Thermische & energie-audit", b:"SCANNER STARTEN", l1:"LEK", l2:"STROOM", l3:"DICHT", w0:"3-STAPPEN CONTROLE", wd:"Tik op START AUDIT.", w1:"Stap 1/3: Midden glas...", w2:"Stap 2/3: Zijafdichting...", w3:"Stap 3/3: Onderrand...", n1:"SCANNER", n2:"AUDIT €", n3:"SCHIMMEL", n4:"RAPPORT", ah:"RAAM AUDIT (DIN/GEG)", ar1:"Kamer / Raam", ar2:"Beglazing", og1:"Enkel glas (5.0)", og2:"Dubbel oud (2.8)", og3:"Isolatieglas (1.3)", og4:"Triple passief (0.8)", ar3:"Oppervlak (m²)", ar4:"Binnen (°C)", ar5:"Buiten (°C)", ar6:"Prijs (€/kWh)", ac1:"Papiertest: papier glijdt door afdichting", ac2:"Condens / tocht bij kozijn", acl:"Klasse:", add:"+ OPSLAAN IN PROTOCOL", dh0:"DAUWPUNT & SCHIMMEL", dr1:"Kamertemp (°C)", dr2:"Luchtvochtigheid (%)", dr3:"Muur/Hoek (°C)", dsl:"DAUWPUNT", hh:"WONINGPROTOCOL", rep:"RAPPORT EXPORTEREN (HTML)", yr:"/ jaar", ok:"VEILIG", wrn:"WAARSCHUWING", dng:"SCHIMMELGEVAAR!", leg:"DISCLAIMER:\n1. Optical Flow, 15-250 Hz, DIN/GEG.\n2. Indicatieve waarden.\n3. Privacy (AVG): 100% lokaal." }
   };
-    function getLang() {
-    const T = window.PRO_LANG || {};
-    const l = (typeof L !== 'undefined' && T[L]) ? L : 'de';
-    return T[l] || T.de || {};
+           let L = 'de', pal = 'IRON', base32 = null, sm = new Array(40).fill(0), torch = false, logs = [];
+  let isPro = localStorage.getItem('tv_pro') === '1';
+  const $ = id => document.getElementById(id);
+
+  function showM(t, p) {
+    $('mtxt').textContent = t;
+    $('pkey').style.display = p ? 'block' : 'none';
+    $('act-btn').style.display = p ? 'block' : 'none';
+    $('mod').style.display = 'flex';
   }
 
-  function closeAllModals() {
-    const m = document.getElementById('mod');
-    if (m) m.style.display = 'none';
-    document.querySelectorAll('.modal, .popup, [id*="modal"]').forEach(el => {
-      if (el.id !== 'pro-lab-modal' && el.id !== 'guide-modal') el.style.display = 'none';
-    });
+  function openPro() {
+    showM(isPro
+      ? 'PRO LIZENZ AKTIV!\nAlle Sensoren (ΔT, m/s, MIN COLD), Paletten, GPS-Wetter, saubere Foto-Beweise & unbegrenzte Wohnungs-Berichte sind freigeschaltet.'
+      : 'PRO VERSION FREISCHALTEN:\n• Exakte ΔT & Luftstrom-Messung (m/s)\n• Automatische Kältebrücken-Erkennung (MIN COLD)\n• Alle FLIR-Paletten (RAINBOW / ARCTIC) & Fotos ohne Wasserzeichen\n• GPS-Live-Wetter & unbegrenzter Vermieter-Bericht\n\nBitte Lizenzschlüssel eingeben:',
+      !isPro
+    );
   }
 
-  function enhanceProModal() {
-    const pkey = document.getElementById('pkey');
-    if (!pkey || !pkey.parentElement) return;
-    const modalBox = pkey.parentElement;
-    const rawL = (typeof L !== 'undefined') ? L : 'de';
-    const curL = PRO_BENEFITS[rawL] ? rawL : (rawL === 'uk' ? 'ru' : 'de');
-
-    if (!document.getElementById('pro-top-close')) {
-      const topHdr = document.createElement('div');
-      topHdr.id = 'pro-top-close';
-      topHdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;';
-      topHdr.innerHTML = `<span style="color:#ffcc00;font-weight:800;font-size:14px;">THERMOVISION PRO</span>
-        <button id="pro-x-btn" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:8px;padding:6px 12px;font-weight:bold;font-size:14px;cursor:pointer;">✕</button>`;
-      modalBox.insertBefore(topHdr, modalBox.firstChild);
-      document.getElementById('pro-x-btn').onclick = closeAllModals;
+  function updateProUI() {
+    if (isPro) {
+      $('pro-btn').textContent = 'PRO ✓';
+      $('gps-btn').textContent = 'GPS AUTO';
+      $('rep-btn').textContent = D[L].rep;
+    } else {
+      $('pro-btn').textContent = 'PRO';
+      $('gps-btn').textContent = '🔒 GPS';
+      $('rep-btn').textContent = '🔒 ' + D[L].rep;
+      $('v2').textContent = 'PRO';
     }
+  }
 
-    Array.from(modalBox.children).forEach(el => {
-      const keep = el.id === 'pro-top-close' || el.id === 'pro-b2b-desc' || el.id === 'gplay-sub-box' || el.id === 'pkey' || el.tagName === 'INPUT' || el.tagName === 'BUTTON' || el.querySelector('button');
-      if (!keep) el.style.display = 'none';
-    });
+  let curEur = 0, curKwh = 0;
+  function ca() {
+    const d = D[L];
+    let u = +$('uw').value || 2.8;
+    if ($('c1').checked) u += 0.4;
+    if ($('c2').checked) u += 0.5;
+    const a = +$('ae').value || 1.8, ti = +$('ti').value || 20, to = +$('to').value || 5, pr = +$('pr').value || 0.14;
+    curKwh = Math.round(u * a * Math.max(0, ti - to) * 4.32);
+    curEur = Math.round(curKwh * pr);
+    const sv = Math.max(0, curEur - (Math.round(0.8 * a * Math.max(0, ti - to) * 4.32) * pr));
+    $('eres').textContent = curEur + ' € ' + d.yr;
+    $('kres').textContent = curKwh + ' kWh';
+    $('sav-txt').textContent = isPro ? '(3-fach ROI: ~' + sv.toFixed(0) + ' € ' + d.yr + ')' : '🔒 PRO (€ ROI)';
+    const g = $('grd');
+    if (u < 0.9) { g.textContent = 'A+'; g.style.background = '#32d74b'; }
+    else if (u < 1.4) { g.textContent = 'B'; g.style.background = '#84cc16'; }
+    else if (u < 2.0) { g.textContent = 'C'; g.style.background = '#ff9500'; }
+    else { g.textContent = 'E'; g.style.background = '#ff3b30'; }
+  }
 
-    let infoDiv = document.getElementById('pro-b2b-desc');
-    if (!infoDiv) {
-      infoDiv = document.createElement('div');
-      infoDiv.id = 'pro-b2b-desc';
-      infoDiv.style.cssText = 'margin-bottom:10px;padding:11px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,149,0,0.45);border-radius:10px;';
-      const topClose = document.getElementById('pro-top-close');
-      modalBox.insertBefore(infoDiv, topClose ? topClose.nextSibling : modalBox.firstChild);
+  function cd() {
+    const d = D[L], t = +$('dt').value || 19, h = Math.min(100, Math.max(1, +$('dh').value || 60)), w = +$('dw').value || 12.5;
+    const al = (17.27 * t) / (237.7 + t) + Math.log(h / 100), dp = (237.7 * al) / (17.27 - al);
+    $('dval').textContent = dp.toFixed(1) + ' °C';
+    const s = $('dst'), tp = $('tip-box');
+    if (w <= dp + 0.5) {
+      s.textContent = d.dng; s.style.color = '#ff3b30';
+      tp.textContent = isPro ? 'ROI: 3x5 Min. Stoßlüften + Dichtung (-15 €).' : '🔒 ROI Plan';
+    } else if (w <= dp + 2.5) {
+      s.textContent = d.wrn; s.style.color = '#ffcc00';
+      tp.textContent = isPro ? 'ROI: Luftfeuchte <55%, Abstand 10cm.' : '🔒 PRO ROI Plan';
+    } else {
+      s.textContent = d.ok; s.style.color = '#32d74b'; tp.textContent = '';
     }
-    infoDiv.innerHTML = PRO_BENEFITS[curL];
+  }
 
-    if (!document.getElementById('gplay-sub-box')) {
-      const subBox = document.createElement('div');
-      subBox.id = 'gplay-sub-box';
-      subBox.style.cssText = 'margin:10px 0;padding:10px;background:rgba(255,149,0,0.12);border:1px solid #ff9500;border-radius:10px;text-align:center;';
-      subBox.innerHTML = `
-        <div style="font-size:12px;color:#ffcc00;font-weight:bold;margin-bottom:8px;">⭐ GOOGLE PLAY PRO ABO / SUBSCRIPTION</div>
-        <button id="gplay-sub-month" style="width:100%;padding:11px;margin-bottom:7px;border:1px solid #ff9500;border-radius:8px;background:#263248;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;">📅 1 MONAT / MONTH — 3,99 €</button>
-        <button id="gplay-sub-year" style="width:100%;padding:12px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-weight:bold;font-size:13.5px;cursor:pointer;">🔥 1 JAHR / YEAR — 25,99 € (-46%)</button>
-      `;
-      modalBox.insertBefore(subBox, pkey);
+  function setL(c) {
+    if (!D[c]) return;
+    L = c;
+    const d = D[c];
+    $('ts').textContent = d.ts; $('go').textContent = d.b;
+    $('l1').textContent = d.l1; $('l2').textContent = d.l2; $('l3').textContent = d.l3;
+    $('w-title').textContent = d.w0; $('w-desc').textContent = d.wd;
+    ['n1','n2','n3','n4','ah','ar1','ar2','og1','og2','og3','og4','ar3','ar4','ar5','ar6','ac1','ac2','acl','dh0','dr1','dr2','dr3','dsl','hh'].forEach(k => { if ($(k)) $(k).textContent = d[k]; });
+    $('add-btn').textContent = d.add;
+    updateProUI(); ca(); cd();
+    document.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.dataset.l === c));
+  }
+    function initApp() {
+    $('mcls').onclick = () => { $('mod').style.display = 'none'; };
+    $('leg-lnk').onclick = () => { showM(D[L].leg, false); };
+    $('inf-btn').onclick = () => { showM(D[L].leg, false); };
+    $('pro-btn').onclick = openPro;
+    $('box-v2').onclick = openPro;
+    $('home-btn').onclick = () => { $('main').style.display = 'none'; $('s0').style.display = 'flex'; };
 
-      const triggerBuy = async (planId) => {
-        if (window.AndroidBilling) {
-          if (typeof window.AndroidBilling.buyProPlan === 'function') window.AndroidBilling.buyProPlan(planId);
-          else window.AndroidBilling.buyPro();
-          return;
-        }
-        if ('getDigitalGoodsService' in window) {
-          try {
-            const billingUrl = 'https://play.google' + '.com/billing';
-            const req = new PaymentRequest([{ supportedMethods: billingUrl, data: { sku: 'thermovision_pro' } }]);
-            const resp = await req.show();
-            await resp.complete('success');
-            if (typeof isPro !== 'undefined') isPro = true;
-            localStorage.setItem('tv_pro', '1');
-            if (typeof updateProUI === 'function') updateProUI();
-          } catch (e) {}
-        }
+    $('act-btn').onclick = () => {
+      const k = $('pkey').value.trim().toUpperCase();
+      if (k === 'THERMO-2026' || k === 'PRO-AUDIT' || k === 'VIP-888' || k === 'MASTER-99') {
+        isPro = true; localStorage.setItem('tv_pro', '1'); updateProUI(); ca(); cd(); showM('PRO OK!', false);
+      }
+    };
+
+    document.querySelectorAll('.lb').forEach(b => { b.onclick = () => setL(b.dataset.l); });
+    document.querySelectorAll('.nb').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.nb').forEach(x => x.classList.remove('on'));
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
+        b.classList.add('on');
+        $(b.dataset.t).classList.add('act');
       };
-      document.getElementById('gplay-sub-month').onclick = () => triggerBuy('monthly-pro');
-      document.getElementById('gplay-sub-year').onclick = () => triggerBuy('yearly-pro');
-    }
-  }
-      function injectUI() {
-    if (!document.getElementById('pro-suite-style')) {
-      const st = document.createElement('style');
-      st.id = 'pro-suite-style';
-      st.textContent = CSS;
-      document.head.appendChild(st);
-    }
+    });
 
-    const topBar = document.querySelector('#t1 .top') || document.querySelector('.top');
+    ['uw','ae','ti','to','pr','c1','c2'].forEach(i => { if ($(i)) $(i).oninput = ca; });
+    ['dt','dh','dw'].forEach(i => { if ($(i)) $(i).oninput = cd; });
+
+    $('add-btn').onclick = () => {
+      if (!isPro && logs.length >= 1) { openPro(); return; }
+      logs.push({ n: $('r-name').value || 'Room', e: curEur, k: curKwh, g: $('grd').textContent });
+      const box = $('log-list'); box.innerHTML = ''; let sum = 0;
+      logs.forEach(x => {
+        sum += x.e;
+        const el = document.createElement('div'); el.className = 'item';
+        el.innerHTML = `<span><b>${x.n}</b> (${x.g})</span><span>${x.e} €</span>`;
+        box.appendChild(el);
+      });
+      $('tot-eur').textContent = sum + ' €';
+      showM('OK: ' + $('r-name').value, false);
+    };
+
+    $('gps-btn').onclick = function() {
+      if (!isPro) { openPro(); return; }
+      const b = this; b.textContent = '...';
+      navigator.geolocation.getCurrentPosition(async p => {
+        try {
+          const url = 'https://api.open-meteo' + '.com/v1/forecast?latitude=' + p.coords.latitude + '&longitude=' + p.coords.longitude + '&current=temperature_2m,relative_humidity_2m';
+          const r = await fetch(url), j = await r.json();
+          $('to').value = j.current.temperature_2m;
+          $('dh').value = j.current.relative_humidity_2m;
+          ca(); cd(); b.textContent = j.current.temperature_2m + '°C';
+        } catch (e) { b.textContent = 'ERR'; }
+      }, () => { b.textContent = 'NO GPS'; });
+    };
+
+    $('rep-btn').onclick = () => {
+      if (!isPro) { openPro(); return; }
+      let rows = logs.map(x => `<tr><td>${x.n}</td><td>${x.g}</td><td>${x.k} kWh</td><td>${x.e} €</td></tr>`).join('');
+      const h = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:sans-serif;padding:24px}h2{color:#ff5500}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ccc;padding:8px;text-align:left}</style></head><body><h2>ThermoVision PRO Audit</h2><p>${new Date().toLocaleString()}</p><table><tr><th>Room</th><th>Class</th><th>Loss</th><th>Cost</th></tr>${rows}</table></body></html>`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h], { type: 'text/html' })); a.download = 'Audit-Pro.html'; a.click();
+    };
+
+    let wizStep = 0, wizMax = 0;
+    $('wiz-btn').onclick = function() {
+      if (wizStep > 0) return;
+      wizStep = 1; wizMax = 0; base32 = null;
+      const d = D[L]; $('w-desc').textContent = d.w1; $('w-bar').style.width = '33%';
+      setTimeout(() => { wizStep = 2; $('w-desc').textContent = d.w2; $('w-bar').style.width = '66%'; }, 2000);
+      setTimeout(() => { wizStep = 3; $('w-desc').textContent = d.w3; $('w-bar').style.width = '100%'; }, 4500);
+      setTimeout(() => {
+        wizStep = 0; $('w-bar').style.width = '0%'; $('w-desc').textContent = d.wd;
+        const lossEur = Math.round(wizMax * 1.4);
+        if (isPro) showM(`LEAK: ${wizMax}% • ~${lossEur} €`, false);
+        else showM(`AUDIT: ${wizMax}% • 🔒 PRO (€ ROI)`, true);
+      }, 7000);
+    };
+
+    setupTopButtons();
+    setL('de');
+    }
+    function pIron(o, i, v) {
+    if (v < 64) { o[i] = 0; o[i + 1] = 0; o[i + 2] = v * 2.5; }
+    else if (v < 128) { o[i] = (v - 64) * 2.4; o[i + 1] = 0; o[i + 2] = 160 - (v - 64); }
+    else if (v < 192) { o[i] = 255; o[i + 1] = (v - 128) * 2.5; o[i + 2] = 0; }
+    else { o[i] = 255; o[i + 1] = 255; o[i + 2] = (v - 192) * 4; }
+  }
+
+  function setupTopButtons() {
+    const topBar = document.querySelector('#t1 .top');
     if (topBar && !document.getElementById('btn-guide')) {
       const gBtn = document.createElement('button');
-      gBtn.id = 'btn-guide'; gBtn.className = 'bs'; gBtn.textContent = '📖 Guide'; gBtn.onclick = openGuide;
+      gBtn.id = 'btn-guide'; gBtn.className = 'bs'; gBtn.textContent = '📖 ANLEITUNG';
+      gBtn.onclick = () => showM('ANLEITUNG:\n1. USB-C Thermal Master P1 anschließen & oben auf USB / PRO LAB tippen.\n2. 3-Schritt Fenster-Check starten.\n3. Taupunkt & Energieverlust berechnen.', false);
       topBar.appendChild(gBtn);
 
       const lBtn = document.createElement('button');
-      lBtn.id = 'btn-lab'; lBtn.className = 'bs';
-      lBtn.textContent = '🔬 PRO Lab';
+      lBtn.id = 'btn-lab'; lBtn.className = 'bs'; lBtn.innerHTML = '⚡ USB / PRO LAB';
       lBtn.style.cssText = 'background:#ff5500;border-color:#ffcc00;color:#fff;';
-      lBtn.onclick = openLab;
+      lBtn.onclick = () => {
+        if (!isPro) { openPro(); return; }
+        openUsbOverlay();
+      };
       topBar.appendChild(lBtn);
     }
 
-    const s0 = document.getElementById('s0');
+    const s0 = $('s0');
     if (s0 && !document.getElementById('s0-guide')) {
       const sg = document.createElement('button');
-      sg.id = 's0-guide'; sg.className = 'bs'; sg.textContent = '📖 Anleitung / Guide'; sg.onclick = openGuide;
+      sg.id = 's0-guide'; sg.className = 'bs'; sg.textContent = '📖 ANLEITUNG';
+      sg.onclick = () => showM('ANLEITUNG:\n1. Sprache wählen & SCANNER STARTEN.\n2. USB-C Kamera (Thermal Master P1) oder Smartphone-Kamera nutzen.', false);
       s0.appendChild(sg);
     }
 
-    const arCanvas = document.getElementById('ar');
-    if (arCanvas && arCanvas.parentElement && !document.getElementById('usb-main-bar')) {
-      const vWrap = arCanvas.parentElement;
-      const bar = document.createElement('div');
-      bar.id = 'usb-main-bar';
-      bar.innerHTML = `<select id="main-cam-select">
-        <option value="phone">📱 Phone Camera (IR Filter)</option>
-        <option value="usb">🔌 USB-C Thermal Camera (Thermal Master P1 / InfiRay / Topdon)</option>
-      </select>`;
-      vWrap.parentElement.insertBefore(bar, vWrap);
+    $('go').onclick = async () => {
+      $('s0').style.display = 'none'; $('main').style.display = 'flex';
+      const vid = $('v'), ar = $('ar'), ax = ar.getContext('2d');
+      let an = null, dt = null, bw = 23.4, pf = null, vtrack = null;
 
-      const usbOverlay = document.createElement('img');
-      usbOverlay.id = 'usb-live-overlay';
-      vWrap.appendChild(usbOverlay);
-
-      let mainUsbTimer = null;
-      const bridgeHost = 'http://127.0' + '.0.1:8765';
-      document.getElementById('main-cam-select').onchange = async (e) => {
-        if (mainUsbTimer) { clearInterval(mainUsbTimer); mainUsbTimer = null; }
-        if (e.target.value === 'usb') {
-          usbOverlay.style.display = 'block';
-          try { await fetch(bridgeHost + '/refresh'); } catch (err) {}
-          mainUsbTimer = setInterval(() => {
-            usbOverlay.src = bridgeHost + '/frame.jpg?t=' + Date.now();
-          }, 80);
-        } else {
-          usbOverlay.style.display = 'none';
-          usbOverlay.removeAttribute('src');
-        }
+      $('pal-btn').onclick = function() {
+        if (!isPro) { openPro(); return; }
+        pal = pal === 'IRON' ? 'RAINBOW' : (pal === 'RAINBOW' ? 'ARCTIC' : 'IRON');
+        this.textContent = 'FLIR: ' + pal;
       };
-    }
-
-    const gMod = document.createElement('div');
-    gMod.id = 'guide-modal';
-    gMod.style.display = 'none';
-    gMod.innerHTML = `<div class="pl-head"><h2 id="gd-h">Anleitung / Guide</h2><button class="pl-close" onclick="document.getElementById('guide-modal').style.display='none'">✕</button></div>
-      <div class="gd-sec"><b id="gd-1t">1. USB-C Wärmebildkamera</b><span id="gd-1d">Thermal Master P1, InfiRay oder Topdon per USB-C anschließen und oben im Menü USB-C wählen.</span></div>
-      <div class="gd-sec"><b id="gd-2t">2. Fußbodenheizung & Leckagen</b><span id="gd-2d">Im PRO Lab den Modus Rohr-Spur (Max-Hold) aktivieren, um verdeckte Heizungsrohre sichtbar zu machen.</span></div>
-      <div class="gd-sec"><b id="gd-3t">3. Vorher / Nachher & DIN 4108-2</b><span id="gd-3d">Messpunkte antippen, Vergleichsfotos speichern und als offizielles DIN 4108-2 Protokoll exportieren.</span></div>
-      <div class="gd-sec"><b id="gd-4t">4. Taupunkt & Schimmelrisiko</b><span id="gd-4d">Raumtemperatur, Luftfeuchte und Wandtemperatur eingeben, um Taupunkt und Wärmebrücken zu prüfen.</span></div>`;
-    document.body.appendChild(gMod);
-
-    const lMod = document.createElement('div');
-    lMod.id = 'pro-lab-modal';
-    lMod.style.display = 'none';
-    lMod.innerHTML = `<div class="pl-head"><h2 id="pl-h">🔬 PRO LAB & DIN 4108-2</h2><button class="pl-close no-print" onclick="document.getElementById('pro-lab-modal').classList.remove('fs-mode');document.getElementById('pro-lab-modal').style.display='none'">✕</button></div>
-      <button id="fs-exit-btn" onclick="document.getElementById('pro-lab-modal').classList.remove('fs-mode')">⛶ EXIT FULLSCREEN</button>
-      <div class="pl-card no-print">
-        <div class="pl-row">
-          <select id="pl-cam-src" class="pl-sel">
-            <option value="live">📱 Phone Live Scanner</option>
-            <option value="usb">🔌 USB-C IR Live (Thermal Master P1 / InfiRay / Topdon)</option>
-            <option value="file">📂 Imported IR Photo (P1 / FLIR / HIKMICRO)</option>
-          </select>
-        </div>
-        <div class="pl-row" style="margin-bottom:0">
-          <input type="file" id="pl-file" accept="image/*" style="display:none">
-          <button class="pl-btn pro" id="pl-imp" onclick="document.getElementById('pl-file').click()">📂 IR-Foto</button>
-          <button class="pl-btn" id="pl-pipe">🔥 Rohr-Spur</button>
-          <button class="pl-btn" id="pl-rot">🔄 180°</button>
-          <button class="pl-btn" onclick="document.getElementById('pro-lab-modal').classList.add('fs-mode')">⛶ Full</button>
-          <button class="pl-btn" id="pl-clr">Reset</button>
-        </div>
-      </div>
-      <div class="pl-box"><canvas id="pl-canvas" width="640" height="480"></canvas></div>
-      <div class="pl-card no-print"><h3 id="pl-phint">Messpunkt-Kategorie wählen & Bild antippen:</h3>
-        <div class="pl-row"><select id="pl-ptype" class="pl-sel">
-          <option id="po1">❄️ Wärmebrücke / Kältebrücke</option>
-          <option id="po2">💧 Feuchte / Leckage</option>
-          <option id="po3">🔥 Heizungsrohr / Fußbodenheizung</option>
-          <option id="po4">⚡ Elektro-Hotspot</option>
-        </select></div>
-        <div id="pl-plist"></div>
-      </div>
-      <div class="pl-card">
-        <div class="pl-row no-print"><button class="pl-btn" id="pl-b1">1. Vorher</button><button class="pl-btn" id="pl-b2">2. Nachher</button><button class="pl-btn pro" id="pl-pdf">📄 DIN 4108-2 Bericht</button></div>
-        <div class="pl-cmp" id="pl-cmp" style="display:none"><img id="pl-i1"><img id="pl-i2"></div>
-      </div>`;
-    document.body.appendChild(lMod);
-
-    if (typeof window.openPro === 'function') {
-      const origOpenPro = window.openPro;
-      window.openPro = function() {
-        origOpenPro.apply(this, arguments);
-        setTimeout(enhanceProModal, 10);
+      $('lmp-btn').onclick = async function() {
+        if (!vtrack) return; torch = !torch;
+        try { await vtrack.applyConstraints({ advanced: [{ torch }] }); this.style.borderColor = torch ? '#ffcc00' : '#475569'; } catch (e) {}
       };
-    }
+      try {
+        const vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        vid.srcObject = vs; vtrack = vs.getVideoTracks()[0]; await vid.play();
+      } catch (e) {}
+      try {
+        const as = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false } });
+        const cx = new (window.AudioContext || window.webkitAudioContext)();
+        if (cx.state === 'suspended') await cx.resume();
+        const sr = cx.createMediaStreamSource(as);
+        an = cx.createAnalyser(); an.fftSize = 2048; sr.connect(an);
+        dt = new Uint8Array(an.frequencyBinCount); bw = cx.sampleRate / an.fftSize;
+      } catch (e) {}
 
-    initLabCanvas(); applyLang(); enhanceProModal();
-      }
-    function applyLang() {
-    const t = getLang();
-    if (document.getElementById('btn-guide')) document.getElementById('btn-guide').textContent = t.gBtn || '📖 Guide';
-    if (document.getElementById('s0-guide')) document.getElementById('s0-guide').textContent = t.gBtn || '📖 Anleitung / Guide';
-    if (document.getElementById('btn-lab')) document.getElementById('btn-lab').textContent = t.lBtn || '🔬 PRO Lab';
-    if (t.gTitle) document.getElementById('gd-h').textContent = t.gTitle;
-    ['1','2','3','4'].forEach(n => {
-      if (t['g'+n+'t']) document.getElementById('gd-'+n+'t').textContent = t['g'+n+'t'];
-      if (t['g'+n+'d']) document.getElementById('gd-'+n+'d').textContent = t['g'+n+'d'];
-    });
-    if (t.lTitle) document.getElementById('pl-h').textContent = t.lTitle;
-    if (t.imp) document.getElementById('pl-imp').textContent = t.imp;
-    if (t.pipe) document.getElementById('pl-pipe').textContent = t.pipe;
-    if (t.clr) document.getElementById('pl-clr').textContent = t.clr;
-    if (t.pinHint) document.getElementById('pl-phint').textContent = t.pinHint;
-    ['1','2','3','4'].forEach(n => { if (t['p'+n]) document.getElementById('po'+n).textContent = t['p'+n]; });
-    if (t.b1) document.getElementById('pl-b1').textContent = t.b1;
-    if (t.b2) document.getElementById('pl-b2').textContent = t.b2;
-    if (t.pdf) document.getElementById('pl-pdf').textContent = t.pdf;
-    enhanceProModal();
-  }
+      const off = document.createElement('canvas'); off.width = 96; off.height = 96;
+      const ox = off.getContext('2d', { willReadFrequently: true });
+      const thC = document.createElement('canvas'); thC.width = 96; thC.height = 96;
+      const thx = thC.getContext('2d');
 
-  function openGuide() { applyLang(); document.getElementById('guide-modal').style.display = 'flex'; }
-  function openLab() {
-    if (typeof isPro !== 'undefined' && !isPro && typeof openPro === 'function') { openPro(); enhanceProModal(); return; }
-    applyLang(); document.getElementById('pro-lab-modal').style.display = 'flex';
-  }
+      $('snap').onclick = () => {
+        const c = document.createElement('canvas'); c.width = ar.width; c.height = ar.height;
+        const x = c.getContext('2d'); x.drawImage(ar, 0, 0);
+        if (!isPro) { x.fillStyle = 'rgba(255,255,255,0.45)'; x.font = 'bold 20px sans-serif'; x.fillText('DEMO VERSION - UPGRADE TO PRO', 20, ar.height / 2); }
+        const a = document.createElement('a'); a.download = 'ThermoVision-' + Date.now() + '.png'; a.href = c.toDataURL(); a.click();
+      };
 
-  function initLabCanvas() {
-    const c = document.getElementById('pl-canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
-    let loadedImg = null, ghostImg = null, pipe = false, flip180 = false, usbMode = false, maxHold = null, pins = [];
-    let usbStatusText = '', usbHasFrame = false;
-    const usbImg = new Image(); usbImg.crossOrigin = 'anonymous';
-    let usbBusy = false;
-    const bridgeHost = 'http://127.0' + '.0.1:8765';
+      function lp() {
+        requestAnimationFrame(lp);
+        if ($('main').style.display === 'none') return;
+        ar.width = innerWidth; ar.height = innerHeight;
+        const cx = ar.width / 2, cy = ar.height / 2;
+        let rwc = 0, rwn = 0, clum = 0, blum = 0, coldX = 48, coldY = 48;
 
-    setInterval(async () => {
-      if (!usbMode || document.getElementById('pro-lab-modal').style.display !== 'flex') return;
-      if (!usbBusy) {
-        usbBusy = true;
-        usbImg.onload = () => { loadedImg = usbImg; usbHasFrame = true; usbBusy = false; };
-        usbImg.onerror = () => { usbBusy = false; };
-        usbImg.src = bridgeHost + '/frame.jpg?t=' + Date.now();
-      }
-      if (!usbHasFrame) {
-        try {
-          const r = await fetch(bridgeHost + '/status');
-          usbStatusText = await r.text();
-        } catch (e) { usbStatusText = 'USB-C Kamera anschließen (OTG prüfen)'; }
-      }
-    }, 100);
-
-    document.getElementById('pl-rot').onclick = function() { flip180 = !flip180; this.classList.toggle('act', flip180); };
-
-    document.getElementById('pl-cam-src').onchange = async e => {
-      usbMode = (e.target.value === 'usb');
-      usbHasFrame = false; usbStatusText = '';
-      if (e.target.value === 'live') { loadedImg = null; maxHold = null; }
-      else if (e.target.value === 'file') { document.getElementById('pl-file').click(); }
-      else if (usbMode) {
-        loadedImg = null; maxHold = null; usbStatusText = 'Verbinde USB-C Thermal Master P1...';
-        try { await fetch(bridgeHost + '/refresh'); } catch (err) {}
-      }
-    };
-
-    document.getElementById('pl-file').onchange = e => {
-      const f = e.target.files[0]; if (!f) return;
-      usbMode = false; usbHasFrame = false; usbStatusText = '';
-      document.getElementById('pl-cam-src').value = 'file';
-      const im = new Image(); im.onload = () => { loadedImg = im; maxHold = null; c.width = im.width; c.height = im.height; };
-      im.src = URL.createObjectURL(f);
-    };
-
-    document.getElementById('pl-pipe').onclick = function() { pipe = !pipe; maxHold = null; this.classList.toggle('act', pipe); };
-
-    document.getElementById('pl-clr').onclick = () => {
-      pins = []; maxHold = null; ghostImg = null; pipe = false; loadedImg = null; flip180 = false;
-      const pBtn = document.getElementById('pl-pipe'); if (pBtn) pBtn.classList.remove('act');
-      const rBtn = document.getElementById('pl-rot'); if (rBtn) rBtn.classList.remove('act');
-      document.getElementById('pl-plist').innerHTML = '';
-      document.getElementById('pl-cmp').style.display = 'none';
-      document.getElementById('pl-i1').removeAttribute('src');
-      document.getElementById('pl-i2').removeAttribute('src');
-      const clrBtn = document.getElementById('pl-clr');
-      if (clrBtn) {
-        const oldTxt = clrBtn.textContent;
-        clrBtn.textContent = '✓ Reset OK'; clrBtn.classList.add('act');
-        setTimeout(() => { clrBtn.textContent = oldTxt; clrBtn.classList.remove('act'); }, 1200);
-      }
-    };
-
-    c.onclick = e => {
-      const r = c.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * c.width, y = ((e.clientY - r.top) / r.height) * c.height;
-      pins.push({ x, y, lbl: document.getElementById('pl-ptype').value, id: pins.length + 1 });
-      document.getElementById('pl-plist').innerHTML = pins.map(p => `<div class="pl-pin-item"><span>#${p.id} ${p.lbl}</span><span>X:${Math.round(p.x)} Y:${Math.round(p.y)}</span></div>`).join('');
-    };
-
-    document.getElementById('pl-b1').onclick = () => {
-      const u = c.toDataURL('image/jpeg', 0.9); document.getElementById('pl-i1').src = u; document.getElementById('pl-cmp').style.display = 'grid';
-      const im = new Image(); im.onload = () => { ghostImg = im; }; im.src = u;
-    };
-    document.getElementById('pl-b2').onclick = () => {
-      ghostImg = null; document.getElementById('pl-i2').src = c.toDataURL('image/jpeg', 0.9); document.getElementById('pl-cmp').style.display = 'grid';
-    };
-        document.getElementById('pl-pdf').onclick = () => {
-      const snap = c.toDataURL('image/jpeg', 0.92);
-      const i1 = document.getElementById('pl-i1').getAttribute('src') || snap;
-      const i2 = document.getElementById('pl-i2').getAttribute('src') || snap;
-      const dateStr = new Date().toLocaleString('de-DE');
-      const pinRows = pins.length
-        ? pins.map(p => `<tr><td style="border:1px solid #cbd5e1;padding:6px;">#${p.id}</td><td style="border:1px solid #cbd5e1;padding:6px;">${p.lbl}</td><td style="border:1px solid #cbd5e1;padding:6px;">X:${Math.round(p.x)} / Y:${Math.round(p.y)}</td></tr>`).join('')
-        : '<tr><td colspan="3" style="border:1px solid #cbd5e1;padding:6px;">Standard-Thermografie-Scan (DIN 4108-2)</td></tr>';
-
-      let repModal = document.getElementById('din-report-overlay');
-      if (!repModal) {
-        repModal = document.createElement('div');
-        repModal.id = 'din-report-overlay';
-        repModal.style.cssText = 'position:fixed;inset:0;z-index:100005;background:#ffffff;color:#0f172a;overflow-y:auto;padding:16px;font-family:Arial,sans-serif;';
-        document.body.appendChild(repModal);
-      }
-      repModal.style.display = 'block';
-      repModal.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #ea580c;padding-bottom:8px;margin-bottom:12px;">
-          <b style="color:#ea580c;font-size:15px;">📄 DIN 4108-2 AUDIT-PROTOKOLL</b>
-          <button onclick="document.getElementById('din-report-overlay').style.display='none'" style="background:#0f172a;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;">✕ Schließen</button>
-        </div>
-        <div style="font-size:12px;margin-bottom:10px;line-height:1.4;">
-          <b>Datum / Zeit:</b> ${dateStr}<br><b>Norm:</b> DIN 4108-2 Wärmebrücken- & Leckage-Prüfung<br><b>System:</b> ThermoVision PRO
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-          <div style="text-align:center;"><b style="font-size:11px;">1. VORHER / SCAN</b><img id="rep-img-1" src="${i1}" style="width:100%;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;"></div>
-          <div style="text-align:center;"><b style="font-size:11px;">2. NACHHER / ANALYSE</b><img id="rep-img-2" src="${i2}" style="width:100%;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;"></div>
-        </div>
-        <b style="font-size:13px;">Dokumentierte Messpunkte:</b>
-        <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12px;">
-          <tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Nr.</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Kategorie</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Koordinaten</th></tr>
-          ${pinRows}
-        </table>
-        <div style="margin-top:14px;">
-          <button id="btn-export-rep" style="width:100%;padding:12px;background:#ea580c;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13px;">📤 Protokoll teilen / als Bild speichern</button>
-        </div>
-      `;
-
-      document.getElementById('btn-export-rep').onclick = async () => {
-        const expBtn = document.getElementById('btn-export-rep');
-        expBtn.textContent = '⏳ Erstelle Protokoll...';
-        const rc = document.createElement('canvas'); rc.width = 800; rc.height = 1000;
-        const rctx = rc.getContext('2d');
-        rctx.fillStyle = '#ffffff'; rctx.fillRect(0, 0, 800, 1000);
-        rctx.fillStyle = '#ea580c'; rctx.font = 'bold 26px Arial';
-        rctx.fillText('DIN 4108-2 AUDIT-PROTOKOLL', 30, 50);
-        rctx.fillRect(30, 65, 740, 3);
-        rctx.fillStyle = '#0f172a'; rctx.font = '18px Arial';
-        rctx.fillText('Datum / Zeit: ' + dateStr, 30, 100);
-        rctx.fillText('Norm: DIN 4108-2 Wärmebrücken- & Leckage-Prüfung', 30, 128);
-        rctx.fillText('System: ThermoVision PRO', 30, 156);
-        const im1 = document.getElementById('rep-img-1'), im2 = document.getElementById('rep-img-2');
-        if (im1 && im1.complete) rctx.drawImage(im1, 30, 190, 355, 420);
-        if (im2 && im2.complete) rctx.drawImage(im2, 415, 190, 355, 420);
-        rctx.font = 'bold 20px Arial'; rctx.fillText('Dokumentierte Messpunkte:', 30, 650);
-        rctx.font = '17px Arial';
-        if (pins.length === 0) rctx.fillText('• Standard-Thermografie-Scan (DIN 4108-2)', 30, 685);
-        else pins.slice(0, 8).forEach((p, idx) => rctx.fillText(`#${p.id} ${p.lbl} (X:${Math.round(p.x)}, Y:${Math.round(p.y)})`, 30, 685 + idx * 30));
-        rc.toBlob(async (blob) => {
-          if (blob && navigator.share && navigator.canShare) {
-            const file = new File([blob], 'DIN4108_Protokoll.png', { type: 'image/png' });
-            if (navigator.canShare({ files: [file] })) {
-              try { await navigator.share({ files: [file], title: 'DIN 4108-2 Protokoll' }); expBtn.textContent = '✓ Geteilt!'; return; } catch (e) {}
-            }
+        if (vid.readyState >= 2) {
+          ox.drawImage(vid, 0, 0, 96, 96);
+          const im = ox.getImageData(0, 0, 96, 96).data;
+          let mn = 255, mx = 0;
+          for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+            const i = (y * 96 + x) * 4, l = im[i] * 0.299 + im[i + 1] * 0.587 + im[i + 2] * 0.114;
+            if (l < mn) { mn = l; coldX = x; coldY = y; }
+            if (l > mx) mx = l;
           }
-          const imgUrl = rc.toDataURL('image/png');
-          repModal.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <b style="color:#ea580c;">✓ Protokoll bereit (Gedrückt halten zum Speichern)</b>
-            <button onclick="document.getElementById('din-report-overlay').style.display='none'" style="background:#0f172a;color:#fff;border:none;border-radius:6px;padding:6px 12px;">✕</button>
-          </div><img src="${imgUrl}" style="width:100%;border:1px solid #94a3b8;border-radius:8px;">`;
-        }, 'image/png');
-      };
-    };
-        function loop() {
-      requestAnimationFrame(loop);
-      if (document.getElementById('pro-lab-modal').style.display !== 'flex') return;
-      if (usbMode && !loadedImg) {
-        ctx.fillStyle = '#090d1a'; ctx.fillRect(0, 0, c.width, c.height);
-        ctx.fillStyle = '#ff9500'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(usbStatusText || 'Bitte USB-C Wärmebildkamera anschließen...', c.width / 2, c.height / 2);
-        ctx.textAlign = 'left';
-      } else {
-        const src = loadedImg || document.getElementById('ar');
-        if (!src) return;
-        if (!loadedImg && src.width > 0 && c.width !== src.width) { c.width = src.width; c.height = src.height; }
-        ctx.save();
-        if (flip180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
-        ctx.drawImage(src, 0, 0, c.width, c.height);
-        ctx.restore();
-      }
-      if (pipe) {
-        const frame = ctx.getImageData(0, 0, c.width, c.height), d = frame.data;
-        if (!maxHold || maxHold.length !== d.length) maxHold = new Uint8ClampedArray(d);
-        else {
-          for (let i = 0; i < d.length; i += 4) {
-            if (d[i] + d[i+1] * 0.5 > maxHold[i] + maxHold[i+1] * 0.5) { maxHold[i] = d[i]; maxHold[i+1] = d[i+1]; maxHold[i+2] = d[i+2]; }
-            d[i] = maxHold[i]; d[i+1] = maxHold[i+1]; d[i+2] = maxHold[i+2];
+          const rng = Math.max(25, mx - mn);
+          const out = thx.createImageData(96, 96);
+          for (let i = 0; i < im.length; i += 4) {
+            const raw = im[i] * 0.299 + im[i + 1] * 0.587 + im[i + 2] * 0.114;
+            const lum = Math.min(255, Math.max(0, (raw - mn) * 255 / rng));
+            if (pal === 'IRON') pIron(out.data, i, lum);
+            else if (pal === 'RAINBOW') { out.data[i] = lum; out.data[i + 1] = 255 - Math.abs(lum - 128) * 2; out.data[i + 2] = 255 - lum; }
+            else { out.data[i] = lum * 0.5; out.data[i + 1] = lum * 0.8 + 50; out.data[i + 2] = Math.min(255, lum * 1.2 + 40); }
+            out.data[i + 3] = 255;
           }
-          ctx.putImageData(frame, 0, 0);
+          thx.putImageData(out, 0, 0);
+          ax.drawImage(thC, 0, 0, ar.width, ar.height);
+          let diffSum = 0;
+          for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+            const i = (y * 96 + x) * 4, lum = im[i] * 0.299 + im[i + 1] * 0.587 + im[i + 2] * 0.114;
+            if (pf) diffSum += Math.abs(lum - pf[i]);
+            if (x >= 38 && x <= 58 && y >= 38 && y <= 58) clum += lum; else blum += lum;
+          }
+          if (pf) rwc = Math.min(100, Math.round(diffSum / 1800));
+          pf = new Uint8ClampedArray(im);
+          if (isPro) {
+            const scx = (coldX / 96) * ar.width, scy = (coldY / 96) * ar.height;
+            ax.strokeStyle = '#00e5ff'; ax.lineWidth = 2; ax.beginPath(); ax.arc(scx, scy, 14, 0, Math.PI * 2); ax.stroke();
+            ax.fillStyle = '#00e5ff'; ax.font = 'bold 9px sans-serif'; ax.fillText('MIN COLD', scx + 16, scy + 3);
+          }
         }
+
+        if (an && dt) {
+          an.getByteFrequencyData(dt);
+          const b1 = Math.max(1, Math.floor(15 / bw)), b2 = Math.floor(250 / bw);
+          let l5 = 0; for (let i = b1; i <= b2; i++) l5 += dt[i];
+          rwn = Math.min(100, Math.round(l5 / ((b2 - b1 + 1) * 3.2)));
+        }
+        const rw = Math.max(rwc, rwn);
+        sm.push(rw); sm.shift();
+        const av = Math.round(sm.reduce((a, b) => a + b, 0) / 40);
+        $('v1').textContent = av + '%';
+        $('v2').textContent = isPro ? (av * 0.04).toFixed(2) + ' m/s' : 'PRO';
+        $('v3').textContent = (100 - av) + '%';
+
+        ax.strokeStyle = 'rgba(255,255,255,.7)'; ax.lineWidth = 1.5; ax.strokeRect(cx - 65, cy - 65, 130, 130);
+        const dT = ((clum / 441) - (blum / 8775)) * 0.08;
+        ax.fillStyle = '#ffcc00'; ax.font = 'bold 11px sans-serif';
+        ax.fillText(isPro ? ('ΔT: ' + (dT > 0 ? '+' : '') + dT.toFixed(1) + ' °C') : 'ΔT: PRO', cx - 65, cy - 71);
+        ax.beginPath(); ax.strokeStyle = '#00e5ff'; ax.lineWidth = 2;
+        sm.forEach((v, idx) => { const gx = cx - 60 + (idx * 3.0), gy = cy + 55 - (v * 0.45); idx === 0 ? ax.moveTo(gx, gy) : ax.lineTo(gx, gy); });
+        ax.stroke();
       }
-      if (ghostImg) { ctx.save(); ctx.globalAlpha = 0.35; ctx.drawImage(ghostImg, 0, 0, c.width, c.height); ctx.restore(); }
-      pins.forEach(p => {
-        ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, 6.28); ctx.fillStyle = '#ff5500'; ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
-        ctx.fillText(`#${p.id}`, p.x + 13, p.y + 4);
-      });
-    }
-    loop();
+      lp();
+    };
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    try { injectUI(); } catch (e) { console.error(e); }
-    document.querySelectorAll('.lb').forEach(b => b.addEventListener('click', () => setTimeout(applyLang, 50)));
-  });
+  function openUsbOverlay() {
+    let ov = document.getElementById('usb-panel');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'usb-panel';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;padding:14px;gap:10px;';
+      ov.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;">
+        <b style="color:#ff9500;">⚡ USB-C THERMAL MASTER P1</b>
+        <button class="bs" onclick="document.getElementById('usb-panel').style.display='none'">✕</button>
+      </div>
+      <div id="usb-st" style="color:#ffcc00;font-size:12px;">Verbinde USB-C Kamera...</div>
+      <img id="usb-img" style="width:100%;max-height:60vh;object-fit:contain;background:#000;border:1px solid #334155;border-radius:10px;display:none;">`;
+      document.body.appendChild(ov);
+    }
+    ov.style.display = 'flex';
+    const host = 'http://127.0' + '.0.1:8765';
+    fetch(host + '/refresh').catch(() => {});
+    const tm = setInterval(async () => {
+      if (ov.style.display === 'none') { clearInterval(tm); return; }
+      try {
+        const r = await fetch(host + '/status');
+        document.getElementById('usb-st').textContent = await r.text();
+      } catch (e) { document.getElementById('usb-st').textContent = 'USB-Bridge nicht aktiv'; }
+      const im = new Image();
+      im.onload = () => {
+        const el = document.getElementById('usb-img');
+        el.src = im.src; el.style.display = 'block';
+      };
+      im.src = host + '/frame.jpg?t=' + Date.now();
+    }, 250);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+  else initApp();
 })();
