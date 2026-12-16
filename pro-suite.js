@@ -5,9 +5,9 @@
   }
 
   const D = window.PRO_LANG || {
-    de: { ts:"Wärmebild-, Luftstrom- & Energie-Audit", b:"SCANNER STARTEN", l1:"LECK", l2:"STROM", l3:"DICHT", w0:"3-SCHRITT FENSTER-CHECK", wd:"Tippen Sie auf START AUDIT für geführte Prüfung.", w1:"Schritt 1/3: Kamera ruhig auf Glasmitte halten...", w2:"Schritt 2/3: Langsam an seitlicher Dichtung führen...", w3:"Schritt 3/3: Untere Kante / Fensterbank prüfen...", n1:"SCANNER", n2:"AUDIT €", n3:"SCHIMMEL", n4:"BERICHT", ah:"FENSTER AUDIT (DIN/GEG)", ar1:"Raum / Fenster", ar2:"Verglasung", og1:"Einfachglas (5.0)", og2:"Doppelglas alt (2.8)", og3:"Isolierglas (1.3)", og4:"Passivhaus 3-fach (0.8)", ar3:"Fläche (m²)", ar4:"Innen (°C)", ar5:"Außen (°C)", ar6:"Preis (€/kWh)", ac1:"Blatt-Test: Papier rutscht durch Dichtung", ac2:"Kondenswasser / Zugluft an Rahmenkante", acl:"Klasse:", add:"+ IN PROTOKOLL SPEICHERN", dh0:"TAUPUNKT & SCHIMMEL", dr1:"Raumtemp (°C)", dr2:"Luftfeuchte (%)", dr3:"Wand/Ecke (°C)", dsl:"TAUPUNKT", hh:"WOHNUNGS-PROTOKOLL", rep:"PRO BERICHT EXPORT (HTML)", yr:"/ Jahr", ok:"SICHER", wrn:"WARNUNG", dng:"SCHIMMEL-GEFAHR!", leg:"RECHTLICHER HINWEIS: 100% lokale Verarbeitung (DSGVO)." },
-    en: { ts:"Thermal, Airflow & Energy Audit Suite", b:"START SCANNER", l1:"LEAK", l2:"FLOW", l3:"SEAL", w0:"3-STEP WINDOW CHECK", wd:"Tap START AUDIT for guided inspection.", w1:"Step 1/3: Hold steady at glass center...", w2:"Step 2/3: Move slowly along side seal...", w3:"Step 3/3: Check bottom sill edge...", n1:"SCANNER", n2:"AUDIT €", n3:"MOLD", n4:"REPORT", ah:"WINDOW AUDIT (DIN/GEG)", ar1:"Room / Window", ar2:"Glazing", og1:"Single glass (5.0)", og2:"Old double (2.8)", og3:"Insulated glass (1.3)", og4:"Triple passive (0.8)", ar3:"Area (m²)", ar4:"Indoor (°C)", ar5:"Outdoor (°C)", ar6:"Price (€/kWh)", ac1:"Paper test: Sheet slips through seal", ac2:"Condensation / draft at frame edge", acl:"Class:", add:"+ ADD TO PROTOCOL", dh0:"DEW POINT & MOLD", dr1:"Room temp (°C)", dr2:"Humidity (%)", dr3:"Wall/Corner (°C)", dsl:"DEW POINT", hh:"APARTMENT PROTOCOL", rep:"PRO REPORT EXPORT (HTML)", yr:"/ yr", ok:"SAFE", wrn:"WARNING", dng:"MOLD DANGER!", leg:"LEGAL DISCLAIMER: 100% local processing (GDPR)." },
-    ru: { ts:"Тепловизионный и энерго-аудит", b:"ЗАПУСТИТЬ СКАНЕР", l1:"УТЕЧКА", l2:"ПОТОК", l3:"НОРМА", w0:"3-ШАГОВАЯ ПРОВЕРКА ОКНА", wd:"Нажмите START AUDIT для пошаговой проверки.", w1:"Шаг 1/3: Держите камеру в центре стекла...", w2:"Шаг 2/3: Медленно ведите вдоль боковой резинки...", w3:"Шаг 3/3: Проверьте нижний стык у подоконника...", n1:"СКАНЕР", n2:"АУДИТ €", n3:"ПЛЕСЕНЬ", n4:"ОТЧЁТ", ah:"АУДИТ ОКНА (DIN/GEG)", ar1:"Комната / Окно", ar2:"Стеклопакет", og1:"Одинарное стекло (5.0)", og2:"Старый 2-камерный (2.8)", og3:"Энергосберегающий (1.3)", og4:"Пассивный 3-слойный (0.8)", ar3:"Площадь (м²)", ar4:"Внутри (°C)", ar5:"Снаружи (°C)", ar6:"Тариф (€/кВт·ч)", ac1:"Тест листом: бумага проходит сквозь уплотнитель", ac2:"Конденсат / сквозняк по краю рамы", acl:"Класс:", add:"+ СОХРАНИТЬ В ПРОТОКОЛ", dh0:"ТОЧКА РОСЫ И ПЛЕСЕНЬ", dr1:"Темп. комнаты (°C)", dr2:"Влажность (%)", dr3:"Стена / Угол (°C)", dsl:"ТОЧКА РОСЫ", hh:"ПРОТОКОЛ КВАРТИРЫ", rep:"ЭКСПОРТ ОТЧЁТА (HTML)", yr:"/ год", ok:"БЕЗОПАСНО", wrn:"ВНИМАНИЕ", dng:"РИСК ПЛЕСЕНИ!", leg:"ПРАВОВАЯ ИНФОРМАЦИЯ: 100% локальная обработка (GDPR)." }
+    de: { ts:"Wärmebild-, Luftstrom- & Energie-Audit", b:"SCANNER STARTEN", l1:"LECK", l2:"STROM", l3:"DICHT", w0:"3-SCHRITT FENSTER-CHECK", wd:"Tippen Sie auf START AUDIT für geführte Prüfung.", w1:"Schritt 1/3: Kamera ruhig auf Glasmitte halten...", w2:"Schritt 2/3: Langsam an seitlicher Dichtung führen...", w3:"Schritt 3/3: Untere Kante / Fensterbank prüfen...", n1:"SCANNER", n2:"AUDIT €", n3:"SCHIMMEL", n4:"BERICHT", ah:"FENSTER AUDIT (DIN/GEG)", ar1:"Raum / Fenster", ar2:"Verglasung", og1:"Einfachglas (5.0)", og2:"Doppelglas alt (2.8)", og3:"Isolierglas (1.3)", og4:"Passivhaus 3-fach (0.8)", ar3:"Fläche (m²)", ar4:"Innen (°C)", ar5:"Außen (°C)", ar6:"Preis (€/kWh)", ac1:"Blatt-Test: Papier rutscht durch Dichtung", ac2:"Kondenswasser / Zugluft an Rahmenkante", acl:"Klasse:", add:"+ IN PROTOKOLL SPEICHERN", dh0:"TAUPUNKT & SCHIMMEL", dr1:"Raumtemp (°C)", dr2:"Luftfeuchte (%)", dr3:"Wand/Ecke (°C)", dsl:"TAUPUNKT", hh:"WOHNUNGS-PROTOKOLL", rep:"PRO BERICHT EXPORT (PDF)", yr:"/ Jahr", ok:"SICHER", wrn:"WARNUNG", dng:"SCHIMMEL-GEFAHR!", leg:"RECHTLICHER HINWEIS: 100% lokale Verarbeitung (DSGVO)." },
+    en: { ts:"Thermal, Airflow & Energy Audit Suite", b:"START SCANNER", l1:"LEAK", l2:"FLOW", l3:"SEAL", w0:"3-STEP WINDOW CHECK", wd:"Tap START AUDIT for guided inspection.", w1:"Step 1/3: Hold steady at glass center...", w2:"Step 2/3: Move slowly along side seal...", w3:"Step 3/3: Check bottom sill edge...", n1:"SCANNER", n2:"AUDIT €", n3:"MOLD", n4:"REPORT", ah:"WINDOW AUDIT (DIN/GEG)", ar1:"Room / Window", ar2:"Glazing", og1:"Single glass (5.0)", og2:"Old double (2.8)", og3:"Insulated glass (1.3)", og4:"Triple passive (0.8)", ar3:"Area (m²)", ar4:"Indoor (°C)", ar5:"Outdoor (°C)", ar6:"Price (€/kWh)", ac1:"Paper test: Sheet slips through seal", ac2:"Condensation / draft at frame edge", acl:"Class:", add:"+ ADD TO PROTOCOL", dh0:"DEW POINT & MOLD", dr1:"Room temp (°C)", dr2:"Humidity (%)", dr3:"Wall/Corner (°C)", dsl:"DEW POINT", hh:"APARTMENT PROTOCOL", rep:"PRO REPORT EXPORT (PDF)", yr:"/ yr", ok:"SAFE", wrn:"WARNING", dng:"MOLD DANGER!", leg:"LEGAL DISCLAIMER: 100% local processing (GDPR)." },
+    ru: { ts:"Тепловизионный и энерго-аудит", b:"ЗАПУСТИТЬ СКАНЕР", l1:"УТЕЧКА", l2:"ПОТОК", l3:"НОРМА", w0:"3-ШАГОВАЯ ПРОВЕРКА ОКНА", wd:"Нажмите START AUDIT для пошаговой проверки.", w1:"Шаг 1/3: Держите камеру в центре стекла...", w2:"Шаг 2/3: Медленно ведите вдоль боковой резинки...", w3:"Шаг 3/3: Проверьте нижний стык у подоконника...", n1:"СКАНЕР", n2:"АУДИТ €", n3:"ПЛЕСЕНЬ", n4:"ОТЧЁТ", ah:"АУДИТ ОКНА (DIN/GEG)", ar1:"Комната / Окно", ar2:"Стеклопакет", og1:"Одинарное стекло (5.0)", og2:"Старый 2-камерный (2.8)", og3:"Энергосберегающий (1.3)", og4:"Пассивный 3-слойный (0.8)", ar3:"Площадь (м²)", ar4:"Внутри (°C)", ar5:"Снаружи (°C)", ar6:"Тариф (€/кВт·ч)", ac1:"Тест листом: бумага проходит сквозь уплотнитель", ac2:"Конденсат / сквозняк по краю рамы", acl:"Класс:", add:"+ СОХРАНИТЬ В ПРОТОКОЛ", dh0:"ТОЧКА РОСЫ И ПЛЕСЕНЬ", dr1:"Темп. комнаты (°C)", dr2:"Влажность (%)", dr3:"Стена / Угол (°C)", dsl:"ТОЧКА РОСЫ", hh:"ПРОТОКОЛ КВАРТИРЫ", rep:"ЭКСПОРТ ОТЧЁТА (PDF)", yr:"/ год", ok:"БЕЗОПАСНО", wrn:"ВНИМАНИЕ", dng:"РИСК ПЛЕСЕНИ!", leg:"ПРАВОВАЯ ИНФОРМАЦИЯ: 100% локальная обработка (GDPR)." }
   };
 
   const PRO_DESC = {
@@ -15,19 +15,19 @@
       <div style="font-size:13.5px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — B2B BAU-, ELEKTRO- & ENERGIE-SUITE</div>
       <div style="margin-bottom:4px;">📐 <b>1. DIN 4108-2 fRsi-Baumangel-Rechner & VDE-Elektrocheck</b></div>
       <div style="margin-bottom:4px;">📂 <b>2. IR-Labor (Thermal Diff Vorher/Nachher) & Rohr-Mapper</b></div>
-      <div>🏢 <b>3. White-Label Gutachten (Firmenlogo, Unterschrift, Angebot & GPS-DIN-Pass)</b></div>
+      <div>🏢 <b>3. White-Label PDF-Gutachten (Firmenlogo, Unterschrift, Angebot & GPS-DIN-Pass)</b></div>
     </div>`,
     en: `<div style="text-align:left;line-height:1.4;font-size:12px;margin-bottom:8px;padding:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,149,0,0.45);border-radius:10px;">
       <div style="font-size:13.5px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — B2B BUILDING, ELECTRICAL & ENERGY SUITE</div>
       <div style="margin-bottom:4px;">📐 <b>1. DIN 4108-2 fRsi Defect Factor & VDE Electrical Inspection</b></div>
       <div style="margin-bottom:4px;">📂 <b>2. IR Lab (Before/After Thermal Diff) & Pipe Mapper</b></div>
-      <div>🏢 <b>3. White-Label Reports (Company Header, Signature, Quote & GPS-DIN Pass)</b></div>
+      <div>🏢 <b>3. White-Label PDF Reports (Company Header, Signature, Quote & GPS-DIN Pass)</b></div>
     </div>`,
     ru: `<div style="text-align:left;line-height:1.4;font-size:12px;margin-bottom:8px;padding:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,149,0,0.45);border-radius:10px;">
       <div style="font-size:13.5px;font-weight:bold;color:#ffcc00;margin-bottom:5px;">🚀 THERMOVISION PRO — B2B ПАКЕТ ДЛЯ СТРОИТЕЛЕЙ, ЭЛЕКТРИКОВ И АУДИТОРОВ</div>
       <div style="margin-bottom:4px;">📐 <b>1. Расчёт дефекта fRsi ≥ 0.70 (DIN 4108-2) и инспекция электрощитка (VDE)</b></div>
       <div style="margin-bottom:4px;">📂 <b>2. IR-Лаборатория (расчёт Δ-эффекта До/После) и поиск труб</b></div>
-      <div>🏢 <b>3. Брендированные отчёты (шапка фирмы, живая подпись, смета и GPS-паспорт DIN)</b></div>
+      <div>🏢 <b>3. Брендированные PDF-отчёты (шапка фирмы, живая подпись, смета и GPS-паспорт DIN)</b></div>
     </div>`
   };
   let L = 'de', pal = 'IRON', base32 = null, sm = new Array(40).fill(0), torch = false, logs = [];
@@ -82,7 +82,7 @@
 
   function openPro() {
     showM(isPro
-      ? 'PRO B2B LIZENZ AKTIV!\nAlle Sensoren (ΔT, m/s, MIN COLD), DIN 4108-2 fRsi-Faktor, VDE-Elektrocheck, White-Label Gutachten, Angebot-Kalkulator & IR-Labor sind freigeschaltet.'
+      ? 'PRO B2B LIZENZ AKTIV!\nAlle Sensoren (ΔT, m/s, MIN COLD), DIN 4108-2 fRsi-Faktor, VDE-Elektrocheck, White-Label PDF-Gutachten, Angebot-Kalkulator & IR-Labor sind freigeschaltet.'
       : '',
       !isPro
     );
@@ -155,7 +155,22 @@
     document.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.dataset.l === c));
   }
 
+  function syncBizFromDOM() {
+    if ($('b2b-comp')) bizProfile.company = $('b2b-comp').value.trim();
+    if ($('b2b-eng')) bizProfile.engineer = $('b2b-eng').value.trim();
+    if ($('b2b-cont')) bizProfile.contact = $('b2b-cont').value.trim();
+    if ($('b2b-ord')) bizProfile.orderNo = $('b2b-ord').value.trim();
+    if ($('pass-addr')) objPassport.address = $('pass-addr').value.trim();
+    const scv = $('sig-cv');
+    if (scv && scv.dataset.signed === '1') {
+      bizProfile.signData = scv.toDataURL('image/png');
+    }
+    saveBiz();
+    savePass();
+  }
+
   function buildWhiteLabelHeader() {
+    syncBizFromDOM();
     const comp = bizProfile.company || 'ThermoVision PRO Bauthermografie';
     const eng = bizProfile.engineer ? `<b>Prüfer / Ingenieur:</b> ${bizProfile.engineer}<br>` : '';
     const cont = bizProfile.contact ? `<b>Kontakt:</b> ${bizProfile.contact}<br>` : '';
@@ -177,7 +192,10 @@
   }
 
   function buildSignatureFooter() {
-    const sigImg = bizProfile.signData ? `<img src="${bizProfile.signData}" style="max-height:70px;border-bottom:1px solid #334155;display:block;margin-bottom:4px;">` : '<div style="height:50px;border-bottom:1px solid #334155;width:220px;margin-bottom:4px;"></div>';
+    syncBizFromDOM();
+    const sigImg = bizProfile.signData
+      ? `<img src="${bizProfile.signData}" style="height:68px;max-width:240px;object-fit:contain;border-bottom:1px solid #334155;display:block;margin-bottom:4px;">`
+      : '<div style="height:50px;border-bottom:1px solid #334155;width:220px;margin-bottom:4px;"></div>';
     return `
       <div style="margin-top:24px;padding-top:12px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:flex-end;font-size:11.5px;color:#334155;">
         <div>
@@ -188,6 +206,15 @@
       </div>`;
   }
 
+  function loadPdfLib(cb) {
+    if (window.html2pdf) { cb(false); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cloudflare.com';
+    s.onload = () => cb(false);
+    s.onerror = () => cb(true);
+    document.head.appendChild(s);
+  }
+
   function openReportViewer(filename, htmlBody) {
     let rv = document.getElementById('rep-viewer');
     if (!rv) {
@@ -195,30 +222,47 @@
       rv.id = 'rep-viewer';
       rv.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0f172a;display:flex;flex-direction:column;';
       rv.innerHTML = `
-        <div style="display:flex;gap:6px;padding:10px;background:#1e293b;border-bottom:1px solid #334155;align-items:center;">
-          <button id="rv-print" class="bs" style="flex:1;background:#16a34a;border:none;padding:10px;font-size:12px;">💾 PDF / Drucken</button>
-          <button id="rv-share" class="bs" style="flex:1;background:#0284c7;border:none;padding:10px;font-size:12px;">📤 Senden / Teilen</button>
-          <button id="rv-cls" class="bs" style="padding:10px 14px;font-size:14px;">✕</button>
+        <div style="display:flex;gap:8px;padding:10px;background:#1e293b;border-bottom:1px solid #334155;align-items:center;">
+          <button id="rv-save-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:11px;font-size:13px;">💾 ALS PDF SPEICHERN</button>
+          <button id="rv-cls" class="bs" style="padding:11px 16px;font-size:14px;">✕</button>
         </div>
-        <iframe id="rv-frame" style="flex:1;width:100%;border:none;background:#fff;"></iframe>
+        <div id="rv-scroll" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;">
+          <div id="rv-sheet" style="background:#fff;color:#0f172a;padding:18px;border-radius:6px;max-width:780px;margin:0 auto;box-shadow:0 4px 16px rgba(0,0,0,0.25);"></div>
+        </div>
       `;
       document.body.appendChild(rv);
       $('rv-cls').onclick = () => { rv.style.display = 'none'; };
     }
-    const ifr = $('rv-frame');
-    ifr.srcdoc = htmlBody;
-    $('rv-print').onclick = () => {
-      try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (e) { window.print(); }
-    };
-    $('rv-share').onclick = async () => {
-      const plainText = ifr.contentDocument ? ifr.contentDocument.body.innerText : filename;
-      if (navigator.share) {
-        try { await navigator.share({ title: filename, text: plainText }); return; } catch (e) {}
-      }
-      try {
-        await navigator.clipboard.writeText(plainText);
-        showM('✓ Bericht in Zwischenablage kopiert!', false);
-      } catch (e) { showM('✓ Bereit zum Drucken / PDF-Export', false); }
+    const cleanInner = htmlBody.replace(/^[\s\S]*?<body[^>]*>/i, '').replace(/<\/body>[\s\S]*$/i, '');
+    $('rv-sheet').innerHTML = cleanInner;
+
+    $('rv-save-pdf').onclick = function() {
+      const btn = this;
+      btn.textContent = '⏳ PDF wird erstellt...';
+      loadPdfLib(err => {
+        if (!err && window.html2pdf) {
+          const opt = {
+            margin: 8,
+            filename: filename + '.pdf',
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          };
+          window.html2pdf().set(opt).from($('rv-sheet')).outputPdf('datauristring').then(pdfDataUri => {
+            btn.textContent = '✓ PDF GESPEICHERT!';
+            const win = window.open();
+            if (win) {
+              win.document.write('<iframe src="' + pdfDataUri + '" frameborder="0" style="border:0;width:100%;height:100%;" allowfullscreen></iframe>');
+            } else {
+              window.location.href = pdfDataUri;
+            }
+            setTimeout(() => { btn.textContent = '💾 ALS PDF SPEICHERN'; }, 2000);
+          });
+        } else {
+          btn.textContent = '💾 ALS PDF SPEICHERN';
+          try { window.print(); } catch (e) {}
+        }
+      });
     };
     rv.style.display = 'flex';
   }
@@ -501,7 +545,7 @@
         <div style="display:flex;gap:6px;">
           <button class="bs" id="lab-b1" style="flex:1;padding:10px;">1. Vorher</button>
           <button class="bs" id="lab-b2" style="flex:1;padding:10px;">2. Nachher</button>
-          <button class="bs" id="lab-din" style="flex:1;padding:10px;background:linear-gradient(90deg,#ff3b30,#ff9500);border:none;">📄 DIN Gutachten</button>
+          <button class="bs" id="lab-din" style="flex:1;padding:10px;background:linear-gradient(90deg,#ff3b30,#ff9500);border:none;">📄 DIN PDF</button>
         </div>
         <div id="lab-cmp" style="display:none;grid-template-columns:1fr 1fr;gap:6px;"><img id="lab-i1" style="width:100%;border-radius:6px;"><img id="lab-i2" style="width:100%;border-radius:6px;"></div>
       `;
@@ -657,7 +701,7 @@
             <label class="chk"><input type="checkbox" class="abn-cb" checked> 6. Lüftungsgitter mit ausreichendem Zug</label>
           </div>
           <div id="abn-score" style="font-size:12.5px;color:#ffcc00;font-weight:bold;margin-top:4px;">Bewertung: 6/6 Punkte (Zustand: SEHR GUT)</div>
-          <button class="bs" id="abn-exp" style="background:#22c55e;color:#000;border:none;padding:9px;margin-top:4px;">📄 White-Label Abnahmeprotokoll</button>
+          <button class="bs" id="abn-exp" style="background:#22c55e;color:#000;border:none;padding:9px;margin-top:4px;">📄 White-Label Abnahmeprotokoll (PDF)</button>
         </div>
         <div class="card" style="margin:0;">
           <h3>6. 💰 Sanierungs-ROI Rechner (Amortisation)</h3>
@@ -781,7 +825,7 @@
           <button class="bs" id="q-add" style="background:#ff5500;border:none;padding:9px;">+ Position zum Angebot hinzufügen</button>
           <div id="q-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>
           <div id="q-tot" style="font-size:13px;color:#ffcc00;font-weight:bold;text-align:right;">Angebotssumme: 0.00 €</div>
-          <button class="bs" id="q-exp" style="background:#16a34a;border:none;padding:10px;margin-top:4px;">📄 Angebot als PDF / Bericht speichern</button>
+          <button class="bs" id="q-exp" style="background:#16a34a;border:none;padding:10px;margin-top:4px;">📄 Angebot als PDF speichern</button>
         </div>
       `;
       document.body.appendChild(bm);
@@ -805,6 +849,7 @@
     const scv = $('sig-cv'), sctx = scv.getContext('2d');
     sctx.strokeStyle = '#0f172a'; sctx.lineWidth = 2.5; sctx.lineCap = 'round';
     if (bizProfile.signData) {
+      scv.dataset.signed = '1';
       const im = new Image(); im.onload = () => sctx.drawImage(im, 0, 0); im.src = bizProfile.signData;
     }
     let drawing = false;
@@ -813,18 +858,43 @@
       const t = (e.touches && e.touches.length > 0) ? e.touches[0] : e;
       return { x: ((t.clientX - r.left) / r.width) * scv.width, y: ((t.clientY - r.top) / r.height) * scv.height };
     };
-    scv.onpointerdown = e => { drawing = true; const p = getPos(e); sctx.beginPath(); sctx.moveTo(p.x, p.y); };
-    scv.onpointermove = e => { if (!drawing) return; const p = getPos(e); sctx.lineTo(p.x, p.y); sctx.stroke(); };
-    scv.onpointerup = () => { drawing = false; };
+    scv.onpointerdown = e => {
+      drawing = true;
+      scv.dataset.signed = '1';
+      const p = getPos(e);
+      sctx.beginPath();
+      sctx.moveTo(p.x, p.y);
+    };
+    scv.onpointermove = e => {
+      if (!drawing) return;
+      scv.dataset.signed = '1';
+      const p = getPos(e);
+      sctx.lineTo(p.x, p.y);
+      sctx.stroke();
+    };
+    scv.onpointerup = () => {
+      drawing = false;
+      if (scv.dataset.signed === '1') {
+        bizProfile.signData = scv.toDataURL('image/png');
+        saveBiz();
+      }
+    };
 
-    $('sig-clr').onclick = () => { sctx.clearRect(0, 0, scv.width, scv.height); bizProfile.signData = ''; saveBiz(); };
+    $('sig-clr').onclick = () => {
+      sctx.clearRect(0, 0, scv.width, scv.height);
+      scv.dataset.signed = '';
+      bizProfile.signData = '';
+      saveBiz();
+    };
 
     $('b2b-save').onclick = function() {
       bizProfile.company = $('b2b-comp').value.trim();
       bizProfile.engineer = $('b2b-eng').value.trim();
       bizProfile.contact = $('b2b-cont').value.trim();
       bizProfile.orderNo = $('b2b-ord').value.trim();
-      bizProfile.signData = scv.toDataURL('image/png');
+      if (scv.dataset.signed === '1') {
+        bizProfile.signData = scv.toDataURL('image/png');
+      }
       objPassport.address = $('pass-addr').value.trim();
       saveBiz(); savePass();
       const old = this.textContent; this.textContent = '✓ Gespeichert!';
