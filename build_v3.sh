@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
             super.onBackPressed();
         }
     }
-        private void startExternalCamera2() {
+    private void startExternalCamera2() {
         try {
             if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return;
             CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
@@ -336,7 +336,7 @@ public class MainActivity extends Activity {
         }
         super.onActivityResult(req, res, data);
     }
-        private void checkUsbDevices() {
+    private void checkUsbDevices() {
         startExternalCamera2();
         try {
             UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
@@ -369,7 +369,7 @@ public class MainActivity extends Activity {
     }
 
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "P1: Waking I0 before I1(a1)...";
+        usbStatus = "P1: Init...";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
@@ -379,7 +379,8 @@ public class MainActivity extends Activity {
                 UsbInterface iface0 = null;
                 UsbInterface iface1Alt0 = null;
                 UsbInterface iface1Alt1 = null;
-                List<UsbEndpoint> allInEps = new ArrayList<>();
+                UsbEndpoint ep81 = null;
+                UsbEndpoint ep84 = null;
 
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
@@ -389,7 +390,8 @@ public class MainActivity extends Activity {
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
                         if (ep.getDirection() == UsbConstants.USB_DIR_IN) {
-                            allInEps.add(ep);
+                            if (ep.getAddress() == 0x81) ep81 = ep;
+                            if (ep.getAddress() == 0x84) ep84 = ep;
                         }
                     }
                 }
@@ -425,72 +427,71 @@ public class MainActivity extends Activity {
                     }
                 }
 
-                if (allInEps.isEmpty()) {
-                    usbStatus = "ERR:No IN endpoints";
-                    return;
-                }
+                final int W = 256;
+                final int H = 150;
+                final int FRAME_BYTES = W * H * 2;
+                byte[] chunk = new byte[16384];
+                ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(FRAME_BYTES + 16384);
+                Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+                int[] pixels = new int[W * H];
+                long framesOk = 0;
+                long total81 = 0, total84 = 0;
 
-                final int finalAck = ackBytes;
-                final StringBuilder epNames = new StringBuilder();
-                for (UsbEndpoint e : allInEps) epNames.append("0x").append(Integer.toHexString(e.getAddress())).append(" ");
-                usbStatus = "P1 ACK:" + finalAck + "B EPs:[" + epNames.toString().trim() + "]";
-
-                // Запускаем отдельный поток чтения на КАЖДЫЙ входной эндпоинт (0x81, 0x82, 0x83...)
-                for (final UsbEndpoint ep : allInEps) {
-                    new Thread(() -> {
-                        final int FRAME_TOTAL = 77312;
-                        final int HEADER_SIZE = 512;
-                        final int W = 256;
-                        final int H = 150;
-                        int pktLen = Math.max(512, ep.getMaxPacketSize());
-                        byte[] chunk = new byte[pktLen];
-                        ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(FRAME_TOTAL + 4096);
-                        Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-                        int[] pixels = new int[W * H];
-                        long framesOk = 0;
-
-                        while (running) {
-                            int len = conn.bulkTransfer(ep, chunk, chunk.length, 500);
-                            if (len > 0) {
-                                frameBuf.write(chunk, 0, len);
-                                if (frameBuf.size() >= FRAME_TOTAL) {
-                                    byte[] raw = frameBuf.toByteArray();
-                                    frameBuf.reset();
-                                    if (raw.length > FRAME_TOTAL) {
-                                        frameBuf.write(raw, FRAME_TOTAL, raw.length - FRAME_TOTAL);
-                                    }
-                                    int minY = 255, maxY = 0;
-                                    for (int k = 0; k < W * H; k++) {
-                                        int y = raw[HEADER_SIZE + k * 2] & 0xFF;
-                                        if (y < minY) minY = y;
-                                        if (y > maxY) maxY = y;
-                                    }
-                                    int span = Math.max(1, maxY - minY);
-                                    for (int k = 0; k < W * H; k++) {
-                                        int yRaw = raw[HEADER_SIZE + k * 2] & 0xFF;
-                                        int y = Math.min(255, Math.max(0, ((yRaw - minY) * 255) / span));
-                                        int r = Math.min(255, Math.max(0, (int)(y * 1.5)));
-                                        int g = Math.min(255, Math.max(0, (y - 85) * 2));
-                                        int b = Math.max(0, 210 - Math.abs(y - 85) * 2);
-                                        pixels[k] = Color.rgb(r, g, b);
-                                    }
-                                    bmp.setPixels(pixels, 0, W, 0, 0, W, H);
-                                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                                    bmp.compress(Bitmap.CompressFormat.JPEG, 88, baos);
-                                    latestJpeg = baos.toByteArray();
-                                    framesOk++;
-                                    usbStatus = "P1 LIVE [0x" + Integer.toHexString(ep.getAddress()) + "] F:" + framesOk;
-                                }
-                            }
+                while (running) {
+                    int r81 = -9, r84 = -9;
+                    if (ep81 != null) {
+                        r81 = conn.bulkTransfer(ep81, chunk, chunk.length, 150);
+                        if (r81 > 0) {
+                            total81 += r81;
+                            frameBuf.write(chunk, 0, r81);
                         }
-                    }).start();
+                    }
+                    if (ep84 != null) {
+                        r84 = conn.bulkTransfer(ep84, chunk, chunk.length, 150);
+                        if (r84 > 0) {
+                            total84 += r84;
+                            if (total81 == 0) frameBuf.write(chunk, 0, r84);
+                        }
+                    }
+
+                    if (frameBuf.size() >= FRAME_BYTES) {
+                        byte[] raw = frameBuf.toByteArray();
+                        frameBuf.reset();
+                        int offset = Math.max(0, raw.length - FRAME_BYTES);
+
+                        int minY = 255, maxY = 0;
+                        for (int k = 0; k < W * H; k++) {
+                            int y = raw[offset + k * 2] & 0xFF;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                        int span = Math.max(1, maxY - minY);
+
+                        for (int k = 0; k < W * H; k++) {
+                            int yRaw = raw[offset + k * 2] & 0xFF;
+                            int y = Math.min(255, Math.max(0, ((yRaw - minY) * 255) / span));
+                            int r = Math.min(255, Math.max(0, (int)(y * 1.5)));
+                            int g = Math.min(255, Math.max(0, (y - 85) * 2));
+                            int b = Math.max(0, 210 - Math.abs(y - 85) * 2);
+                            pixels[k] = Color.rgb(r, g, b);
+                        }
+                        bmp.setPixels(pixels, 0, W, 0, 0, W, H);
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        bmp.compress(Bitmap.CompressFormat.JPEG, 88, baos);
+                        latestJpeg = baos.toByteArray();
+                        framesOk++;
+                        usbStatus = "P1 LIVE! F:" + framesOk + " (81:" + total81 + " 84:" + total84 + ")";
+                    } else {
+                        usbStatus = "ACK:" + ackBytes + " | R81:" + r81 + "(" + total81 + ") R84:" + r84 + "(" + total84 + ")";
+                    }
                 }
+                conn.close();
             } catch (Throwable t) {
                 usbStatus = "USB ERR: " + t.getMessage();
             }
         }).start();
     }
-        private void startLocalBridgeServer() {
+    private void startLocalBridgeServer() {
         new Thread(() -> {
             try {
                 httpServer = new ServerSocket(8765, 5, InetAddress.getByName("127.0.0.1"));
@@ -542,7 +543,7 @@ cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
-        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+        maven { url "https://googleapis.com" }
         mavenCentral()
     }
     dependencies {
@@ -552,7 +553,7 @@ buildscript {
 allprojects {
     repositories {
         google()
-        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+        maven { url "https://googleapis.com" }
         mavenCentral()
     }
 }
@@ -564,8 +565,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 20
-        versionName "1.2.8"
+        versionCode 21
+        versionName "1.2.9"
     }
     buildTypes {
         release {
@@ -588,7 +589,8 @@ gradle wrapper --gradle-version 8.7
   -Pandroid.injected.signing.store.password="Thermo2026" \
   -Pandroid.injected.signing.key.alias="tvkey" \
   -Pandroid.injected.signing.key.password="Thermo2026"
-  ./gradlew assembleRelease --no-daemon --max-workers=1 --console=plain \
+
+./gradlew assembleRelease --no-daemon --max-workers=1 --console=plain \
   -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/release.keystore" \
   -Pandroid.injected.signing.store.password="Thermo2026" \
   -Pandroid.injected.signing.key.alias="tvkey" \
