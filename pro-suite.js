@@ -92,7 +92,7 @@
     if (isPro) {
       $('pro-btn').textContent = 'PRO ✓';
       $('gps-btn').textContent = 'GPS AUTO';
-      $('rep-btn').textContent = d.rep || 'WHITE-LABEL BERICHT (HTML)';
+      $('rep-btn').textContent = d.rep || 'WHITE-LABEL BERICHT (PDF)';
     } else {
       $('pro-btn').textContent = 'PRO';
       $('gps-btn').textContent = '🔒 GPS';
@@ -187,6 +187,41 @@
         <div style="text-align:right;color:#64748b;">Erstellt nach DIN 4108-2 & GEG Standards</div>
       </div>`;
   }
+
+  function openReportViewer(filename, htmlBody) {
+    let rv = document.getElementById('rep-viewer');
+    if (!rv) {
+      rv = document.createElement('div');
+      rv.id = 'rep-viewer';
+      rv.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0f172a;display:flex;flex-direction:column;';
+      rv.innerHTML = `
+        <div style="display:flex;gap:6px;padding:10px;background:#1e293b;border-bottom:1px solid #334155;align-items:center;">
+          <button id="rv-print" class="bs" style="flex:1;background:#16a34a;border:none;padding:10px;font-size:12px;">💾 PDF / Drucken</button>
+          <button id="rv-share" class="bs" style="flex:1;background:#0284c7;border:none;padding:10px;font-size:12px;">📤 Senden / Teilen</button>
+          <button id="rv-cls" class="bs" style="padding:10px 14px;font-size:14px;">✕</button>
+        </div>
+        <iframe id="rv-frame" style="flex:1;width:100%;border:none;background:#fff;"></iframe>
+      `;
+      document.body.appendChild(rv);
+      $('rv-cls').onclick = () => { rv.style.display = 'none'; };
+    }
+    const ifr = $('rv-frame');
+    ifr.srcdoc = htmlBody;
+    $('rv-print').onclick = () => {
+      try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (e) { window.print(); }
+    };
+    $('rv-share').onclick = async () => {
+      const plainText = ifr.contentDocument ? ifr.contentDocument.body.innerText : filename;
+      if (navigator.share) {
+        try { await navigator.share({ title: filename, text: plainText }); return; } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(plainText);
+        showM('✓ Bericht in Zwischenablage kopiert!', false);
+      } catch (e) { showM('✓ Bereit zum Drucken / PDF-Export', false); }
+    };
+    rv.style.display = 'flex';
+  }
   function initApp() {
     $('mcls').onclick = () => { $('mod').style.display = 'none'; };
     $('leg-lnk').onclick = () => { showM(getD(L).leg || '100% lokal (DSGVO)', false); };
@@ -230,7 +265,7 @@
         box.appendChild(el);
       });
       $('tot-eur').textContent = sum + ' €';
-      showM('OK: ' + $('r-name').value, false);
+      showM('✓ ' + $('r-name').value + ' gespeichert', false);
     };
 
     $('gps-btn').onclick = function() {
@@ -251,7 +286,9 @@
 
     $('rep-btn').onclick = () => {
       if (!isPro) { openPro(); return; }
-      let rows = logs.map(x => `<tr><td>${x.n}</td><td>${x.g}</td><td>${x.k} kWh</td><td>${x.e} €</td></tr>`).join('');
+      let rows = logs.length > 0
+        ? logs.map(x => `<tr><td>${x.n}</td><td>${x.g}</td><td>${x.k} kWh</td><td>${x.e} €</td></tr>`).join('')
+        : `<tr><td>${$('r-name').value || 'Aktuelles Bauteil'}</td><td>${$('grd').textContent}</td><td>${curKwh} kWh</td><td>${curEur} €</td></tr>`;
       let qHtml = '';
       if (quoteItems.length > 0) {
         let qSum = 0;
@@ -270,7 +307,7 @@
         ${qHtml}
         ${buildSignatureFooter()}
       </body></html>`;
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h], { type: 'text/html' })); a.download = 'B2B-Gutachten-DIN4108-' + Date.now() + '.html'; a.click();
+      openReportViewer('B2B-Gutachten-DIN4108', h);
     };
 
     let wizStep = 0, wizMax = 0;
@@ -365,7 +402,9 @@
         const c = document.createElement('canvas'); c.width = ar.width; c.height = ar.height;
         const x = c.getContext('2d'); x.drawImage(ar, 0, 0);
         if (!isPro) { x.fillStyle = 'rgba(255,255,255,0.45)'; x.font = 'bold 20px sans-serif'; x.fillText('DEMO VERSION - UPGRADE TO PRO', 20, ar.height / 2); }
-        const a = document.createElement('a'); a.download = 'ThermoVision-' + Date.now() + '.png'; a.href = c.toDataURL(); a.click();
+        const snapImg = c.toDataURL('image/jpeg', 0.92);
+        const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}img{max-width:100%;border-radius:8px;border:1px solid #94a3b8}</style></head><body>${buildWhiteLabelHeader()}<h3>Thermografie-Aufnahme (Live-Scanner)</h3><img src="${snapImg}">${buildSignatureFooter()}</body></html>`;
+        openReportViewer('ThermoVision-Snapshot', html);
       };
 
       function lp() {
@@ -519,7 +558,7 @@
       const snap = cv.toDataURL('image/jpeg', 0.92);
       const i1 = $('lab-i1').getAttribute('src') || snap, i2 = $('lab-i2').getAttribute('src') || snap;
       const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}.grid{display:flex;gap:12px;margin:14px 0}.grid div{flex:1;text-align:center}.grid img{width:100%;border:1px solid #94a3b8;border-radius:8px}.box{background:#fff7ed;border:1px solid #ea580c;padding:12px;border-radius:8px;margin-top:12px;font-size:13px}</style></head><body>${buildWhiteLabelHeader()}<h3>Thermografie-Dokumentation (Vorher / Nachher)</h3><div class="grid"><div><b>1. VORHER / IST-ZUSTAND</b><br><img src="${i1}"></div><div><b>2. NACHHER / SANIERUNG</b><br><img src="${i2}"></div></div><div class="box"><b>Ergebnis der thermischen Auswertung:</b><br>${diffSummary}</div>${buildSignatureFooter()}</body></html>`;
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'DIN4108_Gutachten_' + Date.now() + '.html'; a.click();
+      openReportViewer('DIN4108-Thermografie-Gutachten', html);
     };
 
     function drawLab() {
@@ -687,12 +726,14 @@
     $('abn-exp').onclick = () => {
       const items = Array.from(document.querySelectorAll('#chk-list label')).map(l => `<li>${l.querySelector('input').checked ? '[OK]' : '[MANGEL]'} ${l.textContent.trim()}</li>`).join('');
       const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}</style></head><body>${buildWhiteLabelHeader()}<h3>Wohnungsabnahme & Bau-Check Protokoll</h3><p><b>${$('abn-score').textContent}</b></p><ul>${items}</ul>${buildSignatureFooter()}</body></html>`;
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'Abnahme-Protokoll-' + Date.now() + '.html'; a.click();
+      openReportViewer('Wohnungsabnahme-Protokoll', html);
     };
 
     function calcRoi() {
-      const loss = parseFloat($('roi-loss').value) || 180, parts = $('roi-opt').value.split('|');
-      const cost = parseFloat(parts[0]), annualSave = loss * parseFloat(parts[1]);
+      const loss = parseFloat($('roi-loss').value) || 180;
+      const parts = $('roi-opt').value.split('|');
+      const cost = parseFloat(parts[0]);
+      const annualSave = loss * parseFloat(parts[1]);
       const net10 = Math.round(annualSave * 10 - cost);
       $('roi-res').textContent = `Amortisation: ${annualSave > 0 ? (cost / annualSave).toFixed(1) : '∞'} Jahre • 10J-Ersparnis: ${net10 >= 0 ? '+' : ''}${net10} €`;
     }
@@ -740,6 +781,7 @@
           <button class="bs" id="q-add" style="background:#ff5500;border:none;padding:9px;">+ Position zum Angebot hinzufügen</button>
           <div id="q-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>
           <div id="q-tot" style="font-size:13px;color:#ffcc00;font-weight:bold;text-align:right;">Angebotssumme: 0.00 €</div>
+          <button class="bs" id="q-exp" style="background:#16a34a;border:none;padding:10px;margin-top:4px;">📄 Angebot als PDF / Bericht speichern</button>
         </div>
       `;
       document.body.appendChild(bm);
@@ -759,7 +801,7 @@
     savePass();
     bm.style.display = 'flex';
   }
-    function setupB2BLogic() {
+  function setupB2BLogic() {
     const scv = $('sig-cv'), sctx = scv.getContext('2d');
     sctx.strokeStyle = '#0f172a'; sctx.lineWidth = 2.5; sctx.lineCap = 'round';
     if (bizProfile.signData) {
@@ -786,7 +828,8 @@
       objPassport.address = $('pass-addr').value.trim();
       saveBiz(); savePass();
       const old = this.textContent; this.textContent = '✓ Gespeichert!';
-      setTimeout(() => { this.textContent = old; }, 1200);
+      showM('✓ Firmenprofil & Unterschrift gespeichert!', false);
+      setTimeout(() => { this.textContent = old; }, 1400);
     };
 
     $('pass-gps').onclick = function() {
@@ -821,6 +864,16 @@
       const price = parseFloat(parts[2]);
       quoteItems.push({ title: parts[0], unit: parts[1], price, qty, total: price * qty });
       renderQuote();
+    };
+    $('q-exp').onclick = () => {
+      if (quoteItems.length === 0) { showM('Bitte zuerst eine Position hinzufügen!', false); return; }
+      let qSum = 0;
+      const qRows = quoteItems.map(q => {
+        qSum += q.total;
+        return `<tr><td>${q.title}</td><td>${q.qty} ${q.unit}</td><td>${q.price.toFixed(2)} €</td><td><b>${q.total.toFixed(2)} €</b></td></tr>`;
+      }).join('');
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}</style></head><body>${buildWhiteLabelHeader()}<h3>Kostenvoranschlag / Sanierungsangebot (Netto)</h3><table><tr><th>Position / Maßnahme</th><th>Menge</th><th>Einzelpreis</th><th>Gesamt</th></tr>${qRows}<tr style="background:#fff7ed;"><td colspan="3"><b>Gesamtsumme Angebot (zzgl. MwSt.)</b></td><td><b style="color:#ea580c;font-size:15px;">${qSum.toFixed(2)} €</b></td></tr></table>${buildSignatureFooter()}</body></html>`;
+      openReportViewer('Kostenvoranschlag-Angebot', html);
     };
   }
 
