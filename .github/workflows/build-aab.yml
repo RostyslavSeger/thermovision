@@ -14,10 +14,12 @@ jobs:
           java-version: '17'
       - name: Build Signed AAB v1.1.0
         run: bash build_v3.sh
-      - name: Upload Signed AAB
+      - name: Upload Signed AAB and APK
         uses: actions/upload-artifact@v4
         with:
           name: ThermoVision-PlayStore-Bundle-v3
           if-no-files-found: error
-          path: twa/build/outputs/bundle/release/twa-release.aab
-          
+          path: |
+            twa/build/outputs/bundle/release/twa-release.aab
+            twa/build/outputs/apk/release/twa-release.apk
+            
