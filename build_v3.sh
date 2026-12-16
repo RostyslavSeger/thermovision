@@ -369,7 +369,7 @@ public class MainActivity extends Activity {
     }
 
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "P1: Opening I1(a1) EP:0x81...";
+        usbStatus = "P1: Waking I0 before I1(a1)...";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
@@ -377,14 +377,14 @@ public class MainActivity extends Activity {
                 if (conn == null) { usbStatus = "ERR:openDevice null"; return; }
 
                 UsbInterface iface0 = null;
+                UsbInterface iface1Alt0 = null;
                 UsbEndpoint ep81 = null;
                 UsbInterface ep81Iface = null;
 
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
-                    if (iface.getId() == 0 && iface.getAlternateSetting() == 0) {
-                        iface0 = iface;
-                    }
+                    if (iface.getId() == 0 && iface.getAlternateSetting() == 0) iface0 = iface;
+                    if (iface.getId() == 1 && iface.getAlternateSetting() == 0) iface1Alt0 = iface;
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
                         if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getAddress() == 0x81) {
@@ -394,17 +394,11 @@ public class MainActivity extends Activity {
                     }
                 }
 
-                if (iface0 != null) {
-                    conn.claimInterface(iface0, true);
-                }
+                // 1. Захватываем I0 и I1 в состоянии покоя (AltSetting 0)
+                if (iface0 != null) conn.claimInterface(iface0, true);
+                if (iface1Alt0 != null) conn.claimInterface(iface1Alt0, true);
 
-                if (ep81Iface != null) {
-                    conn.claimInterface(ep81Iface, true);
-                    if (Build.VERSION.SDK_INT >= 21) {
-                        conn.setInterface(ep81Iface);
-                    }
-                }
-
+                // 2. Отправляем 7 команд пробуждения из Wireshark ДО переключения I1 в a1
                 String[] wakeHex = new String[] {
                     "0101810001000000000000001e0000004f90",
                     "0101810002000000000000000c0000001f63",
@@ -416,12 +410,22 @@ public class MainActivity extends Activity {
                 };
 
                 byte[] ackBuf = new byte[64];
+                int ackBytes = 0;
                 for (String hex : wakeHex) {
                     byte[] cmd = hexBytes(hex);
                     conn.controlTransfer(0x41, 0x20, 0x0000, 0x0000, cmd, cmd.length, 300);
+                    Thread.sleep(12);
+                    int rIn = conn.controlTransfer(0xC1, 0x21, 0x0000, 0x0000, ackBuf, ackBuf.length, 150);
+                    if (rIn > 0) ackBytes += rIn;
                     Thread.sleep(10);
-                    conn.controlTransfer(0xC1, 0x21, 0x0000, 0x0000, ackBuf, ackBuf.length, 150);
-                    Thread.sleep(10);
+                }
+
+                // 3. Теперь переключаем I1 в активный режим AltSetting 1 (EP 0x81)
+                if (ep81Iface != null) {
+                    conn.claimInterface(ep81Iface, true);
+                    if (Build.VERSION.SDK_INT >= 21) {
+                        conn.setInterface(ep81Iface);
+                    }
                 }
 
                 if (ep81 == null) {
@@ -434,32 +438,16 @@ public class MainActivity extends Activity {
                 final int W = 256;
                 final int H = 150;
 
-                byte[] chunk = new byte[16384];
-                ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(FRAME_TOTAL + 16384);
+                // Читаем ровно по maxPacketSize (512 байт), чтобы мобильный USB-контроллер не давал R:-1
+                int pktLen = Math.max(512, ep81.getMaxPacketSize());
+                byte[] chunk = new byte[pktLen];
+                ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(FRAME_TOTAL + 4096);
                 Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
                 int[] pixels = new int[W * H];
                 long framesOk = 0;
 
-                UsbRequest usbReq = new UsbRequest();
-                boolean reqInit = usbReq.initialize(conn, ep81);
-                ByteBuffer directBuf = ByteBuffer.allocateDirect(16384);
-
                 while (running) {
-                    int len = conn.bulkTransfer(ep81, chunk, chunk.length, 400);
-                    if (len <= 0 && reqInit) {
-                        directBuf.clear();
-                        if (usbReq.queue(directBuf, 16384)) {
-                            UsbRequest res = conn.requestWait();
-                            if (res == usbReq) {
-                                len = directBuf.position();
-                                if (len > 0) {
-                                    directBuf.flip();
-                                    directBuf.get(chunk, 0, len);
-                                }
-                            }
-                        }
-                    }
-
+                    int len = conn.bulkTransfer(ep81, chunk, chunk.length, 500);
                     if (len > 0) {
                         frameBuf.write(chunk, 0, len);
                         if (frameBuf.size() >= FRAME_TOTAL) {
@@ -493,10 +481,9 @@ public class MainActivity extends Activity {
                             usbStatus = "P1 LIVE (" + W + "x" + H + ") F:" + framesOk;
                         }
                     } else {
-                        usbStatus = "P1 I1(a" + ep81Iface.getAlternateSetting() + ") EP:0x81 R:" + len + " B:" + frameBuf.size();
+                        usbStatus = "P1 ACK:" + ackBytes + "B EP:0x81(" + pktLen + ") R:" + len + " B:" + frameBuf.size();
                     }
                 }
-                usbReq.close();
                 conn.close();
             } catch (Throwable t) {
                 usbStatus = "USB ERR: " + t.getMessage();
@@ -546,14 +533,16 @@ android.enableJetifier=true
 android.suppressUnsupportedCompileSdk=36
 org.gradle.jvmargs=-Xmx2048m -Djava.net.preferIPv4Stack=true
 EOF
+
 cat << 'EOF' > settings.gradle
 rootProject.name = "twa"
 EOF
+
 cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
-        maven { url "https://googleapis.com" }
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
     }
     dependencies {
@@ -563,7 +552,7 @@ buildscript {
 allprojects {
     repositories {
         google()
-        maven { url "https://googleapis.com" }
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
     }
 }
@@ -575,8 +564,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 18
-        versionName "1.2.6"
+        versionCode 19
+        versionName "1.2.7"
     }
     buildTypes {
         release {
