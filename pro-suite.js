@@ -759,7 +759,7 @@
     savePass();
     bm.style.display = 'flex';
   }
-  function setupB2BLogic() {
+    function setupB2BLogic() {
     const scv = $('sig-cv'), sctx = scv.getContext('2d');
     sctx.strokeStyle = '#0f172a'; sctx.lineWidth = 2.5; sctx.lineCap = 'round';
     if (bizProfile.signData) {
@@ -767,7 +767,8 @@
     }
     let drawing = false;
     const getPos = e => {
-      const r = scv.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
+      const r = scv.getBoundingClientRect();
+      const t = (e.touches && e.touches.length > 0) ? e.touches[0] : e;
       return { x: ((t.clientX - r.left) / r.width) * scv.width, y: ((t.clientY - r.top) / r.height) * scv.height };
     };
     scv.onpointerdown = e => { drawing = true; const p = getPos(e); sctx.beginPath(); sctx.moveTo(p.x, p.y); };
@@ -815,7 +816,9 @@
       $('q-tot').textContent = `Angebotssumme (Netto): ${sum.toFixed(2)} €`;
     }
     $('q-add').onclick = () => {
-      const parts = $('q-sel').value.split('|'), qty = Math.max(1, parseFloat($('q-qty').value) || 1), price = parseFloat(parts[2]);
+      const parts = $('q-sel').value.split('|');
+      const qty = Math.max(1, parseFloat($('q-qty').value) || 1);
+      const price = parseFloat(parts[2]);
       quoteItems.push({ title: parts[0], unit: parts[1], price, qty, total: price * qty });
       renderQuote();
     };
