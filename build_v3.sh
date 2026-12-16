@@ -369,7 +369,7 @@ public class MainActivity extends Activity {
     }
 
     private void startThermalReader(final UsbDevice device) {
-        usbStatus = "P1: Init...";
+        usbStatus = "P1: Claiming interfaces...";
         new Thread(() -> {
             try {
                 UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
@@ -377,7 +377,6 @@ public class MainActivity extends Activity {
                 if (conn == null) { usbStatus = "ERR:openDevice null"; return; }
 
                 UsbInterface iface0 = null;
-                UsbInterface iface1Alt0 = null;
                 UsbInterface iface1Alt1 = null;
                 UsbEndpoint ep81 = null;
                 UsbEndpoint ep84 = null;
@@ -385,7 +384,6 @@ public class MainActivity extends Activity {
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
                     if (iface.getId() == 0 && iface.getAlternateSetting() == 0) iface0 = iface;
-                    if (iface.getId() == 1 && iface.getAlternateSetting() == 0) iface1Alt0 = iface;
                     if (iface.getId() == 1 && iface.getAlternateSetting() == 1) iface1Alt1 = iface;
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
@@ -396,8 +394,9 @@ public class MainActivity extends Activity {
                     }
                 }
 
-                if (iface0 != null) conn.claimInterface(iface0, true);
-                if (iface1Alt0 != null) conn.claimInterface(iface1Alt0, true);
+                boolean c0 = (iface0 != null) && conn.claimInterface(iface0, true);
+                boolean c1 = (iface1Alt1 != null) && conn.claimInterface(iface1Alt1, true);
+                boolean s1 = (iface1Alt1 != null && Build.VERSION.SDK_INT >= 21) && conn.setInterface(iface1Alt1);
 
                 String[] wakeHex = new String[] {
                     "0101810001000000000000001e0000004f90",
@@ -414,18 +413,17 @@ public class MainActivity extends Activity {
                 for (String hex : wakeHex) {
                     byte[] cmd = hexBytes(hex);
                     conn.controlTransfer(0x41, 0x20, 0x0000, 0x0000, cmd, cmd.length, 300);
-                    Thread.sleep(12);
+                    Thread.sleep(10);
                     int rIn = conn.controlTransfer(0xC1, 0x21, 0x0000, 0x0000, ackBuf, ackBuf.length, 150);
                     if (rIn > 0) ackBytes += rIn;
                     Thread.sleep(10);
                 }
 
-                if (iface1Alt1 != null) {
-                    conn.claimInterface(iface1Alt1, true);
-                    if (Build.VERSION.SDK_INT >= 21) {
-                        conn.setInterface(iface1Alt1);
-                    }
-                }
+                // Дублируем команду START PREVIEW (0x0f) на wIndex = 1 (Interface 1)
+                byte[] startPreview = hexBytes("010181000f0000000000000004000000b857");
+                conn.controlTransfer(0x41, 0x20, 0x0000, 0x0001, startPreview, startPreview.length, 300);
+                Thread.sleep(10);
+                conn.controlTransfer(0xC1, 0x21, 0x0000, 0x0001, ackBuf, ackBuf.length, 150);
 
                 final int W = 256;
                 final int H = 150;
@@ -482,7 +480,7 @@ public class MainActivity extends Activity {
                         framesOk++;
                         usbStatus = "P1 LIVE! F:" + framesOk + " (81:" + total81 + " 84:" + total84 + ")";
                     } else {
-                        usbStatus = "ACK:" + ackBytes + " | R81:" + r81 + "(" + total81 + ") R84:" + r84 + "(" + total84 + ")";
+                        usbStatus = "C0:" + c0 + " C1:" + c1 + " S1:" + s1 + " | R81:" + r81 + " R84:" + r84;
                     }
                 }
                 conn.close();
@@ -543,7 +541,7 @@ cat << 'EOF' > build.gradle
 buildscript {
     repositories {
         google()
-        maven { url "https://googleapis.com" }
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
     }
     dependencies {
@@ -553,7 +551,7 @@ buildscript {
 allprojects {
     repositories {
         google()
-        maven { url "https://googleapis.com" }
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
         mavenCentral()
     }
 }
@@ -565,8 +563,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 21
-        versionName "1.2.9"
+        versionCode 22
+        versionName "1.3.0"
     }
     buildTypes {
         release {
