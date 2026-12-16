@@ -588,4 +588,11 @@ gradle wrapper --gradle-version 8.7
   -Pandroid.injected.signing.store.password="Thermo2026" \
   -Pandroid.injected.signing.key.alias="tvkey" \
   -Pandroid.injected.signing.key.password="Thermo2026"
-  
+  ./gradlew assembleRelease --no-daemon --max-workers=1 --console=plain \
+  -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/release.keystore" \
+  -Pandroid.injected.signing.store.password="Thermo2026" \
+  -Pandroid.injected.signing.key.alias="tvkey" \
+  -Pandroid.injected.signing.key.password="Thermo2026"
+
+cp twa/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/ThermoVision-1.2.8-test.apk"
+
