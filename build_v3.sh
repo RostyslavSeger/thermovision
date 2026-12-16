@@ -378,27 +378,25 @@ public class MainActivity extends Activity {
 
                 UsbInterface iface0 = null;
                 UsbInterface iface1Alt0 = null;
-                UsbEndpoint ep81 = null;
-                UsbInterface ep81Iface = null;
+                UsbInterface iface1Alt1 = null;
+                List<UsbEndpoint> allInEps = new ArrayList<>();
 
                 for (int i = 0; i < device.getInterfaceCount(); i++) {
                     UsbInterface iface = device.getInterface(i);
                     if (iface.getId() == 0 && iface.getAlternateSetting() == 0) iface0 = iface;
                     if (iface.getId() == 1 && iface.getAlternateSetting() == 0) iface1Alt0 = iface;
+                    if (iface.getId() == 1 && iface.getAlternateSetting() == 1) iface1Alt1 = iface;
                     for (int j = 0; j < iface.getEndpointCount(); j++) {
                         UsbEndpoint ep = iface.getEndpoint(j);
-                        if (ep.getDirection() == UsbConstants.USB_DIR_IN && ep.getAddress() == 0x81) {
-                            ep81 = ep;
-                            ep81Iface = iface;
+                        if (ep.getDirection() == UsbConstants.USB_DIR_IN) {
+                            allInEps.add(ep);
                         }
                     }
                 }
 
-                // 1. Захватываем I0 и I1 в состоянии покоя (AltSetting 0)
                 if (iface0 != null) conn.claimInterface(iface0, true);
                 if (iface1Alt0 != null) conn.claimInterface(iface1Alt0, true);
 
-                // 2. Отправляем 7 команд пробуждения из Wireshark ДО переключения I1 в a1
                 String[] wakeHex = new String[] {
                     "0101810001000000000000001e0000004f90",
                     "0101810002000000000000000c0000001f63",
@@ -420,71 +418,73 @@ public class MainActivity extends Activity {
                     Thread.sleep(10);
                 }
 
-                // 3. Теперь переключаем I1 в активный режим AltSetting 1 (EP 0x81)
-                if (ep81Iface != null) {
-                    conn.claimInterface(ep81Iface, true);
+                if (iface1Alt1 != null) {
+                    conn.claimInterface(iface1Alt1, true);
                     if (Build.VERSION.SDK_INT >= 21) {
-                        conn.setInterface(ep81Iface);
+                        conn.setInterface(iface1Alt1);
                     }
                 }
 
-                if (ep81 == null) {
-                    usbStatus = "ERR:EP 0x81 not found";
+                if (allInEps.isEmpty()) {
+                    usbStatus = "ERR:No IN endpoints";
                     return;
                 }
 
-                final int FRAME_TOTAL = 77312;
-                final int HEADER_SIZE = 512;
-                final int W = 256;
-                final int H = 150;
+                final int finalAck = ackBytes;
+                final StringBuilder epNames = new StringBuilder();
+                for (UsbEndpoint e : allInEps) epNames.append("0x").append(Integer.toHexString(e.getAddress())).append(" ");
+                usbStatus = "P1 ACK:" + finalAck + "B EPs:[" + epNames.toString().trim() + "]";
 
-                // Читаем ровно по maxPacketSize (512 байт), чтобы мобильный USB-контроллер не давал R:-1
-                int pktLen = Math.max(512, ep81.getMaxPacketSize());
-                byte[] chunk = new byte[pktLen];
-                ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(FRAME_TOTAL + 4096);
-                Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-                int[] pixels = new int[W * H];
-                long framesOk = 0;
+                // Запускаем отдельный поток чтения на КАЖДЫЙ входной эндпоинт (0x81, 0x82, 0x83...)
+                for (final UsbEndpoint ep : allInEps) {
+                    new Thread(() -> {
+                        final int FRAME_TOTAL = 77312;
+                        final int HEADER_SIZE = 512;
+                        final int W = 256;
+                        final int H = 150;
+                        int pktLen = Math.max(512, ep.getMaxPacketSize());
+                        byte[] chunk = new byte[pktLen];
+                        ByteArrayOutputStream frameBuf = new ByteArrayOutputStream(FRAME_TOTAL + 4096);
+                        Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+                        int[] pixels = new int[W * H];
+                        long framesOk = 0;
 
-                while (running) {
-                    int len = conn.bulkTransfer(ep81, chunk, chunk.length, 500);
-                    if (len > 0) {
-                        frameBuf.write(chunk, 0, len);
-                        if (frameBuf.size() >= FRAME_TOTAL) {
-                            byte[] raw = frameBuf.toByteArray();
-                            frameBuf.reset();
-                            if (raw.length > FRAME_TOTAL) {
-                                frameBuf.write(raw, FRAME_TOTAL, raw.length - FRAME_TOTAL);
+                        while (running) {
+                            int len = conn.bulkTransfer(ep, chunk, chunk.length, 500);
+                            if (len > 0) {
+                                frameBuf.write(chunk, 0, len);
+                                if (frameBuf.size() >= FRAME_TOTAL) {
+                                    byte[] raw = frameBuf.toByteArray();
+                                    frameBuf.reset();
+                                    if (raw.length > FRAME_TOTAL) {
+                                        frameBuf.write(raw, FRAME_TOTAL, raw.length - FRAME_TOTAL);
+                                    }
+                                    int minY = 255, maxY = 0;
+                                    for (int k = 0; k < W * H; k++) {
+                                        int y = raw[HEADER_SIZE + k * 2] & 0xFF;
+                                        if (y < minY) minY = y;
+                                        if (y > maxY) maxY = y;
+                                    }
+                                    int span = Math.max(1, maxY - minY);
+                                    for (int k = 0; k < W * H; k++) {
+                                        int yRaw = raw[HEADER_SIZE + k * 2] & 0xFF;
+                                        int y = Math.min(255, Math.max(0, ((yRaw - minY) * 255) / span));
+                                        int r = Math.min(255, Math.max(0, (int)(y * 1.5)));
+                                        int g = Math.min(255, Math.max(0, (y - 85) * 2));
+                                        int b = Math.max(0, 210 - Math.abs(y - 85) * 2);
+                                        pixels[k] = Color.rgb(r, g, b);
+                                    }
+                                    bmp.setPixels(pixels, 0, W, 0, 0, W, H);
+                                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                                    bmp.compress(Bitmap.CompressFormat.JPEG, 88, baos);
+                                    latestJpeg = baos.toByteArray();
+                                    framesOk++;
+                                    usbStatus = "P1 LIVE [0x" + Integer.toHexString(ep.getAddress()) + "] F:" + framesOk;
+                                }
                             }
-
-                            int minY = 255, maxY = 0;
-                            for (int k = 0; k < W * H; k++) {
-                                int y = raw[HEADER_SIZE + k * 2] & 0xFF;
-                                if (y < minY) minY = y;
-                                if (y > maxY) maxY = y;
-                            }
-                            int span = Math.max(1, maxY - minY);
-
-                            for (int k = 0; k < W * H; k++) {
-                                int yRaw = raw[HEADER_SIZE + k * 2] & 0xFF;
-                                int y = Math.min(255, Math.max(0, ((yRaw - minY) * 255) / span));
-                                int r = Math.min(255, Math.max(0, (int)(y * 1.5)));
-                                int g = Math.min(255, Math.max(0, (y - 85) * 2));
-                                int b = Math.max(0, 210 - Math.abs(y - 85) * 2);
-                                pixels[k] = Color.rgb(r, g, b);
-                            }
-                            bmp.setPixels(pixels, 0, W, 0, 0, W, H);
-                            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                            bmp.compress(Bitmap.CompressFormat.JPEG, 88, baos);
-                            latestJpeg = baos.toByteArray();
-                            framesOk++;
-                            usbStatus = "P1 LIVE (" + W + "x" + H + ") F:" + framesOk;
                         }
-                    } else {
-                        usbStatus = "P1 ACK:" + ackBytes + "B EP:0x81(" + pktLen + ") R:" + len + " B:" + frameBuf.size();
-                    }
+                    }).start();
                 }
-                conn.close();
             } catch (Throwable t) {
                 usbStatus = "USB ERR: " + t.getMessage();
             }
@@ -564,8 +564,8 @@ android {
         applicationId "io.github.rostyslavseger.tvapp"
         minSdk 24
         targetSdk 36
-        versionCode 19
-        versionName "1.2.7"
+        versionCode 20
+        versionName "1.2.8"
     }
     buildTypes {
         release {
