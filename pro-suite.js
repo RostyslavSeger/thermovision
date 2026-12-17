@@ -812,107 +812,100 @@
     if ($('roi-loss') && curEur > 0) { $('roi-loss').value = curEur; $('roi-loss').dispatchEvent(new Event('input')); }
     tm.style.display = 'flex';
   }
-  function setupTestsLogic() {
-    $('fr-calc').onclick = () => {
-      const ti = parseFloat($('fr-ti').value) || 20, te = parseFloat($('fr-te').value) || -5, tsi = parseFloat($('fr-tsi').value) || 11.5;
-      const frsi = (tsi - te) / Math.max(0.5, ti - te);
+    function setupTestsLogic() {
+    $('fr-calc').onclick = function() {
+      var ti = parseFloat($('fr-ti').value) || 20, te = parseFloat($('fr-te').value) || -5, tsi = parseFloat($('fr-tsi').value) || 11.5;
+      var frsi = (tsi - te) / Math.max(0.5, ti - te);
       $('fr-res').style.color = frsi >= 0.70 ? '#22c55e' : '#ff3b30';
-      $('fr-res').textContent = frsi >= 0.70 ? `fRsi = ${frsi.toFixed(2)} (≥ 0.70) — OK (DIN 4108-2)` : `fRsi = ${frsi.toFixed(2)} (< 0.70) — BAUMANGEL!`;
+      $('fr-res').textContent = frsi >= 0.70 ? 'fRsi = ' + frsi.toFixed(2) + ' (>= 0.70) — OK' : 'fRsi = ' + frsi.toFixed(2) + ' (< 0.70) — BAUMANGEL!';
     };
-    $('el-calc').onclick = () => {
-      const dt = Math.abs((parseFloat($('el-t1').value) || 64) - (parseFloat($('el-t2').value) || 36));
+    $('el-calc').onclick = function() {
+      var dt = Math.abs((parseFloat($('el-t1').value) || 64) - (parseFloat($('el-t2').value) || 36));
       $('el-res').style.color = dt < 10 ? '#22c55e' : (dt <= 20 ? '#ffcc00' : '#ff3b30');
-      $('el-res').textContent = `ΔT = ${dt.toFixed(1)} °C — ` + (dt < 10 ? 'OK (VDE)' : (dt <= 20 ? 'WARNUNG' : 'GEFAHR!'));
+      $('el-res').textContent = 'dT = ' + dt.toFixed(1) + ' C — ' + (dt < 10 ? 'OK (VDE)' : (dt <= 20 ? 'WARNUNG' : 'GEFAHR!'));
     };
-    const bdScores = { z1: null, z2: null, z3: null };
+    var bdScores = { z1: null, z2: null, z3: null };
     function runZoneTest(zoneKey, btnId, num) {
-      const btn = $(btnId); let peak = 0, ticks = 0; btn.disabled = true;
-      const iv = setInterval(() => {
+      var btn = $(btnId), peak = 0, ticks = 0; btn.disabled = true;
+      var iv = setInterval(function() {
         ticks++; if (currentAirflowPct > peak) peak = currentAirflowPct;
         btn.textContent = num + ' (' + (5 - Math.floor(ticks / 4)) + 's)';
         if (ticks >= 20) {
           clearInterval(iv); btn.disabled = false; btn.textContent = num + ': ' + peak + '%'; bdScores[zoneKey] = peak;
-          const vals = Object.values(bdScores).filter(v => v !== null);
-          const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
-          $('bd-res').textContent = `n50 ≈ ${(1.2 + avg * 0.06).toFixed(1)} h⁻¹ • ${avg}% (~${Math.round(avg * 18)} kWh/yr)`;
+          var vals = Object.values(bdScores).filter(function(v) { return v !== null; });
+          var avg = Math.round(vals.reduce(function(a, b) { return a + b; }, 0) / vals.length);
+          $('bd-res').textContent = 'n50 = ' + (1.2 + avg * 0.06).toFixed(1) + ' h-1 | ' + avg + '%';
         }
       }, 250);
     }
-    $('bd-z1').onclick = () => runZoneTest('z1', 'bd-z1', '🚪 1');
-    $('bd-z2').onclick = () => runZoneTest('z2', 'bd-z2', '🪟 2');
-    $('bd-z3').onclick = () => runZoneTest('z3', 'bd-z3', '🔌 3');
-
-    $('ht-calc').onclick = () => {
-      const dt = (parseFloat($('ht-vl').value) || 55) - (parseFloat($('ht-rl').value) || 43);
+    $('bd-z1').onclick = function() { runZoneTest('z1', 'bd-z1', '1'); };
+    $('bd-z2').onclick = function() { runZoneTest('z2', 'bd-z2', '2'); };
+    $('bd-z3').onclick = function() { runZoneTest('z3', 'bd-z3', '3'); };
+    $('ht-calc').onclick = function() {
+      var dt = (parseFloat($('ht-vl').value) || 55) - (parseFloat($('ht-rl').value) || 43);
       $('ht-res').style.color = (dt >= 5 && dt <= 15) ? '#22c55e' : '#ff3b30';
-      $('ht-res').textContent = `ΔT = ${dt.toFixed(1)} °C ` + ((dt >= 5 && dt <= 15) ? '(OK: 5–15 °C)' : '(Check Pump/Air!)');
+      $('ht-res').textContent = 'dT = ' + dt.toFixed(1) + ' C ' + ((dt >= 5 && dt <= 15) ? '(OK: 5-15 C)' : '(Check!)');
     };
-    document.querySelectorAll('.abn-cb').forEach(cb => {
-      cb.onchange = () => {
-        let okCnt = 0; document.querySelectorAll('.abn-cb').forEach(c => { if (c.checked) okCnt++; });
-        $('abn-score').textContent = `Score: ${okCnt}/6`;
+    document.querySelectorAll('.abn-cb').forEach(function(cb) {
+      cb.onchange = function() {
+        var okCnt = 0; document.querySelectorAll('.abn-cb').forEach(function(c) { if (c.checked) okCnt++; });
+        $('abn-score').textContent = 'Score: ' + okCnt + '/6';
       };
     });
-    $('abn-exp').onclick = () => {
+    $('abn-exp').onclick = function() {
       syncCurrentLang();
-      const items = Array.from(document.querySelectorAll('#chk-list label')).map(l => `<li>${l.querySelector('input').checked ? '[OK]' : '[!]'} ${l.textContent.trim()}</li>`).join('');
-      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}</style></head><body>${buildWhiteLabelHeader()}<h3>${getU(L).t5}</h3><p><b>${$('abn-score').textContent}</b></p><ul>${items}</ul>${buildSignatureFooter()}</body></html>`;
+      var items = Array.from(document.querySelectorAll('#chk-list label')).map(function(l) {
+        return '<li>' + (l.querySelector('input').checked ? '[OK] ' : '[!] ') + l.textContent.trim() + '</li>';
+      }).join('');
+      var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}</style></head><body>' + buildWhiteLabelHeader() + '<h3>' + getU(L).t5 + '</h3><p><b>' + $('abn-score').textContent + '</b></p><ul>' + items + '</ul>' + buildSignatureFooter() + '</body></html>';
       openReportViewer('Abnahme-Protokoll', html);
     };
     function calcRoi() {
-      const loss = parseFloat($('roi-loss').value) || 180, parts = $('roi-opt').value.split('|');
-      const cost = parseFloat(parts.item ? parts.item(0) : parts[0]), annualSave = loss * parseFloat(parts[1]), net10 = Math.round(annualSave * 10 - cost);
-      $('roi-res').textContent = `ROI: ${annualSave > 0 ? (cost / annualSave).toFixed(1) : '∞'} yr • 10Y: ${net10 >= 0 ? '+' : ''}${net10} €`;
+      var loss = parseFloat($('roi-loss').value) || 180, parts = $('roi-opt').value.split('|');
+      var cost = parseFloat(parts.item(0)), annualSave = loss * parseFloat(parts.item(1)), net10 = Math.round(annualSave * 10 - cost);
+      $('roi-res').textContent = 'ROI: ' + (annualSave > 0 ? (cost / annualSave).toFixed(1) : '99') + ' yr | 10Y: ' + net10 + ' EUR';
     }
     $('roi-loss').oninput = calcRoi; $('roi-opt').onchange = calcRoi; calcRoi();
   }
-
   function openB2BModal() {
     syncCurrentLang();
-    const u = getU(L);
-    let bm = document.getElementById('b2b-panel');
+    var u = getU(L);
+    var bm = document.getElementById('b2b-panel');
     if (!bm) {
       bm = document.createElement('div');
       bm.id = 'b2b-panel';
       bm.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
-      bm.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;">
-          <b id="b2b-hdr" style="color:#2dd4bf;font-size:15px;"></b>
-          <button class="bs" onclick="document.getElementById('b2b-panel').style.display='none'" style="padding:6px 12px;font-size:14px;">✕</button>
-        </div>
-        <div class="card" style="margin:0;">
-          <h3 id="b2b-h1"></h3>
-          <input type="text" id="b2b-comp" placeholder="Company / Firma" value="${bizProfile.company}">
-          <input type="text" id="b2b-eng" placeholder="Engineer / Name" value="${bizProfile.engineer}">
-          <input type="text" id="b2b-cont" placeholder="Tel / Email" value="${bizProfile.contact}">
-          <input type="text" id="b2b-ord" placeholder="Order / Projekt Nr." value="${bizProfile.orderNo}">
-          <canvas id="sig-cv" width="320" height="90" style="width:100%;height:90px;background:#fff;border-radius:8px;touch-action:none;"></canvas>
-          <div style="display:flex;gap:6px;margin-top:4px;">
-            <button class="bs" id="sig-clr" style="flex:1;"></button>
-            <button class="bs" id="b2b-save" style="flex:2;background:#0f766e;border:none;padding:9px;"></button>
-          </div>
-        </div>
-        <div class="card" style="margin:0;">
-          <h3 id="b2b-h2"></h3>
-          <div class="row"><input type="text" id="pass-addr" placeholder="Address" value="${objPassport.address}" style="max-width:100%;flex:1;"><button class="bs" id="pass-gps" style="background:#0284c7;border:none;padding:8px 10px;">📍 GPS</button></div>
-          <div id="din-valid-box" style="font-size:12px;padding:8px;border-radius:8px;background:#0f172a;border:1px solid #334155;"></div>
-        </div>
-        <div class="card" style="margin:0;">
-          <h3 id="b2b-h3"></h3>
-          <div class="row"><select id="q-sel" style="max-width:100%;">
-            <option value="Window Seal / Dichtung|lfm|14.50">Window Seal / Dichtung (14,50 €)</option>
-            <option value="Hardware Adjustment|Stk.|35.00">Hardware Adjustment (35,00 €)</option>
-            <option value="Radiator Balancing|Stk.|45.00">Radiator Balancing (45,00 €)</option>
-            <option value="Insulation / Dämmung|m²|85.00">Insulation / Dämmung (85,00 €)</option>
-            <option value="DIN 4108-2 Audit|Pausch.|190.00">DIN 4108-2 Audit (190,00 €)</option>
-          </select></div>
-          <div class="row"><span>Qty</span><input type="number" id="q-qty" value="4" step="1" min="1"></div>
-          <button class="bs" id="q-add" style="background:#ff5500;border:none;padding:9px;"></button>
-          <div id="q-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>
-          <div id="q-tot" style="font-size:13px;color:#ffcc00;font-weight:bold;text-align:right;">Total: 0.00 €</div>
-          <button class="bs" id="q-exp" style="background:#16a34a;border:none;padding:10px;margin-top:4px;"></button>
-        </div>
-      `;
+      bm.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;">' +
+          '<b id="b2b-hdr" style="color:#2dd4bf;font-size:15px;"></b>' +
+          '<button class="bs" onclick="document.getElementById(\'b2b-panel\').style.display=\'none\'" style="padding:6px 12px;font-size:14px;">X</button>' +
+        '</div>' +
+        '<div class="card" style="margin:0;"><h3 id="b2b-h1"></h3>' +
+          '<input type="text" id="b2b-comp" placeholder="Company / Firma" value="' + bizProfile.company + '">' +
+          '<input type="text" id="b2b-eng" placeholder="Engineer / Name" value="' + bizProfile.engineer + '">' +
+          '<input type="text" id="b2b-cont" placeholder="Tel / Email" value="' + bizProfile.contact + '">' +
+          '<input type="text" id="b2b-ord" placeholder="Order / Projekt Nr." value="' + bizProfile.orderNo + '">' +
+          '<canvas id="sig-cv" width="320" height="90" style="width:100%;height:90px;background:#fff;border-radius:8px;touch-action:none;"></canvas>' +
+          '<div style="display:flex;gap:6px;margin-top:4px;"><button class="bs" id="sig-clr" style="flex:1;"></button><button class="bs" id="b2b-save" style="flex:2;background:#0f766e;border:none;padding:9px;"></button></div>' +
+        '</div>' +
+        '<div class="card" style="margin:0;"><h3 id="b2b-h2"></h3>' +
+          '<div class="row"><input type="text" id="pass-addr" placeholder="Address" value="' + objPassport.address + '" style="max-width:100%;flex:1;"><button class="bs" id="pass-gps" style="background:#0284c7;border:none;padding:8px 10px;">GPS</button></div>' +
+          '<div id="din-valid-box" style="font-size:12px;padding:8px;border-radius:8px;background:#0f172a;border:1px solid #334155;"></div>' +
+        '</div>' +
+        '<div class="card" style="margin:0;"><h3 id="b2b-h3"></h3>' +
+          '<div class="row"><select id="q-sel" style="max-width:100%;">' +
+            '<option value="Window Seal / Dichtung|lfm|14.50">Window Seal (14.50 EUR)</option>' +
+            '<option value="Hardware Adjustment|Stk.|35.00">Hardware Adjustment (35.00 EUR)</option>' +
+            '<option value="Radiator Balancing|Stk.|45.00">Radiator Balancing (45.00 EUR)</option>' +
+            '<option value="Insulation / Daemmung|m2|85.00">Insulation (85.00 EUR)</option>' +
+            '<option value="DIN 4108-2 Audit|Pausch.|190.00">DIN 4108-2 Audit (190.00 EUR)</option>' +
+          '</select></div>' +
+          '<div class="row"><span>Qty</span><input type="number" id="q-qty" value="4" step="1" min="1"></div>' +
+          '<button class="bs" id="q-add" style="background:#ff5500;border:none;padding:9px;"></button>' +
+          '<div id="q-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>' +
+          '<div id="q-tot" style="font-size:13px;color:#ffcc00;font-weight:bold;text-align:right;">Total: 0.00 EUR</div>' +
+          '<button class="bs" id="q-exp" style="background:#16a34a;border:none;padding:10px;margin-top:4px;"></button>' +
+        '</div>';
       document.body.appendChild(bm);
       setupB2BLogic();
     }
@@ -921,79 +914,79 @@
     $('sig-clr').textContent = u.clrS; $('b2b-save').textContent = u.savP;
     $('q-add').textContent = u.addQ; $('q-exp').textContent = u.expQ;
 
-    const ti = parseFloat($('ti').value) || 20, to = parseFloat($('to').value) || 5, diff = Math.abs(ti - to);
-    objPassport.dinValid = diff >= 10 ? `Valide (ΔT=${diff.toFixed(1)}°C)` : `ΔT=${diff.toFixed(1)}°C (<10°C)`;
+    var ti = parseFloat($('ti').value) || 20, to = parseFloat($('to').value) || 5, diff = Math.abs(ti - to);
+    objPassport.dinValid = diff >= 10 ? 'Valide (dT=' + diff.toFixed(1) + 'C)' : 'dT=' + diff.toFixed(1) + 'C (<10C)';
     $('din-valid-box').style.color = diff >= 10 ? '#22c55e' : '#ffcc00';
-    $('din-valid-box').textContent = `DIN EN 13187: ${objPassport.dinValid} • Wind: ${objPassport.wind}`;
+    $('din-valid-box').textContent = 'DIN EN 13187: ' + objPassport.dinValid + ' | Wind: ' + objPassport.wind;
     savePass();
     bm.style.display = 'flex';
   }
   function setupB2BLogic() {
-    const scv = $('sig-cv'), sctx = scv.getContext('2d');
+    var scv = $('sig-cv'), sctx = scv.getContext('2d');
     sctx.strokeStyle = '#0f172a'; sctx.lineWidth = 2.5; sctx.lineCap = 'round';
     if (bizProfile.signData) {
       scv.dataset.signed = '1';
-      const im = new Image(); im.onload = () => sctx.drawImage(im, 0, 0); im.src = bizProfile.signData;
+      var im = new Image(); im.onload = function() { sctx.drawImage(im, 0, 0); }; im.src = bizProfile.signData;
     }
-    let drawing = false;
-    const getPos = e => {
-      const r = scv.getBoundingClientRect();
-      const t = (e.touches && e.touches.length > 0) ? e.touches.item(0) : e;
+    var drawing = false;
+    function getPos(e) {
+      var r = scv.getBoundingClientRect();
+      var t = (e.touches && e.touches.length > 0) ? e.touches.item(0) : e;
       return { x: ((t.clientX - r.left) / r.width) * scv.width, y: ((t.clientY - r.top) / r.height) * scv.height };
-    };
-    scv.onpointerdown = e => { drawing = true; scv.dataset.signed = '1'; const p = getPos(e); sctx.beginPath(); sctx.moveTo(p.x, p.y); };
-    scv.onpointermove = e => { if (!drawing) return; scv.dataset.signed = '1'; const p = getPos(e); sctx.lineTo(p.x, p.y); sctx.stroke(); };
-    scv.onpointerup = () => { drawing = false; if (scv.dataset.signed === '1') { bizProfile.signData = scv.toDataURL('image/png'); saveBiz(); } };
+    }
+    scv.onpointerdown = function(e) { drawing = true; scv.dataset.signed = '1'; var p = getPos(e); sctx.beginPath(); sctx.moveTo(p.x, p.y); };
+    scv.onpointermove = function(e) { if (!drawing) return; scv.dataset.signed = '1'; var p = getPos(e); sctx.lineTo(p.x, p.y); sctx.stroke(); };
+    scv.onpointerup = function() { drawing = false; if (scv.dataset.signed === '1') { bizProfile.signData = scv.toDataURL('image/png'); saveBiz(); } };
 
-    $('sig-clr').onclick = () => { sctx.clearRect(0, 0, scv.width, scv.height); scv.dataset.signed = ''; bizProfile.signData = ''; saveBiz(); };
+    $('sig-clr').onclick = function() { sctx.clearRect(0, 0, scv.width, scv.height); scv.dataset.signed = ''; bizProfile.signData = ''; saveBiz(); };
 
     $('b2b-save').onclick = function() {
       syncBizFromDOM();
-      const old = this.textContent; this.textContent = '✓ OK!';
-      showM('✓ Saved!', false);
-      setTimeout(() => { this.textContent = old; }, 1200);
+      var old = this.textContent; this.textContent = 'OK!';
+      showM('Saved!', false);
+      var self = this; setTimeout(function() { self.textContent = old; }, 1200);
     };
 
     $('pass-gps').onclick = function() {
-      const b = this; b.textContent = '...';
-      navigator.geolocation.getCurrentPosition(async p => {
+      var b = this; b.textContent = '...';
+      navigator.geolocation.getCurrentPosition(async function(p) {
         try {
-          const url = 'https://nominatim.openstreetmap' + '.org/reverse?format=json&lat=' + p.coords.latitude + '&lon=' + p.coords.longitude;
-          const r = await fetch(url), j = await r.json();
+          var url = 'https://nominatim.openstreetmap' + '.org/reverse?format=json&lat=' + p.coords.latitude + '&lon=' + p.coords.longitude;
+          var r = await fetch(url), j = await r.json();
           if (j && j.address) {
-            const a = j.address;
-            const str = [a.road, a.house_number, a.postcode, a.city || a.town || a.village].filter(Boolean).join(' ');
+            var a = j.address;
+            var str = [a.road, a.house_number, a.postcode, a.city || a.town || a.village].filter(Boolean).join(' ');
             $('pass-addr').value = str; objPassport.address = str; savePass();
           }
-          b.textContent = '📍 OK';
+          b.textContent = 'GPS OK';
         } catch (e) { b.textContent = 'ERR'; }
-      }, () => { b.textContent = 'NO GPS'; });
+      }, function() { b.textContent = 'NO GPS'; });
     };
 
     function renderQuote() {
-      const box = $('q-list'); box.innerHTML = ''; let sum = 0;
-      quoteItems.forEach(q => {
+      var box = $('q-list'); box.innerHTML = ''; var sum = 0;
+      quoteItems.forEach(function(q) {
         sum += q.total;
-        const row = document.createElement('div'); row.className = 'item';
-        row.innerHTML = `<span>${q.title} (${q.qty} ${q.unit})</span><span><b>${q.total.toFixed(2)} €</b></span>`;
+        var row = document.createElement('div'); row.className = 'item';
+        row.innerHTML = '<span>' + q.title + ' (' + q.qty + ' ' + q.unit + ')</span><span><b>' + q.total.toFixed(2) + ' EUR</b></span>';
         box.appendChild(row);
       });
-      $('q-tot').textContent = `Total (Netto): ${sum.toFixed(2)} €`;
+      $('q-tot').textContent = 'Total (Netto): ' + sum.toFixed(2) + ' EUR';
     }
-    $('q-add').onclick = () => {
-      const parts = $('q-sel').value.split('|'), qty = Math.max(1, parseFloat($('q-qty').value) || 1), price = parseFloat(parts[2]);
-      quoteItems.push({ title: parts[0], unit: parts[1], price, qty, total: price * qty });
+    $('q-add').onclick = function() {
+      var parts = $('q-sel').value.split('|'), qty = Math.max(1, parseFloat($('q-qty').value) || 1), price = parseFloat(parts.item(2));
+      quoteItems.push({ title: parts.item(0), unit: parts.item(1), price: price, qty: qty, total: price * qty });
       renderQuote();
     };
-    $('q-exp').onclick = () => {
+    $('q-exp').onclick = function() {
       if (quoteItems.length === 0) return;
       syncCurrentLang();
-      let qSum = 0;
-      const qRows = quoteItems.map(q => {
+      var qSum = 0;
+      var qRows = quoteItems.map(function(q) {
         qSum += q.total;
-        return `<tr><td>${q.title}</td><td>${q.qty} ${q.unit}</td><td>${q.price.toFixed(2)} €</td><td><b>${q.total.toFixed(2)} €</b></td></tr>`;
+        return '<tr><td>' + q.title + '</td><td>' + q.qty + ' ' + q.unit + '</td><td>' + q.price.toFixed(2) + ' EUR</td><td><b>' + q.total.toFixed(2) + ' EUR</b></td></tr>';
       }).join('');
-      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}</style></head><body>${buildWhiteLabelHeader()}<h3>${getU(L).rQuo}</h3><table><tr><th>Position</th><th>Menge</th><th>Preis</th><th>Gesamt</th></tr>${qRows}<tr style="background:#fff7ed;"><td colspan="3"><b>Total (Netto)</b></td><td><b style="color:#ea580c;font-size:15px;">${qSum.toFixed(2)} €</b></td></tr></table>${buildSignatureFooter()}</body></html>`;
+      var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}</style></head><body>' + buildWhiteLabelHeader() + '<h3>' + getU(L).rQuo + '</h3><table><tr><th>Position</th><th>Menge</th><th>Preis</th><th>Gesamt</th></tr>' + qRows + '<tr style="background:#fff7ed;"><td colspan="3"><b>Total (Netto)</b></td><td><b style="color:#ea580c;font-size:15px;">' + qSum.toFixed(2) + ' EUR</b></td></tr></table>' + buildSignatureFooter() + '</body></html>';
       openReportViewer('Angebot-PDF', html);
     };
   }
@@ -1001,4 +994,3 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
   else initApp();
 })();
-
