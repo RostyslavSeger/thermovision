@@ -310,7 +310,7 @@
     if ($('roi-loss') && curEur > 0) { $('roi-loss').value = curEur; $('roi-loss').dispatchEvent(new Event('input')); }
     tm.style.display = 'flex';
   }
-  function openReportViewer(filename, htmlBody) {
+    function openReportViewer(filename, htmlBody) {
     syncCurrentLang();
     const u = getU(L);
     let rv = document.getElementById('rep-viewer');
@@ -318,57 +318,45 @@
       rv = document.createElement('div');
       rv.id = 'rep-viewer';
       rv.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0f172a;display:flex;flex-direction:column;';
-      rv.innerHTML = `<div style="display:flex;gap:8px;padding:10px;background:#1e293b;border-bottom:1px solid #334155;align-items:center;"><button id="rv-save-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:12px;font-size:13px;"></button><button id="rv-cls" class="bs" style="padding:12px 16px;font-size:14px;">✕</button></div><div id="rv-tip" style="display:none;background:#ea580c;color:#fff;font-size:12.5px;font-weight:bold;text-align:center;padding:10px;line-height:1.35;"></div><div id="rv-scroll" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:18px;border-radius:6px;max-width:780px;margin:0 auto;"></div><img id="rv-out-img" style="display:none;width:100%;max-width:780px;margin:0 auto;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,0.3);"></div>`;
+      rv.innerHTML = `<div style="display:flex;gap:6px;padding:10px;background:#1e293b;border-bottom:1px solid #334155;align-items:center;"><button id="rv-save-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:12px;font-size:12.5px;"></button><button id="rv-share" class="bs" style="flex:1;background:#0284c7;border:none;padding:12px;font-size:12.5px;">📤 SHARE</button><button id="rv-cls" class="bs" style="padding:12px 15px;font-size:14px;">✕</button></div><div id="rv-scroll" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:18px;border-radius:6px;max-width:780px;margin:0 auto;"></div></div>`;
       document.body.appendChild(rv);
       $('rv-cls').onclick = () => { rv.style.display = 'none'; };
     }
     $('rv-save-pdf').textContent = u.savPdf;
-    $('rv-sheet').style.display = 'block';
-    $('rv-out-img').style.display = 'none';
-    $('rv-tip').style.display = 'none';
     const cleanInner = htmlBody.replace(/^[\s\S]*?<body[^>]*>/i, '').replace(/<\/body>[\s\S]*$/i, '');
     $('rv-sheet').innerHTML = cleanInner;
 
     $('rv-save-pdf').onclick = function() {
       syncBizFromDOM();
-      const sheet = $('rv-sheet'), lines = sheet.innerText.split('\n').map(s => s.trim()).filter(Boolean);
-      const imgs = Array.from(sheet.querySelectorAll('img'));
-      const cv = document.createElement('canvas'); cv.width = 794; cv.height = Math.max(1050, 180 + lines.length * 25 + (imgs.length > 0 ? 300 : 0));
-      const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = '#ea580c'; ctx.fillRect(36, 36, 722, 6);
-      let y = 72;
-      lines.forEach((ln, idx) => {
-        ctx.fillStyle = idx === 0 ? '#ea580c' : '#0f172a';
-        ctx.font = idx === 0 ? 'bold 22px Arial' : (ln.includes(':') || ln.includes('€') ? 'bold 15px Arial' : '14px Arial');
-        ctx.fillText(ln.slice(0, 74), 38, y); y += idx === 0 ? 32 : 24;
-      });
-      let imgX = 38;
-      imgs.forEach(im => {
-        if (im.complete && im.naturalWidth > 0) {
-          const isSig = im.style.height === '68px';
-          ctx.drawImage(im, imgX, y + 12, isSig ? 220 : 340, isSig ? 68 : 230);
-          imgX += (isSig ? 220 : 340) + 18;
-        }
-      });
-      $('rv-out-img').src = cv.toDataURL('image/jpeg', 0.92);
-      $('rv-out-img').style.display = 'block';
-      sheet.style.display = 'none';
-      const tips = {
-        de: '✓ DOKUMENT BEREIT! Halten Sie das Blatt 1 Sekunde gedrückt → „Bild herunterladen / speichern“',
-        en: '✓ DOCUMENT READY! Press & hold the sheet for 1 second → “Download / Save image”',
-        ru: '✓ ДОКУМЕНТ ГОТОВ! Зажмите лист пальцем на 1 сек → «Скачать / Сохранить изображение»',
-        ua: '✓ ДОКУМЕНТ ГОТОВИЙ! Затисніть аркуш пальцем на 1 сек → «Завантажити / Зберегти зображення»',
-        pl: '✓ DOKUMENT GOTOWY! Przytrzymaj arkusz 1 sek → „Pobierz / Zapisz obraz”',
-        fr: '✓ DOCUMENT PRÊT ! Maintenez la feuille 1 sec → « Télécharger / Enregistrer l’image »',
-        es: '✓ ¡DOCUMENTO LISTO! Mantenga pulsada la hoja 1 seg → «Descargar / Guardar imagen»',
-        nl: '✓ DOCUMENT KLAAR! Houd het blad 1 sec ingedrukt → “Afbeelding downloaden / opslaan”'
-      };
-      $('rv-tip').textContent = tips[L] || tips.de;
-      $('rv-tip').style.display = 'block';
-      this.textContent = '✓ OK';
+      const origChildren = Array.from(document.body.children).filter(el => el.id !== 'rep-viewer');
+      origChildren.forEach(el => { el.dataset.prevDisp = el.style.display; el.style.display = 'none'; });
+      rv.style.position = 'static';
+      $('rv-scroll').style.overflow = 'visible';
+      $('rv-scroll').style.background = '#fff';
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          rv.style.position = 'fixed';
+          $('rv-scroll').style.overflow = 'auto';
+          $('rv-scroll').style.background = '#cbd5e1';
+          origChildren.forEach(el => { el.style.display = el.dataset.prevDisp || ''; });
+        }, 500);
+      }, 150);
     };
+
+    $('rv-share').onclick = async function() {
+      syncBizFromDOM();
+      const txt = $('rv-sheet').innerText;
+      if (navigator.share) {
+        try { await navigator.share({ title: filename, text: txt }); return; } catch (e) {}
+      }
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      showM('✓ Copied!', false);
+    };
+
     rv.style.display = 'flex';
   }
+
   function initApp() {
     $('mcls').onclick = () => { $('mod').style.display = 'none'; };
     $('leg-lnk').onclick = () => { syncCurrentLang(); showM(getD(L).leg, false); };
