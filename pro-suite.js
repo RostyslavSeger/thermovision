@@ -303,6 +303,13 @@
     return new Blob(parts, { type: 'application/pdf' });
   }
 
+      $('          <    }
+    $('tst-hdr').textContent = u.tstH;
+    $('tst-h1').textContent = u.t1; $('tst-h2').textContent = u.t2; $('tst-h3').textContent = u.t3;
+    $('tst-h4').textContent = u.t4; $('tst-h5').textContent = u.t5; $('tst-h6').textContent = u.t6;
+    if ($('roi-loss') && curEur > 0) { $('roi-loss').value = curEur; $('roi-loss').dispatchEvent(new Event('input')); }
+    tm.style.display = 'flex';
+  }
   function openReportViewer(filename, htmlBody) {
     syncCurrentLang();
     const u = getU(L);
@@ -311,19 +318,22 @@
       rv = document.createElement('div');
       rv.id = 'rep-viewer';
       rv.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0f172a;display:flex;flex-direction:column;';
-      rv.innerHTML = `<div style="display:flex;gap:8px;padding:10px;background:#1e293b;border-bottom:1px solid #334155;align-items:center;"><button id="rv-save-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:12px;font-size:13px;"></button><button id="rv-cls" class="bs" style="padding:12px 16px;font-size:14px;">✕</button></div><div id="rv-scroll" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:18px;border-radius:6px;max-width:780px;margin:0 auto;"></div></div>`;
+      rv.innerHTML = `<div style="display:flex;gap:8px;padding:10px;background:#1e293b;border-bottom:1px solid #334155;align-items:center;"><button id="rv-save-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:12px;font-size:13px;"></button><button id="rv-cls" class="bs" style="padding:12px 16px;font-size:14px;">✕</button></div><div id="rv-tip" style="display:none;background:#ea580c;color:#fff;font-size:12.5px;font-weight:bold;text-align:center;padding:10px;line-height:1.35;"></div><div id="rv-scroll" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:18px;border-radius:6px;max-width:780px;margin:0 auto;"></div><img id="rv-out-img" style="display:none;width:100%;max-width:780px;margin:0 auto;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,0.3);"></div>`;
       document.body.appendChild(rv);
       $('rv-cls').onclick = () => { rv.style.display = 'none'; };
     }
     $('rv-save-pdf').textContent = u.savPdf;
+    $('rv-sheet').style.display = 'block';
+    $('rv-out-img').style.display = 'none';
+    $('rv-tip').style.display = 'none';
     const cleanInner = htmlBody.replace(/^[\s\S]*?<body[^>]*>/i, '').replace(/<\/body>[\s\S]*$/i, '');
     $('rv-sheet').innerHTML = cleanInner;
 
-    $('rv-save-pdf').onclick = async function() {
-      const btn = this; btn.textContent = '⏳ PDF...'; syncBizFromDOM();
+    $('rv-save-pdf').onclick = function() {
+      syncBizFromDOM();
       const sheet = $('rv-sheet'), lines = sheet.innerText.split('\n').map(s => s.trim()).filter(Boolean);
       const imgs = Array.from(sheet.querySelectorAll('img'));
-      const cv = document.createElement('canvas'); cv.width = 794; cv.height = 1123;
+      const cv = document.createElement('canvas'); cv.width = 794; cv.height = Math.max(1050, 180 + lines.length * 25 + (imgs.length > 0 ? 300 : 0));
       const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.fillStyle = '#ea580c'; ctx.fillRect(36, 36, 722, 6);
       let y = 72;
@@ -340,23 +350,22 @@
           imgX += (isSig ? 220 : 340) + 18;
         }
       });
-      const pageImg = cv.toDataURL('image/jpeg', 0.90);
-      const pdfBlob = buildRawPdfBlob(pageImg, cv.width, cv.height);
-      const pdfFile = new File([pdfBlob], filename + '.pdf', { type: 'application/pdf' });
-
-      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-        try {
-          await navigator.share({ files: [pdfFile], title: filename + '.pdf' });
-          btn.textContent = '✓ PDF OK';
-          setTimeout(() => { btn.textContent = u.savPdf; }, 2000);
-          return;
-        } catch (e) {}
-      }
-      const url = URL.createObjectURL(pdfBlob);
-      const a = document.createElement('a'); a.href = url; a.download = filename + '.pdf';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      btn.textContent = '✓ PDF OK';
-      setTimeout(() => { btn.textContent = u.savPdf; }, 2000);
+      $('rv-out-img').src = cv.toDataURL('image/jpeg', 0.92);
+      $('rv-out-img').style.display = 'block';
+      sheet.style.display = 'none';
+      const tips = {
+        de: '✓ DOKUMENT BEREIT! Halten Sie das Blatt 1 Sekunde gedrückt → „Bild herunterladen / speichern“',
+        en: '✓ DOCUMENT READY! Press & hold the sheet for 1 second → “Download / Save image”',
+        ru: '✓ ДОКУМЕНТ ГОТОВ! Зажмите лист пальцем на 1 сек → «Скачать / Сохранить изображение»',
+        ua: '✓ ДОКУМЕНТ ГОТОВИЙ! Затисніть аркуш пальцем на 1 сек → «Завантажити / Зберегти зображення»',
+        pl: '✓ DOKUMENT GOTOWY! Przytrzymaj arkusz 1 sek → „Pobierz / Zapisz obraz”',
+        fr: '✓ DOCUMENT PRÊT ! Maintenez la feuille 1 sec → « Télécharger / Enregistrer l’image »',
+        es: '✓ ¡DOCUMENTO LISTO! Mantenga pulsada la hoja 1 seg → «Descargar / Guardar imagen»',
+        nl: '✓ DOCUMENT KLAAR! Houd het blad 1 sec ingedrukt → “Afbeelding downloaden / opslaan”'
+      };
+      $('rv-tip').textContent = tips[L] || tips.de;
+      $('rv-tip').style.display = 'block';
+      this.textContent = '✓ OK';
     };
     rv.style.display = 'flex';
   }
@@ -815,7 +824,6 @@
     if ($('roi-loss') && curEur > 0) { $('roi-loss').value = curEur; $('roi-loss').dispatchEvent(new Event('input')); }
     tm.style.display = 'flex';
   }
-
   function setupTestsLogic() {
     $('fr-calc').onclick = () => {
       const ti = parseFloat($('fr-ti').value) || 20, te = parseFloat($('fr-te').value) || -5, tsi = parseFloat($('fr-tsi').value) || 11.5;
@@ -865,11 +873,12 @@
     };
     function calcRoi() {
       const loss = parseFloat($('roi-loss').value) || 180, parts = $('roi-opt').value.split('|');
-      const cost = parseFloat(parts[0]), annualSave = loss * parseFloat(parts[1]), net10 = Math.round(annualSave * 10 - cost);
+      const cost = parseFloat(parts.item ? parts.item(0) : parts[0]), annualSave = loss * parseFloat(parts[1]), net10 = Math.round(annualSave * 10 - cost);
       $('roi-res').textContent = `ROI: ${annualSave > 0 ? (cost / annualSave).toFixed(1) : '∞'} yr • 10Y: ${net10 >= 0 ? '+' : ''}${net10} €`;
     }
     $('roi-loss').oninput = calcRoi; $('roi-opt').onchange = calcRoi; calcRoi();
   }
+
   function openB2BModal() {
     syncCurrentLang();
     const u = getU(L);
@@ -931,7 +940,6 @@
     savePass();
     bm.style.display = 'flex';
   }
-
   function setupB2BLogic() {
     const scv = $('sig-cv'), sctx = scv.getContext('2d');
     sctx.strokeStyle = '#0f172a'; sctx.lineWidth = 2.5; sctx.lineCap = 'round';
@@ -1005,3 +1013,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
   else initApp();
 })();
+
