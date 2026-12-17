@@ -1,4 +1,4 @@
-  (function() {
+(function() {
   window.alert = function() {};
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister()));
@@ -17,47 +17,47 @@
   const U = {
     de: {
       gBtn:"📖 VOLLSTÄNDIGE ANLEITUNG",
-      gTxt:"VOLLSTÄNDIGE BEDIENUNGSANLEITUNG THERMOVISION PRO:\n1. LIVE-SCANNER: Misst Zugluft ('LECK %' & 'STROM m/s') in Echtzeit. 'MIN COLD' markiert die kälteste Wärmebrücke. 'FLIR' wechselt Paletten (IRON/RAINBOW/ARCTIC).\n2. 3-SCHRITT FENSTER-AUDIT: Tippen Sie auf 'START AUDIT' und prüfen Sie Glasmitte, Seite und Fensterbank. Im Tab 'AUDIT €' berechnen Sie Verlust in kWh & €/Jahr.\n3. TAUPUNKT & SCHIMMEL: Berechnet exakten Taupunkt (°C) und Schimmelrisiko.\n4. 📂 IR LAB: Lädt Wärmebilder, markiert Hot/Cold-Spots, verfolgt Heizungsrohre ('Rohr-Spur') und vergleicht Vorher/Nachher.\n5. 🧪 PRO TESTS: DIN 4108-2 fRsi-Faktor (<0,70 = Baumangel), VDE-Elektrocheck, Blower-Door Lite (5s), Heizung ΔT-Abgleich, 6-Punkte-Abnahme & ROI-Rechner.\n6. 🏢 B2B WHITE-LABEL: Firmenkopf, digitale Unterschrift, GPS-Adresse, Angebots-Kalkulator & PDF-Export.",
+      gTxt:"BEDIENUNGSANLEITUNG THERMOVISION PRO:\n1. LIVE-SCANNER: Misst Zugluft ('LECK %' & 'STROM m/s') in Echtzeit. 'MIN COLD' markiert die kälteste Wärmebrücke. 'FLIR' wechselt Paletten (IRON/RAINBOW/ARCTIC).\n2. 3-SCHRITT FENSTER-AUDIT: Tippen Sie auf 'START AUDIT' und prüfen Sie Glasmitte, Dichtung und Fensterbank. Im Tab 'AUDIT €' berechnen Sie Verlust in kWh & €/Jahr.\n3. TAUPUNKT & SCHIMMEL: Berechnet exakten Taupunkt (°C) und Schimmelrisiko.\n4. 📂 IR LAB: Lädt Wärmebilder, markiert Hot/Cold-Spots, verfolgt Heizungsrohre ('Rohr-Spur') und vergleicht Vorher/Nachher.\n5. 🧪 PRO TESTS: DIN 4108-2 fRsi-Faktor (<0,70 = Baumangel), VDE-Elektrocheck, Blower-Door Lite (5s), Heizung ΔT-Abgleich, 6-Punkte-Abnahme & ROI-Rechner.\n6. 🏢 B2B WHITE-LABEL: Firmenkopf, digitale Unterschrift, GPS-Adresse, Angebots-Kalkulator & PDF-Export.",
       pTitle:"🚀 THERMOVISION PRO — B2B BAU- & ENERGIE-SUITE", p1:"📐 1. DIN 4108-2 fRsi-Rechner & VDE-Elektrocheck", p2:"📂 2. IR-Labor (Vorher/Nachher ΔT) & Rohr-Mapper", p3:"🏢 3. White-Label PDF-Gutachten (Logo, Unterschrift & Angebot)",
       subM:"📅 1 MONAT — 3,99 €", subY:"🔥 1 JAHR — 25,99 € (-46%)", keyH:"Oder Lizenzschlüssel eingeben:",
       labH:"📂 IR-LABOR & THERMAL DIFF", loadB:"📂 IR-Foto", spotB:"🎯 Hot/Cold", pipeB:"🔥 Rohr-Spur", labTip:"💡 IR-Foto laden & '1. Vorher' / '2. Nachher' speichern.", b1:"1. Vorher", b2:"2. Nachher", dinB:"📄 DIN PDF",
       tstH:"🧪 PRO DIAGNOSE-SUITE", t1:"1. 📐 DIN 4108-2 fRsi (Baumangel)", t2:"2. ⚡ Elektro- & PV-Check (VDE)", t3:"3. 💨 Blower-Door Lite (5s)", t4:"4. 🔥 Heizung ΔT-Abgleich", t5:"5. 📋 Wohnungsabnahme (6 Punkte)", t6:"6. 💰 Sanierungs-ROI Rechner",
       b2bH:"🏢 B2B FIRMENPROFIL & ANGEBOT", bh1:"1. 🏢 Firmenprofil & Unterschrift", bh2:"2. 📍 Objekt-Pass (DIN 13187)", bh3:"3. 💶 Angebots-Kalkulator",
       savP:"💾 Profil & Unterschrift speichern", clrS:"Löschen", addQ:"+ Position hinzufügen", expQ:"📄 Angebot als PDF speichern",
-      savPdf:"💾 ALS PDF SPEICHERN", copyD:"📋 TEXT KOPIEREN", rDoc:"Thermografie- & Energieverlust-Protokoll", rQuo:"Kostenvoranschlag / Angebot (Netto)", rSig:"Unterschrift / Stempel"
+      savPdf:"💾 ALS PDF SPEICHERN", rDoc:"Thermografie- & Energieverlust-Protokoll", rQuo:"Kostenvoranschlag / Angebot (Netto)", rSig:"Unterschrift / Stempel"
     },
     en: {
       gBtn:"📖 COMPLETE USER GUIDE",
-      gTxt:"COMPLETE USER GUIDE THERMOVISION PRO:\n1. LIVE SCANNER: Measures drafts ('LEAK %' & 'FLOW m/s') in real time. 'MIN COLD' tracks the coldest thermal bridge. 'FLIR' switches palettes (IRON/RAINBOW/ARCTIC).\n2. 3-STEP WINDOW AUDIT: Tap 'START AUDIT' and scan glass center, side seal, and sill. In 'AUDIT €', calculate loss in kWh & €/year.\n3. DEW POINT & MOLD: Calculates exact dew point (°C) and mold risk.\n4. 📂 IR LAB: Load IR photos, detect Hot/Cold spots, trace pipes ('Pipe Trace'), and compare Before/After.\n5. 🧪 PRO TESTS: DIN 4108-2 fRsi factor (<0.70 = structural defect), VDE electrical check, Blower-Door Lite (5s), Heating ΔT balancing, 6-point handover & ROI calculator.\n6. 🏢 B2B WHITE-LABEL: Company header, digital signature, GPS address, quote calculator & PDF export.",
+      gTxt:"THERMOVISION PRO USER GUIDE:\n1. LIVE SCANNER: Measures drafts ('LEAK %' & 'FLOW m/s') in real time. 'MIN COLD' tracks the coldest thermal bridge. 'FLIR' switches palettes (IRON/RAINBOW/ARCTIC).\n2. 3-STEP WINDOW AUDIT: Tap 'START AUDIT' and scan glass center, side seal, and sill. In 'AUDIT €', calculate loss in kWh & €/year.\n3. DEW POINT & MOLD: Calculates exact dew point (°C) and mold risk.\n4. 📂 IR LAB: Load IR photos, detect Hot/Cold spots, trace pipes ('Pipe Trace'), and compare Before/After.\n5. 🧪 PRO TESTS: DIN 4108-2 fRsi factor (<0.70 = structural defect), VDE electrical check, Blower-Door Lite (5s), Heating ΔT balancing, 6-point handover & ROI calculator.\n6. 🏢 B2B WHITE-LABEL: Company header, digital signature, GPS address, quote calculator & PDF export.",
       pTitle:"🚀 THERMOVISION PRO — B2B BUILDING & ENERGY SUITE", p1:"📐 1. DIN 4108-2 fRsi Defect Factor & VDE Electrical Check", p2:"📂 2. IR Lab (Before/After ΔT) & Pipe Mapper", p3:"🏢 3. White-Label PDF Reports (Header, Signature & Quote)",
       subM:"📅 1 MONTH — 3.99 €", subY:"🔥 1 YEAR — 25.99 € (-46%)", keyH:"Or enter license key:",
       labH:"📂 IR LAB & THERMAL DIFF", loadB:"📂 IR Photo", spotB:"🎯 Hot/Cold", pipeB:"🔥 Pipe Trace", labTip:"💡 Load IR photo & save '1. Before' / '2. After'.", b1:"1. Before", b2:"2. After", dinB:"📄 DIN PDF",
       tstH:"🧪 PRO DIAGNOSTIC SUITE", t1:"1. 📐 DIN 4108-2 fRsi Defect Factor", t2:"2. ⚡ Electrical & PV Check (VDE)", t3:"3. 💨 Blower-Door Lite (5s)", t4:"4. 🔥 Heating ΔT Balancing", t5:"5. 📋 Property Handover (6 Points)", t6:"6. 💰 Renovation ROI Calculator",
       b2bH:"🏢 B2B COMPANY PROFILE & QUOTE", bh1:"1. 🏢 Company Profile & Signature", bh2:"2. 📍 Property Pass (DIN 13187)", bh3:"3. 💶 Quote Calculator",
       savP:"💾 Save Profile & Signature", clrS:"Clear", addQ:"+ Add Quote Item", expQ:"📄 Save Quote as PDF",
-      savPdf:"💾 SAVE AS PDF", copyD:"📋 COPY TEXT", rDoc:"Thermography & Energy Loss Protocol", rQuo:"Cost Estimate / Quote (Net)", rSig:"Signature / Stamp"
+      savPdf:"💾 SAVE AS PDF", rDoc:"Thermography & Energy Loss Protocol", rQuo:"Cost Estimate / Quote (Net)", rSig:"Signature / Stamp"
     },
     ru: {
       gBtn:"📖 ПОЛНАЯ ИНСТРУКЦИЯ",
-      gTxt:"ПОЛНАЯ ИНСТРУКЦИЯ ПО ВСЕМ ВОЗМОЖНОСТЯМ THERMOVISION PRO:\n1. ЖИВОЙ СКАНЕР: Измеряет сквозняки ('УТЕЧКА %' и 'ПОТОК м/с') в реальном времени. 'MIN COLD' автоматически находит самый холодный участок. 'FLIR' меняет палитры (IRON/RAINBOW/ARCTIC).\n2. 3-ШАГОВЫЙ АУДИТ ОКНА: Нажмите 'START AUDIT' и проверьте центр стекла, уплотнитель и подоконник. В 'АУДИТ €' рассчитайте потери в кВт·ч и €/год.\n3. ТОЧКА РОСЫ И ПЛЕСЕНЬ: Рассчитывает точку росы (°C) и риск появления плесени.\n4. 📂 IR LAB: Загружайте фото тепловизора, находите точки Hot/Cold, ищите трубы ('Поиск труб') и сравнивайте До/После.\n5. 🧪 ПРОФЕССИОНАЛЬНЫЕ ТЕСТЫ: Фактор промерзания fRsi (<0,70 = строительный дефект DIN 4108-2), проверка электрощитка VDE, Blower-Door Lite (5с), балансировка батарей ΔT, приёмка квартиры (6 точек) и калькулятор ROI.\n6. 🏢 B2B ПРОФИЛЬ: Шапка фирмы, живая подпись, GPS-адрес, смета работ и сохранение в PDF.",
-      pTitle:"🚀 THERMOVISION PRO — B2B ПАКЕТ ДЛЯ СТРОИТЕЛЕЙ И АУДИТОРОВ", p1:"📐 1. Расчёт дефекта fRsi ≥ 0.70 (DIN 4108-2) и проверка щитка (VDE)", p2:"📂 2. IR-Лаборатория (эффект До/После) и поиск труб", p3:"🏢 3. Брендированные PDF-отчёты (фирма, живая подпись и смета)",
+      gTxt:"ИНСТРУКЦИЯ THERMOVISION PRO:\n1. ЖИВОЙ СКАНЕР: Измеряет сквозняки ('УТЕЧКА %' и 'ПОТОК м/с') в реальном времени. 'MIN COLD' находит самый холодный участок. 'FLIR' меняет палитры (IRON/RAINBOW/ARCTIC).\n2. 3-ШАГОВЫЙ АУДИТ ОКНА: Нажмите 'START AUDIT' и проверьте центр стекла, уплотнитель и подоконник. В 'АУДИТ €' рассчитайте потери в кВт·ч и €/год.\n3. ТОЧКА РОСЫ И ПЛЕСЕНЬ: Рассчитывает точку росы (°C) и риск появления плесени.\n4. 📂 IR LAB: Загружайте фото тепловизора, находите точки Hot/Cold, ищите трубы ('Поиск труб') и сравнивайте До/После.\n5. 🧪 ПРОФЕССИОНАЛЬНЫЕ ТЕСТЫ: Фактор промерзания fRsi (<0,70 = строительный дефект DIN 4108-2), проверка электрощитка VDE, Blower-Door Lite (5с), балансировка батарей ΔT, приёмка квартиры (6 точек) и калькулятор ROI.\n6. 🏢 B2B ПРОФИЛЬ: Шапка фирмы, живая подпись, GPS-адрес, смета работ и сохранение в PDF.",
+      pTitle:"🚀 THERMOVISION PRO — B2B ПАКЕТ ДЛЯ СТРОИТЕЛЕЙ И ЭНЕРГОАУДИТОРОВ", p1:"📐 1. Расчёт дефекта fRsi ≥ 0.70 (DIN 4108-2) и проверка щитка (VDE)", p2:"📂 2. IR-Лаборатория (эффект До/После) и поиск труб", p3:"🏢 3. Брендированные PDF-отчёты (фирма, живая подпись и смета)",
       subM:"📅 1 МЕСЯЦ — 3,99 €", subY:"🔥 1 ГОД — 25,99 € (-46%)", keyH:"Или введите лицензионный ключ:",
       labH:"📂 IR-ЛАБОРАТОРИЯ И THERMAL DIFF", loadB:"📂 IR-Фото", spotB:"🎯 Hot/Cold", pipeB:"🔥 Поиск труб", labTip:"💡 Загрузите IR-фото и нажмите '1. До' / '2. После'.", b1:"1. До", b2:"2. После", dinB:"📄 Отчёт PDF",
       tstH:"🧪 ПРОФЕССИОНАЛЬНЫЕ ТЕСТЫ", t1:"1. 📐 Фактор промерзания fRsi (DIN 4108-2)", t2:"2. ⚡ Инспекция электрощитка и PV (VDE)", t3:"3. 💨 Blower-Door Lite (тест 5 сек)", t4:"4. 🔥 Балансировка батарей (ΔT-тест)", t5:"5. 📋 Приёмка квартиры (6 точек)", t6:"6. 💰 Калькулятор окупаемости (ROI)",
       b2bH:"🏢 B2B ПРОФИЛЬ ФИРМЫ И СМЕТА", bh1:"1. 🏢 Данные компании и подпись", bh2:"2. 📍 Паспорт объекта (GPS / DIN)", bh3:"3. 💶 Калькулятор сметы работ",
       savP:"💾 Сохранить профиль и подпись", clrS:"Очистить", addQ:"+ Добавить в смету", expQ:"📄 Сохранить смету в PDF",
-      savPdf:"💾 СОХРАНИТЬ В PDF", copyD:"📋 КОПИРОВАТЬ ТЕКСТ", rDoc:"Протокол термографии и теплопотерь", rQuo:"Смета на ремонтные работы (Нетто)", rSig:"Подпись / Печать"
+      savPdf:"💾 СОХРАНИТЬ В PDF", rDoc:"Протокол термографии и теплопотерь", rQuo:"Смета на ремонтные работы (Нетто)", rSig:"Подпись / Печать"
     },
     ua: {
       gBtn:"📖 ПОВНА ІНСТРУКЦІЯ",
-      gTxt:"ПОВНА ІНСТРУКЦІЯ З УСІХ МОЖЛИВОСТЕЙ THERMOVISION PRO:\n1. ЖИВИЙ СКАНЕР: Вимірює протяги ('ВТРАТА %' та 'ПОТІК м/с') у реальному часі. 'MIN COLD' знаходить найхолодніший місток холоду.\n2. 3-КРОКОВИЙ АУДИТ ВІКНА: Натисніть 'START AUDIT' і перевірте центр скла, ущільнювач і підвіконня. У 'АУДИТ €' розрахуйте втрати в кВт·год та €/рік.\n3. ТОЧКА РОСИ ТА ПЛІСНЯВА: Визначає точку роси (°C) і ризик появи плісняви.\n4. 📂 IR LAB: Завантажуйте фото тепловізора, знаходьте точки Hot/Cold, шукайте труби та порівнюйте До/Після.\n5. 🧪 ТЕСТИ PRO: Фактор fRsi (<0,70 = дефект DIN 4108-2), перевірка електрики VDE, Blower-Door Lite (5с), балансування батарей ΔT, приймання квартири (6 точок) та ROI.\n6. 🏢 B2B ПРОФІЛЬ: Шапка фірми, живий підпис, GPS-адреса, кошторис і збереження у PDF.",
+      gTxt:"ІНСТРУКЦІЯ THERMOVISION PRO:\n1. ЖИВИЙ СКАНЕР: Вимірює протяги ('ВТРАТА %' та 'ПОТІК м/с') у реальному часі. 'MIN COLD' знаходить місток холоду.\n2. 3-КРОКОВИЙ АУДИТ ВІКНА: Натисніть 'START AUDIT' і перевірте центр скла, ущільнювач і підвіконня. У 'АУДИТ €' розрахуйте втрати в кВт·год та €/рік.\n3. ТОЧКА РОСИ ТА ПЛІСНЯВА: Визначає точку роси (°C) і ризик плісняви.\n4. 📂 IR LAB: Завантажуйте фото тепловізора, знаходьте точки Hot/Cold, шукайте труби та порівнюйте До/Після.\n5. 🧪 ТЕСТИ PRO: Фактор fRsi (<0,70 = дефект DIN 4108-2), перевірка електрики VDE, Blower-Door Lite (5с), балансування батарей ΔT, приймання квартири (6 точок) та ROI.\n6. 🏢 B2B ПРОФІЛЬ: Шапка фірми, живий підпис, GPS-адреса, кошторис і збереження у PDF.",
       pTitle:"🚀 THERMOVISION PRO — B2B ПАКЕТ ДЛЯ БУДІВЕЛЬНИКІВ ТА АУДИТОРІВ", p1:"📐 1. Розрахунок дефекту fRsi ≥ 0.70 та перевірка щитка (VDE)", p2:"📂 2. IR-Лабораторія (ефект До/Після) та пошук труб", p3:"🏢 3. Брендовані PDF-звіти (фірма, підпис та кошторис)",
       subM:"📅 1 МІСЯЦЬ — 3,99 €", subY:"🔥 1 РІК — 25,99 € (-46%)", keyH:"Або введіть ліцензійний ключ:",
       labH:"📂 IR-ЛАБОРАТОРІЯ", loadB:"📂 IR-Фото", spotB:"🎯 Hot/Cold", pipeB:"🔥 Пошук труб", labTip:"💡 Завантажте IR-фото та натисніть '1. До' / '2. Після'.", b1:"1. До", b2:"2. Після", dinB:"📄 Звіт PDF",
       tstH:"🧪 ПРОФЕСІЙНІ ТЕСТИ", t1:"1. 📐 Фактор промерзання fRsi (DIN 4108-2)", t2:"2. ⚡ Перевірка електрощитка (VDE)", t3:"3. 💨 Blower-Door Lite (5 сек)", t4:"4. 🔥 Балансування батарей (ΔT)", t5:"5. 📋 Приймання квартири (6 точок)", t6:"6. 💰 Калькулятор окупності (ROI)",
       b2bH:"🏢 B2B ПРОФІЛЬ ФІРМИ ТА КОШТОРИС", bh1:"1. 🏢 Дані компанії та підпис", bh2:"2. 📍 Паспорт об'єкта (GPS)", bh3:"3. 💶 Калькулятор кошторису",
       savP:"💾 Зберегти профіль і підпис", clrS:"Очистити", addQ:"+ Додати до кошторису", expQ:"📄 Зберегти кошторис у PDF",
-      savPdf:"💾 ЗБЕРЕГТИ У PDF", copyD:"📋 КОПІЮВАТИ ТЕКСТ", rDoc:"Протокол термографії та тепловтрат", rQuo:"Кошторис на роботи (Нетто)", rSig:"Підпис / Печатка"
+      savPdf:"💾 ЗБЕРЕГТИ У PDF", rDoc:"Протокол термографії та тепловтрат", rQuo:"Кошторис на роботи (Нетто)", rSig:"Підпис / Печатка"
     },
     pl: {
       gBtn:"📖 PEŁNA INSTRUKCJA",
@@ -68,7 +68,7 @@
       tstH:"🧪 TESTY DIAGNOSTYCZNE PRO", t1:"1. 📐 Współczynnik fRsi (DIN 4108-2)", t2:"2. ⚡ Kontrola elektryki i PV (VDE)", t3:"3. 💨 Blower-Door Lite (5s)", t4:"4. 🔥 Równoważenie grzejników (ΔT)", t5:"5. 📋 Odbiór mieszkania (6 pkt)", t6:"6. 💰 Kalkulator zwrotu (ROI)",
       b2bH:"🏢 PROFIL FIRMY B2B I KOSZTORYS", bh1:"1. 🏢 Dane firmy i podpis", bh2:"2. 📍 Paszport obiektu (GPS)", bh3:"3. 💶 Kalkulator kosztorysu",
       savP:"💾 Zapisz profil i podpis", clrS:"Wyczyść", addQ:"+ Dodaj pozycję", expQ:"📄 Zapisz kosztorys PDF",
-      savPdf:"💾 ZAPISZ JAKO PDF", copyD:"📋 KOPIUJ TEKST", rDoc:"Protokół termograficzny i strat energii", rQuo:"Kosztorys prac remontowych (Netto)", rSig:"Podpis / Pieczęć"
+      savPdf:"💾 ZAPISZ JAKO PDF", rDoc:"Protokół termograficzny i strat energii", rQuo:"Kosztorys prac remontowych (Netto)", rSig:"Podpis / Pieczęć"
     },
     fr: {
       gBtn:"📖 GUIDE COMPLET",
@@ -79,7 +79,7 @@
       tstH:"🧪 TESTS DE DIAGNOSTIC PRO", t1:"1. 📐 Facteur fRsi (DIN 4108-2)", t2:"2. ⚡ Inspection électrique & PV (VDE)", t3:"3. 💨 Blower-Door Lite (5s)", t4:"4. 🔥 Équilibrage chauffage (ΔT)", t5:"5. 📋 Réception logement (6 pts)", t6:"6. 💰 Calculateur ROI rénovation",
       b2bH:"🏢 PROFIL SOCIÉTÉ B2B & DEVIS", bh1:"1. 🏢 Société et signature", bh2:"2. 📍 Passeport bâtiment (GPS)", bh3:"3. 💶 Calculateur de devis",
       savP:"💾 Enregistrer profil et signature", clrS:"Effacer", addQ:"+ Ajouter au devis", expQ:"📄 Enregistrer devis PDF",
-      savPdf:"💾 ENREGISTRER EN PDF", copyD:"📋 COPIER LE TEXTE", rDoc:"Protocole thermographique et pertes d'énergie", rQuo:"Devis estimatif des travaux (HT)", rSig:"Signature / Cachet"
+      savPdf:"💾 ENREGISTRER EN PDF", rDoc:"Protocole thermographique et pertes d'énergie", rQuo:"Devis estimatif des travaux (HT)", rSig:"Signature / Cachet"
     },
     es: {
       gBtn:"📖 GUÍA COMPLETA",
@@ -90,7 +90,7 @@
       tstH:"🧪 PRUEBAS DE DIAGNÓSTICO PRO", t1:"1. 📐 Factor fRsi (DIN 4108-2)", t2:"2. ⚡ Inspección eléctrica y PV (VDE)", t3:"3. 💨 Blower-Door Lite (5s)", t4:"4. 🔥 Equilibrado calefacción (ΔT)", t5:"5. 📋 Entrega de vivienda (6 pts)", t6:"6. 💰 Calculadora ROI reforma",
       b2bH:"🏢 PERFIL EMPRESA B2B Y PRESUPUESTO", bh1:"1. 🏢 Empresa y firma", bh2:"2. 📍 Pasaporte inmueble (GPS)", bh3:"3. 💶 Calculadora presupuesto",
       savP:"💾 Guardar perfil y firma", clrS:"Borrar", addQ:"+ Añadir partida", expQ:"📄 Guardar presupuesto PDF",
-      savPdf:"💾 GUARDAR COMO PDF", copyD:"📋 COPIAR TEXTO", rDoc:"Protocolo termográfico y pérdida energética", rQuo:"Presupuesto de reparación (Neto)", rSig:"Firma / Sello"
+      savPdf:"💾 GUARDAR COMO PDF", rDoc:"Protocolo termográfico y pérdida energética", rQuo:"Presupuesto de reparación (Neto)", rSig:"Firma / Sello"
     },
     nl: {
       gBtn:"📖 VOLLEDIGE HANDLEIDING",
@@ -101,7 +101,7 @@
       tstH:"🧪 PRO DIAGNOSE-TESTS", t1:"1. 📐 DIN 4108-2 fRsi-factor", t2:"2. ⚡ Elektro & PV-check (VDE)", t3:"3. 💨 Blower-Door Lite (5s)", t4:"4. 🔥 Verwarming ΔT-balans", t5:"5. 📋 Woningoplevering (6 punten)", t6:"6. 💰 Renovatie ROI-calculator",
       b2bH:"🏢 B2B BEDRIJFSPROFIEL & OFFERTE", bh1:"1. 🏢 Bedrijfsgegevens & handtekening", bh2:"2. 📍 Objectpaspoort (GPS)", bh3:"3. 💶 Offertecalculator",
       savP:"💾 Profiel & handtekening opslaan", clrS:"Wissen", addQ:"+ Toevoegen aan offerte", expQ:"📄 Offerte opslaan als PDF",
-      savPdf:"💾 OPSLAAN ALS PDF", copyD:"📋 TEKST KOPIËREN", rDoc:"Thermografie- & energieverliesprotocol", rQuo:"Kostenraming / Renovatieofferte (Netto)", rSig:"Handtekening / Stempel"
+      savPdf:"💾 OPSLAAN ALS PDF", rDoc:"Thermografie- & energieverliesprotocol", rQuo:"Kostenraming / Renovatieofferte (Netto)", rSig:"Handtekening / Stempel"
     }
   };
   let L = 'de', pal = 'IRON', base32 = null, sm = new Array(40).fill(0), torch = false;
@@ -118,6 +118,13 @@
   function savePass() { localStorage.setItem('tv_pass', JSON.stringify(objPassport)); }
   function getD(lang) { return D[lang] || D.de; }
   function getU(lang) { return U[lang] || U.de; }
+
+  function syncCurrentLang() {
+    const activeBtn = document.querySelector('.lb.on');
+    if (activeBtn && activeBtn.dataset && activeBtn.dataset.l && D[activeBtn.dataset.l]) {
+      L = activeBtn.dataset.l;
+    }
+  }
 
   function applyLanguage(c) {
     if (!D[c]) return;
@@ -156,8 +163,8 @@
     updateProUI(); ca(); cd();
     document.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.dataset.l === c));
   }
-
   function showM(t, p) {
+    syncCurrentLang();
     const u = getU(L);
     if (p) {
       $('mtxt').innerHTML = `
@@ -204,6 +211,7 @@
   }
 
   function openPro() { showM(isPro ? 'PRO B2B LIZENZ AKTIV ✓' : '', !isPro); }
+
   function updateProUI() {
     const d = getD(L);
     if (isPro) { $('pro-btn').textContent = 'PRO ✓'; $('gps-btn').textContent = 'GPS AUTO'; $('rep-btn').textContent = d.rep; }
@@ -235,7 +243,6 @@
     else if (w <= dp + 2.5) { s.textContent = d.wrn; s.style.color = '#ffcc00'; tp.textContent = isPro ? 'ROI: <55% RH.' : '🔒 ROI'; }
     else { s.textContent = d.ok; s.style.color = '#32d74b'; tp.textContent = ''; }
   }
-
   function syncBizFromDOM() {
     if ($('b2b-comp')) bizProfile.company = $('b2b-comp').value.trim();
     if ($('b2b-eng')) bizProfile.engineer = $('b2b-eng').value.trim();
@@ -264,36 +271,55 @@
     return `<div style="margin-top:24px;padding-top:12px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:flex-end;font-size:11.5px;color:#334155;"><div>${sigImg}<span>${u.rSig} (${bizProfile.engineer || bizProfile.company || 'PRO'})</span></div><div style="text-align:right;color:#64748b;">DIN 4108-2 / GEG</div></div>`;
   }
 
-  function loadJsPdf(cb) {
-    if (window.jspdf && window.jspdf.jsPDF) { cb(false); return; }
-    const s = document.createElement('script');
-    s.src = 'https://cloudflare.com';
-    s.onload = () => cb(false);
-    s.onerror = () => cb(true);
-    document.head.appendChild(s);
+  function buildRawPdfBlob(jpegDataUrl, wPx, hPx) {
+    const b64 = jpegDataUrl.split(',')[1];
+    const bin = atob(b64);
+    const imgBytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) imgBytes[i] = bin.charCodeAt(i);
+
+    const enc = new TextEncoder();
+    const parts = new Array();
+    const offsets = new Array();
+    let pos = 0;
+    const pushStr = str => { const b = enc.encode(str); parts.push(b); pos += b.length; };
+    const pushBytes = b => { parts.push(b); pos += b.length; };
+
+    pushStr('%PDF-1.4\n');
+    offsets.push(pos); pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offsets.push(pos); pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offsets.push(pos); pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    offsets.push(pos); pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${wPx} /Height ${hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+    pushBytes(imgBytes);
+    pushStr('\nendstream\nendobj\n');
+    const contentStream = 'q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n';
+    offsets.push(pos); pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+    const xrefPos = pos;
+    pushStr(`xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n`);
+    for (let i = 0; i < offsets.length; i++) {
+      pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    }
+    pushStr(`trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+    return new Blob(parts, { type: 'application/pdf' });
   }
 
   function openReportViewer(filename, htmlBody) {
+    syncCurrentLang();
     const u = getU(L);
     let rv = document.getElementById('rep-viewer');
     if (!rv) {
       rv = document.createElement('div');
       rv.id = 'rep-viewer';
       rv.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0f172a;display:flex;flex-direction:column;';
-      rv.innerHTML = `<div style="display:flex;gap:6px;padding:10px;background:#1e293b;border-bottom:1px solid #334155;align-items:center;"><button id="rv-save-pdf" class="bs" style="flex:2;background:#16a34a;border:none;padding:11px;font-size:12px;"></button><button id="rv-copy" class="bs" style="flex:1;background:#0284c7;border:none;padding:11px;font-size:12px;"></button><button id="rv-cls" class="bs" style="padding:11px 14px;font-size:14px;">✕</button></div><div id="rv-scroll" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:18px;border-radius:6px;max-width:780px;margin:0 auto;"></div></div>`;
+      rv.innerHTML = `<div style="display:flex;gap:8px;padding:10px;background:#1e293b;border-bottom:1px solid #334155;align-items:center;"><button id="rv-save-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:12px;font-size:13px;"></button><button id="rv-cls" class="bs" style="padding:12px 16px;font-size:14px;">✕</button></div><div id="rv-scroll" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:18px;border-radius:6px;max-width:780px;margin:0 auto;"></div></div>`;
       document.body.appendChild(rv);
       $('rv-cls').onclick = () => { rv.style.display = 'none'; };
     }
-    $('rv-save-pdf').textContent = u.savPdf; $('rv-copy').textContent = u.copyD;
+    $('rv-save-pdf').textContent = u.savPdf;
     const cleanInner = htmlBody.replace(/^[\s\S]*?<body[^>]*>/i, '').replace(/<\/body>[\s\S]*$/i, '');
     $('rv-sheet').innerHTML = cleanInner;
 
-    $('rv-copy').onclick = () => {
-      if (navigator.clipboard) navigator.clipboard.writeText($('rv-sheet').innerText);
-      showM('✓ Copied!', false);
-    };
-
-    $('rv-save-pdf').onclick = function() {
+    $('rv-save-pdf').onclick = async function() {
       const btn = this; btn.textContent = '⏳ PDF...'; syncBizFromDOM();
       const sheet = $('rv-sheet'), lines = sheet.innerText.split('\n').map(s => s.trim()).filter(Boolean);
       const imgs = Array.from(sheet.querySelectorAll('img'));
@@ -314,29 +340,30 @@
           imgX += (isSig ? 220 : 340) + 18;
         }
       });
-      const pageImg = cv.toDataURL('image/jpeg', 0.92);
-      loadJsPdf(async err => {
-        if (!err && window.jspdf && window.jspdf.jsPDF) {
-          const doc = new window.jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-          doc.addImage(pageImg, 'JPEG', 0, 0, 210, 297);
-          const pdfBlob = doc.output('blob');
-          const pdfFile = new File([pdfBlob], filename + '.pdf', { type: 'application/pdf' });
-          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-            try { await navigator.share({ files: [pdfFile], title: filename }); btn.textContent = '✓ PDF OK'; return; } catch (e) {}
-          }
-          doc.save(filename + '.pdf');
+      const pageImg = cv.toDataURL('image/jpeg', 0.90);
+      const pdfBlob = buildRawPdfBlob(pageImg, cv.width, cv.height);
+      const pdfFile = new File([pdfBlob], filename + '.pdf', { type: 'application/pdf' });
+
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({ files: [pdfFile], title: filename + '.pdf' });
           btn.textContent = '✓ PDF OK';
-        } else {
-          btn.textContent = u.savPdf;
-        }
-      });
+          setTimeout(() => { btn.textContent = u.savPdf; }, 2000);
+          return;
+        } catch (e) {}
+      }
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a'); a.href = url; a.download = filename + '.pdf';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      btn.textContent = '✓ PDF OK';
+      setTimeout(() => { btn.textContent = u.savPdf; }, 2000);
     };
     rv.style.display = 'flex';
   }
   function initApp() {
     $('mcls').onclick = () => { $('mod').style.display = 'none'; };
-    $('leg-lnk').onclick = () => { showM(getD(L).leg, false); };
-    $('inf-btn').onclick = () => { showM(getD(L).leg, false); };
+    $('leg-lnk').onclick = () => { syncCurrentLang(); showM(getD(L).leg, false); };
+    $('inf-btn').onclick = () => { syncCurrentLang(); showM(getD(L).leg, false); };
     $('pro-btn').onclick = openPro;
     $('box-v2').onclick = openPro;
     $('home-btn').onclick = () => { $('main').style.display = 'none'; $('s0').style.display = 'flex'; };
@@ -350,7 +377,9 @@
       }
     };
 
-    document.querySelectorAll('.lb').forEach(b => { b.onclick = () => applyLanguage(b.dataset.l); });
+    document.querySelectorAll('.lb').forEach(b => {
+      b.addEventListener('click', () => applyLanguage(b.dataset.l));
+    });
     document.querySelectorAll('.nb').forEach(b => {
       b.onclick = () => {
         document.querySelectorAll('.nb').forEach(x => x.classList.remove('on'));
@@ -393,6 +422,7 @@
 
     $('rep-btn').onclick = () => {
       if (!isPro) { openPro(); return; }
+      syncCurrentLang();
       const u = getU(L);
       let rows = logs.length > 0
         ? logs.map(x => `<tr><td>${x.n}</td><td>${x.g}</td><td>${x.k} kWh</td><td>${x.e} €</td></tr>`).join('')
@@ -413,6 +443,7 @@
     let wizStep = 0, wizMax = 0;
     $('wiz-btn').onclick = function() {
       if (wizStep > 0) return;
+      syncCurrentLang();
       wizStep = 1; wizMax = 0; base32 = null;
       const d = getD(L); $('w-desc').textContent = d.w1; $('w-bar').style.width = '33%';
       setTimeout(() => { wizStep = 2; $('w-desc').textContent = d.w2; $('w-bar').style.width = '66%'; }, 2000);
@@ -461,11 +492,12 @@
     if (s0 && !document.getElementById('s0-guide')) {
       const sg = document.createElement('button');
       sg.id = 's0-guide'; sg.className = 'bs'; sg.textContent = getU(L).gBtn;
-      sg.onclick = () => showM(getU(L).gTxt, false);
+      sg.onclick = () => { syncCurrentLang(); showM(getU(L).gTxt, false); };
       s0.appendChild(sg);
     }
 
     $('go').onclick = async () => {
+      syncCurrentLang();
       $('s0').style.display = 'none'; $('main').style.display = 'flex';
       const vid = $('v'), ar = $('ar'), ax = ar.getContext('2d');
       let an = null, dt = null, bw = 23.4, pf = null, vtrack = null;
@@ -500,6 +532,7 @@
       const thx = thC.getContext('2d');
 
       $('snap').onclick = () => {
+        syncCurrentLang();
         const c = document.createElement('canvas'); c.width = ar.width; c.height = ar.height;
         const x = c.getContext('2d'); x.drawImage(ar, 0, 0);
         if (!isPro) { x.fillStyle = 'rgba(255,255,255,0.45)'; x.font = 'bold 20px sans-serif'; x.fillText('DEMO VERSION - UPGRADE TO PRO', 20, ar.height / 2); }
@@ -577,6 +610,7 @@
     };
   }
   function openProLab() {
+    syncCurrentLang();
     const u = getU(L);
     let ov = document.getElementById('usb-panel');
     if (!ov) {
@@ -636,16 +670,18 @@
       $('lab-diff-bar').textContent = getU(L).labTip;
     };
     $('lab-file').onchange = e => {
-      const f = e.target.files[0]; if (!f) return;
+      const f = e.target.files.item(0); if (!f) return;
       const im = new Image(); im.onload = () => { fileImg = im; maxH = null; cv.width = im.width; cv.height = im.height; };
       im.src = URL.createObjectURL(f);
     };
     $('lab-b1').onclick = () => {
+      syncCurrentLang();
       $('lab-i1').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid';
       heatScore1 = calcHeatIndex();
       $('lab-diff-bar').textContent = '✓ ' + getU(L).b1 + ' OK';
     };
     $('lab-b2').onclick = () => {
+      syncCurrentLang();
       $('lab-i2').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid';
       heatScore2 = calcHeatIndex();
       if (heatScore1 !== null) {
@@ -657,6 +693,7 @@
       }
     };
     $('lab-din').onclick = () => {
+      syncCurrentLang();
       const snap = cv.toDataURL('image/jpeg', 0.92), u = getU(L);
       const i1 = $('lab-i1').getAttribute('src') || snap, i2 = $('lab-i2').getAttribute('src') || snap;
       const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}.grid{display:flex;gap:12px;margin:14px 0}.grid div{flex:1;text-align:center}.grid img{width:100%;border:1px solid #94a3b8;border-radius:8px}.box{background:#fff7ed;border:1px solid #ea580c;padding:12px;border-radius:8px;margin-top:12px;font-size:13px}</style></head><body>${buildWhiteLabelHeader()}<h3>${u.rDoc}</h3><div class="grid"><div><b>${u.b1}</b><br><img src="${i1}"></div><div><b>${u.b2}</b><br><img src="${i2}"></div></div><div class="box"><b>${diffSummary}</b></div>${buildSignatureFooter()}</body></html>`;
@@ -702,6 +739,7 @@
     drawLab();
   }
   function openTestsModal() {
+    syncCurrentLang();
     const u = getU(L);
     let tm = document.getElementById('tests-panel');
     if (!tm) {
@@ -820,6 +858,7 @@
       };
     });
     $('abn-exp').onclick = () => {
+      syncCurrentLang();
       const items = Array.from(document.querySelectorAll('#chk-list label')).map(l => `<li>${l.querySelector('input').checked ? '[OK]' : '[!]'} ${l.textContent.trim()}</li>`).join('');
       const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}</style></head><body>${buildWhiteLabelHeader()}<h3>${getU(L).t5}</h3><p><b>${$('abn-score').textContent}</b></p><ul>${items}</ul>${buildSignatureFooter()}</body></html>`;
       openReportViewer('Abnahme-Protokoll', html);
@@ -832,6 +871,7 @@
     $('roi-loss').oninput = calcRoi; $('roi-opt').onchange = calcRoi; calcRoi();
   }
   function openB2BModal() {
+    syncCurrentLang();
     const u = getU(L);
     let bm = document.getElementById('b2b-panel');
     if (!bm) {
@@ -891,6 +931,7 @@
     savePass();
     bm.style.display = 'flex';
   }
+
   function setupB2BLogic() {
     const scv = $('sig-cv'), sctx = scv.getContext('2d');
     sctx.strokeStyle = '#0f172a'; sctx.lineWidth = 2.5; sctx.lineCap = 'round';
@@ -901,7 +942,7 @@
     let drawing = false;
     const getPos = e => {
       const r = scv.getBoundingClientRect();
-      const t = (e.touches && e.touches.length > 0) ? e.touches[0] : e;
+      const t = (e.touches && e.touches.length > 0) ? e.touches.item(0) : e;
       return { x: ((t.clientX - r.left) / r.width) * scv.width, y: ((t.clientY - r.top) / r.height) * scv.height };
     };
     scv.onpointerdown = e => { drawing = true; scv.dataset.signed = '1'; const p = getPos(e); sctx.beginPath(); sctx.moveTo(p.x, p.y); };
@@ -950,6 +991,7 @@
     };
     $('q-exp').onclick = () => {
       if (quoteItems.length === 0) return;
+      syncCurrentLang();
       let qSum = 0;
       const qRows = quoteItems.map(q => {
         qSum += q.total;
@@ -963,13 +1005,3 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
   else initApp();
 })();
-
-
-
-
-
-
-
-
-
-
