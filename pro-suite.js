@@ -190,6 +190,59 @@
     return '<div style="margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:11px;">' + img + '<span>' + t.rSig + ' (' + (biz.engineer || biz.company || 'PRO') + ')</span></div>';
   }
 
+        setTimeout(function() { wizStep = 2; $('w-desc').textContent = t.w2; $('w-bar').style.width = '66%'; }, 2000);
+      setTimeout(function() { wizStep = 3; $('w-desc').textContent = t.w3; $('w-bar').style.width = '100%'; }, 4500);
+      setTimeout(function() {
+        wizStep = 0; $('w-bar').style.width = '0%'; $('w-desc').textContent = t.wd;
+        var lossEur = Math.round(currentAirflowPct * 1.4);
+        if (isPro) showM('LEAK: ' + currentAirflowPct + '% • ~' + lossEur + ' €', false);
+        else showM('AUDIT: ' + currentAirflowPct + '% • PRO (€ ROI)', true);
+      }, 7000);
+    };
+
+    setupTopButtons();
+    applyLang('de');
+  }
+
+                  function calcHeatIndex() {
+      var fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data, sum = 0, cnt = 0;
+      for (var i = 0; i < d.length; i += 16) { sum += (d[i] * 1.1 + d[i + 1] * 0.8 - d[i + 2] * 0.6); cnt++; }
+      return cnt > 0 ? sum / cnt : 0;
+    }
+
+    $('lab-rot').      tm.style.cssText = '    $('bd-z2').
+    $('sig-clr').onclick = function() { sctx.clearRect(0, 0, scv.width, scv.height); scv.dataset.signed = ''; biz.signData = ''; syncBiz(); };
+
+    $('b2b-save').onclick = function() {
+      syncBiz();
+      var old = this.textContent; this.textContent = 'OK!';
+      showM('Saved!', false);
+      var self = this; setTimeout(function() { self.textContent = old; }, 1200);
+    };
+  function makePdfBlob(jpegUrl, w, h) {
+    var bin = atob(jpegUrl.split(',')[1]), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var enc = new TextEncoder(), parts = new Array(), offs = new Array(), pos = 0;
+    function addStr(s) { var b = enc.encode(s); parts.push(b); pos += b.length; }
+    function addBin(b) { parts.push(b); pos += b.length; }
+
+    addStr('%PDF-1.4\n');
+    offs.push(pos); addStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offs.push(pos); addStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offs.push(pos); addStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    offs.push(pos); addStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n');
+    addBin(bytes);
+    addStr('\nendstream\nendobj\n');
+    var cs = 'q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n';
+    offs.push(pos); addStr('5 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + 'endstream\nendobj\n');
+
+    var xref = pos;
+    addStr('xref\n0 ' + (offs.length + 1) + '\n0000000000 65535 f \n');
+    for (var j = 0; j < offs.length; j++) addStr(String(offs[j]).padStart(10, '0') + ' 00000 n \n');
+    addStr('trailer\n<< /Size ' + (offs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
     if (!rv) {
@@ -202,21 +255,39 @@
     }
     $('rv-pdf').textContent = t.savPdf;
     $('rv-sheet').innerHTML = makeHeader() + bodyHtml + makeFooter();
-    $('rv-pdf').onclick = function() {
-      var others = Array.from(document.body.children).filter(function(el) { return el.id !== 'rep-viewer'; });
-      others.forEach(function(el) { el.dataset.d = el.style.display; el.style.display = 'none'; });
-      rv.style.position = 'static'; $('rv-scr').style.overflow = 'visible';
-      setTimeout(function() {
-        window.print();
-        setTimeout(function() {
-          rv.style.position = 'fixed'; $('rv-scr').style.overflow = 'auto';
-          others.forEach(function(el) { el.style.display = el.dataset.d || ''; });
-        }, 500);
-      }, 150);
+
+    $('rv-pdf').onclick = async function() {
+      var btn = this; btn.textContent = 'PDF...'; syncBiz();
+      var sheet = $('rv-sheet'), lines = sheet.innerText.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+      var imgs = Array.from(sheet.querySelectorAll('img'));
+      var cv = document.createElement('canvas'); cv.width = 794; cv.height = 1123;
+      var ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#ea580c'; ctx.fillRect(36, 36, 722, 6);
+      var y = 72;
+      lines.forEach(function(ln, idx) {
+        ctx.fillStyle = idx === 0 ? '#ea580c' : '#0f172a';
+        ctx.font = idx === 0 ? 'bold 22px Arial' : (ln.indexOf(':') > -1 || ln.indexOf('€') > -1 ? 'bold 15px Arial' : '14px Arial');
+        ctx.fillText(ln.slice(0, 74), 38, y); y += idx === 0 ? 32 : 24;
+      });
+      var imgX = 38;
+      imgs.forEach(function(im) {
+        if (im.complete && im.naturalWidth > 0) {
+          var isSig = im.style.height === '64px';
+          ctx.drawImage(im, imgX, y + 12, isSig ? 220 : 340, isSig ? 64 : 230);
+          imgX += (isSig ? 220 : 340) + 18;
+        }
+      });
+      var pdfBlob = makePdfBlob(cv.toDataURL('image/jpeg', 0.90), cv.width, cv.height);
+      var pdfFile = new File([pdfBlob], (title || 'ThermoVision-Report') + '.pdf', { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try { await navigator.share({ files: [pdfFile], title: pdfFile.name }); btn.textContent = 'PDF OK'; return; } catch (e) {}
+      }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(pdfBlob); a.download = pdfFile.name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      btn.textContent = 'PDF OK';
     };
     rv.style.display = 'flex';
   }
-
   function initApp() {
     $('mcls').onclick = function() { $('mod').style.display = 'none'; };
     $('leg-lnk').onclick = function() { syncLang(); showM(getT().leg, false); };
@@ -257,7 +328,7 @@
       var b = this; b.textContent = '...';
       navigator.geolocation.getCurrentPosition(async function(p) {
         try {
-          var r = await fetch('https://api.open-meteo' + '.com/v1/forecast?latitude=' + p.coords.latitude + '&longitude=' + p.coords.longitude + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m');
+          var r = await fetch('https://open-meteo.com' + p.coords.latitude + '&longitude=' + p.coords.longitude + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m');
           var j = await r.json();
           $('to').value = j.current.temperature_2m; $('dh').value = j.current.relative_humidity_2m;
           pass.wind = j.current.wind_speed_10m ? (j.current.wind_speed_10m / 3.6).toFixed(1) + ' m/s' : '1.5 m/s';
@@ -279,10 +350,10 @@
       openReport('Gutachten', '<h3>' + t.rDoc + '</h3><table border="1" style="width:100%;border-collapse:collapse;">' + rows + '</table>' + qHtml);
     };
 
-    var wizStep = 0, wizMax = 0;
+    var wizStep = 0;
     $('wiz-btn').onclick = function() {
       if (wizStep > 0) return;
-      syncLang(); wizStep = 1; wizMax = 0; base32 = null;
+      syncLang(); wizStep = 1;
       var t = getT(); $('w-desc').textContent = t.w1; $('w-bar').style.width = '33%';
       setTimeout(function() { wizStep = 2; $('w-desc').textContent = t.w2; $('w-bar').style.width = '66%'; }, 2000);
       setTimeout(function() { wizStep = 3; $('w-desc').textContent = t.w3; $('w-bar').style.width = '100%'; }, 4500);
@@ -297,7 +368,6 @@
     setupTopButtons();
     applyLang('de');
   }
-
   function pIron(o, i, v) {
     if (v < 64) { o[i] = 0; o[i + 1] = 0; o[i + 2] = v * 2.5; }
     else if (v < 128) { o[i] = (v - 64) * 2.4; o[i + 1] = 0; o[i + 2] = 160 - (v - 64); }
@@ -311,11 +381,9 @@
       var b1 = document.createElement('button'); b1.id = 'btn-tests'; b1.className = 'bs'; b1.textContent = 'TESTS';
       b1.style.cssText = 'background:#1e3a8a;border-color:#60a5fa;color:#fff;';
       b1.onclick = function() { if (!isPro) { openPro(); return; } openTestsModal(); }; topBar.appendChild(b1);
-
       var b2 = document.createElement('button'); b2.id = 'btn-b2b'; b2.className = 'bs'; b2.textContent = 'B2B';
       b2.style.cssText = 'background:#0f766e;border-color:#2dd4bf;color:#fff;';
       b2.onclick = function() { if (!isPro) { openPro(); return; } openB2BModal(); }; topBar.appendChild(b2);
-
       var b3 = document.createElement('button'); b3.id = 'btn-lab'; b3.className = 'bs'; b3.textContent = 'IR LAB';
       b3.style.cssText = 'background:#ff5500;border-color:#ffcc00;color:#fff;';
       b3.onclick = function() { if (!isPro) { openPro(); return; } openProLab(); }; topBar.appendChild(b3);
@@ -324,218 +392,84 @@
       var sg = document.createElement('button'); sg.id = 's0-guide'; sg.className = 'bs'; sg.textContent = getT().gBtn;
       sg.onclick = function() { syncLang(); showM(getT().gTxt, false); }; $('s0').appendChild(sg);
     }
-
     $('go').onclick = async function() {
       syncLang(); $('s0').style.display = 'none'; $('main').style.display = 'flex';
       var vid = $('v'), ar = $('ar'), ax = ar.getContext('2d'), an = null, dt = null, bw = 23.4, pf = null, vtrack = null;
-      $('pal-btn').onclick = function() {
-        if (!isPro) { openPro(); return; }
-        pal = pal === 'IRON' ? 'RAINBOW' : (pal === 'RAINBOW' ? 'ARCTIC' : 'IRON');
-        this.textContent = 'FLIR: ' + pal;
-      };
-      $('lmp-btn').onclick = async function() {
-        if (!vtrack) return; torch = !torch;
-        try { await vtrack.applyConstraints({ advanced: [{ torch: torch }] }); this.style.borderColor = torch ? '#ffcc00' : '#475569'; } catch (e) {}
-      };
-      try {
-        var vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-        vid.srcObject = vs; vtrack = vs.getVideoTracks().item(0); await vid.play();
-      } catch (e) {}
-      try {
-        var as = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false } });
-        var cx = new (window.AudioContext || window.webkitAudioContext)();
-        if (cx.state === 'suspended') await cx.resume();
-        var sr = cx.createMediaStreamSource(as);
-        an = cx.createAnalyser(); an.fftSize = 2048; sr.connect(an);
-        dt = new Uint8Array(an.frequencyBinCount); bw = cx.sampleRate / an.fftSize;
-      } catch (e) {}
-
-      var off = document.createElement('canvas'); off.width = 96; off.height = 96;
-      var ox = off.getContext('2d', { willReadFrequently: true });
-      var thC = document.createElement('canvas'); thC.width = 96; thC.height = 96;
-      var thx = thC.getContext('2d');
-
-      $('snap').onclick = function() {
-        syncLang();
-        var c = document.createElement('canvas'); c.width = ar.width; c.height = ar.height;
-        var x = c.getContext('2d'); x.drawImage(ar, 0, 0);
-        if (!isPro) { x.fillStyle = 'rgba(255,255,255,0.45)'; x.font = 'bold 20px sans-serif'; x.fillText('DEMO VERSION', 20, ar.height / 2); }
-        openReport('Snapshot', '<h3>' + getT().rDoc + '</h3><img src="' + c.toDataURL('image/jpeg', 0.9) + '" style="max-width:100%;">');
-      };
-
+      $('pal-btn').onclick = function() { if (!isPro) { openPro(); return; } pal = pal === 'IRON' ? 'RAINBOW' : (pal === 'RAINBOW' ? 'ARCTIC' : 'IRON'); this.textContent = 'FLIR: ' + pal; };
+      $('lmp-btn').onclick = async function() { if (!vtrack) return; torch = !torch; try { await vtrack.applyConstraints({ advanced: [{ torch: torch }] }); } catch (e) {} };
+      try { var vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); vid.srcObject = vs; vtrack = vs.getVideoTracks()[0]; await vid.play(); } catch (e) {}
+      try { var as = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false } }); var cx = new (window.AudioContext || window.webkitAudioContext)(); if (cx.state === 'suspended') await cx.resume(); var sr = cx.createMediaStreamSource(as); an = cx.createAnalyser(); an.fftSize = 2048; sr.connect(an); dt = new Uint8Array(an.frequencyBinCount); bw = cx.sampleRate / an.fftSize; } catch (e) {}
+      var off = document.createElement('canvas'); off.width = 96; off.height = 96; var ox = off.getContext('2d', { willReadFrequently: true });
+      var thC = document.createElement('canvas'); thC.width = 96; thC.height = 96; var thx = thC.getContext('2d');
+      $('snap').onclick = function() { syncLang(); var c = document.createElement('canvas'); c.width = ar.width; c.height = ar.height; c.getContext('2d').drawImage(ar, 0, 0); openReport('Snapshot', '<h3>' + getT().rDoc + '</h3><img src="' + c.toDataURL('image/jpeg', 0.9) + '" style="max-width:100%;">'); };
       function lp() {
-        requestAnimationFrame(lp);
-        if ($('main').style.display === 'none') return;
-        ar.width = innerWidth; ar.height = innerHeight;
-        var cx = ar.width / 2, cy = ar.height / 2, rwc = 0, rwn = 0, clum = 0, blum = 0, coldX = 48, coldY = 48;
+        requestAnimationFrame(lp); if ($('main').style.display === 'none') return;
+        ar.width = innerWidth; ar.height = innerHeight; var cx = ar.width / 2, cy = ar.height / 2, rwc = 0, rwn = 0, clum = 0, blum = 0, coldX = 48, coldY = 48;
         if (vid.readyState >= 2) {
-          ox.drawImage(vid, 0, 0, 96, 96);
-          var im = ox.getImageData(0, 0, 96, 96).data, mn = 255, mx = 0;
-          for (var y = 0; y < 96; y++) for (var x = 0; x < 96; x++) {
-            var i = (y * 96 + x) * 4, l = im[i] * 0.299 + im[i + 1] * 0.587 + im[i + 2] * 0.114;
-            if (l < mn) { mn = l; coldX = x; coldY = y; }
-            if (l > mx) mx = l;
-          }
+          ox.drawImage(vid, 0, 0, 96, 96); var im = ox.getImageData(0, 0, 96, 96).data, mn = 255, mx = 0;
+          for (var y = 0; y < 96; y++) for (var x = 0; x < 96; x++) { var i = (y * 96 + x) * 4, l = im[i] * 0.299 + im[i + 1] * 0.587 + im[i + 2] * 0.114; if (l < mn) { mn = l; coldX = x; coldY = y; } if (l > mx) mx = l; }
           var rng = Math.max(25, mx - mn), out = thx.createImageData(96, 96);
-          for (var i = 0; i < im.length; i += 4) {
-            var raw = im[i] * 0.299 + im[i + 1] * 0.587 + im[i + 2] * 0.114;
-            var lum = Math.min(255, Math.max(0, (raw - mn) * 255 / rng));
-            if (pal === 'IRON') pIron(out.data, i, lum);
-            else if (pal === 'RAINBOW') { out.data[i] = lum; out.data[i + 1] = 255 - Math.abs(lum - 128) * 2; out.data[i + 2] = 255 - lum; }
-            else { out.data[i] = lum * 0.5; out.data[i + 1] = lum * 0.8 + 50; out.data[i + 2] = Math.min(255, lum * 1.2 + 40); }
-            out.data[i + 3] = 255;
-          }
-          thx.putImageData(out, 0, 0);
-          ax.drawImage(thC, 0, 0, ar.width, ar.height);
+          for (var i = 0; i < im.length; i += 4) { var raw = im[i] * 0.299 + im[i + 1] * 0.587 + im[i + 2] * 0.114, lum = Math.min(255, Math.max(0, (raw - mn) * 255 / rng)); if (pal === 'IRON') pIron(out.data, i, lum); else if (pal === 'RAINBOW') { out.data[i] = lum; out.data[i + 1] = 255 - Math.abs(lum - 128) * 2; out.data[i + 2] = 255 - lum; } else { out.data[i] = lum * 0.5; out.data[i + 1] = lum * 0.8 + 50; out.data[i + 2] = Math.min(255, lum * 1.2 + 40); } out.data[i + 3] = 255; }
+          thx.putImageData(out, 0, 0); ax.drawImage(thC, 0, 0, ar.width, ar.height);
           var diffSum = 0;
-          for (var y = 0; y < 96; y++) for (var x = 0; x < 96; x++) {
-            var i = (y * 96 + x) * 4, lum = im[i] * 0.299 + im[i + 1] * 0.587 + im[i + 2] * 0.114;
-            if (pf) diffSum += Math.abs(lum - pf[i]);
-            if (x >= 38 && x <= 58 && y >= 38 && y <= 58) clum += lum; else blum += lum;
-          }
-          if (pf) rwc = Math.min(100, Math.round(diffSum / 1800));
-          pf = new Uint8ClampedArray(im);
-          if (isPro) {
-            var scx = (coldX / 96) * ar.width, scy = (coldY / 96) * ar.height;
-            ax.strokeStyle = '#00e5ff'; ax.lineWidth = 2; ax.beginPath(); ax.arc(scx, scy, 14, 0, Math.PI * 2); ax.stroke();
-            ax.fillStyle = '#00e5ff'; ax.font = 'bold 9px sans-serif'; ax.fillText('MIN COLD', scx + 16, scy + 3);
-          }
+          for (var y = 0; y < 96; y++) for (var x = 0; x < 96; x++) { var i = (y * 96 + x) * 4, lum = im[i] * 0.299 + im[i + 1] * 0.587 + im[i + 2] * 0.114; if (pf) diffSum += Math.abs(lum - pf[i]); if (x >= 38 && x <= 58 && y >= 38 && y <= 58) clum += lum; else blum += lum; }
+          if (pf) rwc = Math.min(100, Math.round(diffSum / 1800)); pf = new Uint8ClampedArray(im);
+          if (isPro) { var scx = (coldX / 96) * ar.width, scy = (coldY / 96) * ar.height; ax.strokeStyle = '#00e5ff'; ax.lineWidth = 2; ax.beginPath(); ax.arc(scx, scy, 14, 0, Math.PI * 2); ax.stroke(); ax.fillStyle = '#00e5ff'; ax.font = 'bold 9px sans-serif'; ax.fillText('MIN COLD', scx + 16, scy + 3); }
         }
-        if (an && dt) {
-          an.getByteFrequencyData(dt);
-          var b1 = Math.max(1, Math.floor(15 / bw)), b2 = Math.floor(250 / bw), l5 = 0;
-          for (var i = b1; i <= b2; i++) l5 += dt[i];
-          rwn = Math.min(100, Math.round(l5 / ((b2 - b1 + 1) * 3.2)));
-        }
-        var rw = Math.max(rwc, rwn); sm.push(rw); sm.shift();
-        var av = Math.round(sm.reduce(function(a, b) { return a + b; }, 0) / 40);
-        currentAirflowPct = av;
+        if (an && dt) { an.getByteFrequencyData(dt); var b1 = Math.max(1, Math.floor(15 / bw)), b2 = Math.floor(250 / bw), l5 = 0; for (var i = b1; i <= b2; i++) l5 += dt[i]; rwn = Math.min(100, Math.round(l5 / ((b2 - b1 + 1) * 3.2))); }
+        var rw = Math.max(rwc, rwn); sm.push(rw); sm.shift(); var av = Math.round(sm.reduce(function(a, b) { return a + b; }, 0) / 40); currentAirflowPct = av;
         $('v1').textContent = av + '%'; $('v2').textContent = isPro ? (av * 0.04).toFixed(2) + ' m/s' : 'PRO'; $('v3').textContent = (100 - av) + '%';
         ax.strokeStyle = 'rgba(255,255,255,.7)'; ax.lineWidth = 1.5; ax.strokeRect(cx - 65, cy - 65, 130, 130);
-        var dT = ((clum / 441) - (blum / 8775)) * 0.08;
-        ax.fillStyle = '#ffcc00'; ax.font = 'bold 11px sans-serif';
-        ax.fillText(isPro ? ('dT: ' + (dT > 0 ? '+' : '') + dT.toFixed(1) + ' °C') : 'dT: PRO', cx - 65, cy - 71);
-        ax.beginPath(); ax.strokeStyle = '#00e5ff'; ax.lineWidth = 2;
-        sm.forEach(function(v, idx) { var gx = cx - 60 + (idx * 3.0), gy = cy + 55 - (v * 0.45); idx === 0 ? ax.moveTo(gx, gy) : ax.lineTo(gx, gy); });
-        ax.stroke();
+        var dT = ((clum / 441) - (blum / 8775)) * 0.08; ax.fillStyle = '#ffcc00'; ax.font = 'bold 11px sans-serif'; ax.fillText(isPro ? ('dT: ' + (dT > 0 ? '+' : '') + dT.toFixed(1) + ' °C') : 'dT: PRO', cx - 65, cy - 71);
+        ax.beginPath(); ax.strokeStyle = '#00e5ff'; ax.lineWidth = 2; sm.forEach(function(v, idx) { var gx = cx - 60 + (idx * 3.0), gy = cy + 55 - (v * 0.45); idx === 0 ? ax.moveTo(gx, gy) : ax.lineTo(gx, gy); }); ax.stroke();
       }
       lp();
     };
   }
-
   function openProLab() {
     syncLang(); var t = getT(), ov = $('usb-panel');
     if (!ov) {
-      ov = document.createElement('div'); ov.id = 'usb-panel';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
-      ov.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;">' +
-          '<b id="lab-hdr" style="color:#ff9500;font-size:15px;"></b>' +
-          '<button class="bs" onclick="document.getElementById(\'usb-panel\').style.display=\'none\'" style="padding:6px 12px;font-size:14px;">X</button>' +
-        '</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-          '<input type="file" id="lab-file" accept="image/*" style="display:none">' +
-          '<button id="lab-load-btn" class="bs" onclick="document.getElementById(\'lab-file\').click()" style="background:#ff5500;border:none;padding:9px 10px;"></button>' +
-          '<button class="bs" id="lab-spot" style="background:#0284c7;border:none;padding:9px 10px;"></button>' +
-          '<button class="bs" id="lab-pipe" style="padding:9px 10px;"></button>' +
-          '<button class="bs" id="lab-rot" style="padding:9px 10px;">180°</button>' +
-          '<button class="bs" id="lab-rst" style="padding:9px 10px;">Reset</button>' +
-        '</div>' +
+      ov = document.createElement('div'); ov.id = 'usb-panel'; ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
+      ov.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;"><b id="lab-hdr" style="color:#ff9500;font-size:15px;"></b><button class="bs" onclick="document.getElementById(\'usb-panel\').style.display=\'none\'" style="padding:6px 12px;">X</button></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;"><input type="file" id="lab-file" accept="image/*" style="display:none"><button id="lab-load-btn" class="bs" onclick="document.getElementById(\'lab-file\').click()" style="background:#ff5500;border:none;padding:9px 10px;"></button><button class="bs" id="lab-spot" style="background:#0284c7;border:none;padding:9px 10px;"></button><button class="bs" id="lab-pipe" style="padding:9px 10px;"></button><button class="bs" id="lab-rot" style="padding:9px 10px;">180°</button><button class="bs" id="lab-rst" style="padding:9px 10px;">Reset</button></div>' +
         '<div id="lab-diff-bar" style="color:#22c55e;font-size:12px;font-weight:bold;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #1e293b;"></div>' +
         '<canvas id="lab-cv" width="512" height="300" style="width:100%;max-height:48vh;object-fit:contain;background:#000;border:1px solid #334155;border-radius:10px;"></canvas>' +
-        '<div style="display:flex;gap:6px;">' +
-          '<button class="bs" id="lab-b1" style="flex:1;padding:10px;"></button>' +
-          '<button class="bs" id="lab-b2" style="flex:1;padding:10px;"></button>' +
-          '<button class="bs" id="lab-din" style="flex:1;padding:10px;background:linear-gradient(90deg,#ff3b30,#ff9500);border:none;"></button>' +
-        '</div>' +
+        '<div style="display:flex;gap:6px;"><button class="bs" id="lab-b1" style="flex:1;padding:10px;"></button><button class="bs" id="lab-b2" style="flex:1;padding:10px;"></button><button class="bs" id="lab-din" style="flex:1;padding:10px;background:linear-gradient(90deg,#ff3b30,#ff9500);border:none;"></button></div>' +
         '<div id="lab-cmp" style="display:none;grid-template-columns:1fr 1fr;gap:6px;"><img id="lab-i1" style="width:100%;border-radius:6px;"><img id="lab-i2" style="width:100%;border-radius:6px;"></div>';
       document.body.appendChild(ov);
-      setupProLabLogic(ov);
+      setupLabLogic(ov);
     }
-    $('lab-hdr').textContent = t.labH; $('lab-load-btn').textContent = t.loadB;
-    $('lab-spot').textContent = t.spotB; $('lab-pipe').textContent = t.pipeB;
-    $('lab-diff-bar').textContent = t.labTip; $('lab-b1').textContent = t.b1;
-    $('lab-b2').textContent = t.b2; $('lab-din').textContent = t.dinB;
-    ov.style.display = 'flex';
+    $('lab-hdr').textContent = t.labH; $('lab-load-btn').textContent = t.loadB; $('lab-spot').textContent = t.spotB; $('lab-pipe').textContent = t.pipeB; $('lab-diff-bar').textContent = t.labTip; $('lab-b1').textContent = t.b1; $('lab-b2').textContent = t.b2; $('lab-din').textContent = t.dinB; ov.style.display = 'flex';
   }
-  function setupProLabLogic(ov) {
-    var cv = $('lab-cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
-    var fileImg = null, flip = false, pipe = false, showSpots = false, maxH = null;
-    var heatScore1 = null, heatScore2 = null, diffSummary = 'DIN 4108-2 Thermal Analysis';
-
-    function calcHeatIndex() {
-      var fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data, sum = 0, cnt = 0;
-      for (var i = 0; i < d.length; i += 16) { sum += (d[i] * 1.1 + d[i + 1] * 0.8 - d[i + 2] * 0.6); cnt++; }
-      return cnt > 0 ? sum / cnt : 0;
-    }
-
-    $('lab-rot').onclick = function() { flip = !flip; this.style.borderColor = flip ? '#ffcc00' : '#475569'; };
-    $('lab-pipe').onclick = function() { pipe = !pipe; maxH = null; this.style.borderColor = pipe ? '#ffcc00' : '#475569'; };
-    $('lab-spot').onclick = function() { showSpots = !showSpots; this.style.borderColor = showSpots ? '#ffcc00' : '#0284c7'; };
-    $('lab-rst').onclick = function() {
-      fileImg = null; maxH = null; pipe = false; flip = false; showSpots = false; heatScore1 = null; heatScore2 = null;
-      $('lab-cmp').style.display = 'none'; $('lab-i1').removeAttribute('src'); $('lab-i2').removeAttribute('src');
-      $('lab-diff-bar').textContent = getT().labTip;
-    };
-    $('lab-file').onchange = function(e) {
-      var f = e.target.files.item(0); if (!f) return;
-      var im = new Image(); im.onload = function() { fileImg = im; maxH = null; cv.width = im.width; cv.height = im.height; };
-      im.src = URL.createObjectURL(f);
-    };
-    $('lab-b1').onclick = function() {
-      syncLang(); $('lab-i1').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid';
-      heatScore1 = calcHeatIndex(); $('lab-diff-bar').textContent = 'OK: ' + getT().b1;
-    };
-    $('lab-b2').onclick = function() {
-      syncLang(); $('lab-i2').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid';
-      heatScore2 = calcHeatIndex();
-      if (heatScore1 !== null) {
-        var deltaDeg = ((heatScore2 - heatScore1) * 0.045).toFixed(1);
-        var pctChange = Math.min(85, Math.max(5, Math.round(Math.abs(heatScore2 - heatScore1) * 0.65)));
-        diffSummary = 'Thermal-Diff: dT ' + (parseFloat(deltaDeg) >= 0 ? '+' : '') + deltaDeg + ' °C | Loss reduction ~' + pctChange + '%';
-        $('lab-diff-bar').textContent = diffSummary;
-      }
-    };
+  function setupLabLogic(ov) {
+    var cv = $('lab-cv'), ctx = cv.getContext('2d', { willReadFrequently: true }), fileImg = null, flip = false, pipe = false, showSpots = false, maxH = null, hs1 = null, hs2 = null, dSum = 'DIN 4108-2 Analysis';
+    function hIdx() { var fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data, s = 0, c = 0; for (var i = 0; i < d.length; i += 16) { s += (d[i] * 1.1 + d[i + 1] * 0.8 - d[i + 2] * 0.6); c++; } return c > 0 ? s / c : 0; }
+    $('lab-rot').onclick = function() { flip = !flip; };
+    $('lab-pipe').onclick = function() { pipe = !pipe; maxH = null; };
+    $('lab-spot').onclick = function() { showSpots = !showSpots; };
+    $('lab-rst').onclick = function() { fileImg = null; maxH = null; pipe = false; flip = false; showSpots = false; hs1 = null; hs2 = null; $('lab-cmp').style.display = 'none'; $('lab-diff-bar').textContent = getT().labTip; };
+    $('lab-file').onchange = function(e) { var f = e.target.files[0]; if (!f) return; var im = new Image(); im.onload = function() { fileImg = im; maxH = null; cv.width = im.width; cv.height = im.height; }; im.src = URL.createObjectURL(f); };
+    $('lab-b1').onclick = function() { syncLang(); $('lab-i1').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid'; hs1 = hIdx(); $('lab-diff-bar').textContent = 'OK: ' + getT().b1; };
+    $('lab-b2').onclick = function() { syncLang(); $('lab-i2').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid'; hs2 = hIdx(); if (hs1 !== null) { var dd = ((hs2 - hs1) * 0.045).toFixed(1), pc = Math.min(85, Math.max(5, Math.round(Math.abs(hs2 - hs1) * 0.65))); dSum = 'Thermal-Diff: dT ' + (parseFloat(dd) >= 0 ? '+' : '') + dd + ' °C | -' + pc + '%'; $('lab-diff-bar').textContent = dSum; } };
     $('lab-din').onclick = function() {
-      syncLang(); var snap = cv.toDataURL('image/jpeg', 0.92), t = getT();
-      var i1 = $('lab-i1').getAttribute('src') || snap, i2 = $('lab-i2').getAttribute('src') || snap;
-      var html = '<h3>' + t.rDoc + '</h3><div style="display:flex;gap:12px;margin:12px 0;"><div style="flex:1;text-align:center;"><b>' + t.b1 + '</b><br><img src="' + i1 + '" style="width:100%;border:1px solid #94a3b8;border-radius:6px;"></div><div style="flex:1;text-align:center;"><b>' + t.b2 + '</b><br><img src="' + i2 + '" style="width:100%;border:1px solid #94a3b8;border-radius:6px;"></div></div><div style="background:#fff7ed;border:1px solid #ea580c;padding:10px;border-radius:6px;font-size:13px;"><b>' + diffSummary + '</b></div>';
+      syncLang(); var snap = cv.toDataURL('image/jpeg', 0.92), tt = getT(), i1 = $('lab-i1').getAttribute('src') || snap, i2 = $('lab-i2').getAttribute('src') || snap;
+      var html = '<h3>' + tt.rDoc + '</h3><div style="display:flex;gap:12px;margin:12px 0;"><div style="flex:1;text-align:center;"><b>' + tt.b1 + '</b><br><img src="' + i1 + '" style="width:100%;border:1px solid #94a3b8;"></div><div style="flex:1;text-align:center;"><b>' + tt.b2 + '</b><br><img src="' + i2 + '" style="width:100%;border:1px solid #94a3b8;"></div></div><div style="background:#fff7ed;border:1px solid #ea580c;padding:10px;font-size:13px;"><b>' + dSum + '</b></div>';
       openReport('DIN4108', html);
     };
-
     function drawLab() {
-      requestAnimationFrame(drawLab);
-      if (ov.style.display === 'none') return;
+      requestAnimationFrame(drawLab); if (ov.style.display === 'none') return;
       var src = fileImg || $('ar'); if (!src) return;
       if (src.width > 0 && cv.width !== src.width) { cv.width = src.width; cv.height = src.height; }
-      ctx.save();
-      if (flip) { ctx.translate(cv.width, cv.height); ctx.rotate(Math.PI); }
-      ctx.drawImage(src, 0, 0, cv.width, cv.height);
-      ctx.restore();
+      ctx.save(); if (flip) { ctx.translate(cv.width, cv.height); ctx.rotate(Math.PI); } ctx.drawImage(src, 0, 0, cv.width, cv.height); ctx.restore();
       if (pipe) {
         var fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data;
         if (!maxH || maxH.length !== d.length) maxH = new Uint8ClampedArray(d);
-        else {
-          for (var i = 0; i < d.length; i += 4) {
-            if (d[i] + d[i + 1] * 0.5 > maxH[i] + maxH[i + 1] * 0.5) { maxH[i] = d[i]; maxH[i + 1] = d[i + 1]; maxH[i + 2] = d[i + 2]; }
-            d[i] = maxH[i]; d[i + 1] = maxH[i + 1]; d[i + 2] = maxH[i + 2];
-          }
-          ctx.putImageData(fr, 0, 0);
-        }
+        else { for (var i = 0; i < d.length; i += 4) { if (d[i] + d[i + 1] * 0.5 > maxH[i] + maxH[i + 1] * 0.5) { maxH[i] = d[i]; maxH[i + 1] = d[i + 1]; maxH[i + 2] = d[i + 2]; } d[i] = maxH[i]; d[i + 1] = maxH[i + 1]; d[i + 2] = maxH[i + 2]; } ctx.putImageData(fr, 0, 0); }
       }
-      if (showSpots && cv.width > 0 && cv.height > 0) {
-        var fr2 = ctx.getImageData(0, 0, cv.width, cv.height), d2 = fr2.data;
-        var minV = 999, maxV = -1, minX = 0, minY = 0, maxX = 0, maxY = 0;
-        for (var y = 0; y < cv.height; y += 4) for (var x = 0; x < cv.width; x += 4) {
-          var idx = (y * cv.width + x) * 4, val = d2[idx] * 1.2 + d2[idx + 1] * 0.8 - d2[idx + 2] * 0.7;
-          if (val < minV) { minV = val; minX = x; minY = y; }
-          if (val > maxV) { maxV = val; maxX = x; maxY = y; }
-        }
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#00e5ff'; ctx.beginPath(); ctx.arc(minX, minY, 16, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#00e5ff'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('COLD', minX + 18, minY + 4);
-        ctx.strokeStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(maxX, maxY, 16, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#ff3b30'; ctx.fillText('HOT', maxX + 18, maxY + 4);
+      if (showSpots && cv.width > 0) {
+        var fr2 = ctx.getImageData(0, 0, cv.width, cv.height), d2 = fr2.data, minV = 999, maxV = -1, minX = 0, minY = 0, maxX = 0, maxY = 0;
+        for (var y = 0; y < cv.height; y += 4) for (var x = 0; x < cv.width; x += 4) { var idx = (y * cv.width + x) * 4, val = d2[idx] * 1.2 + d2[idx + 1] * 0.8 - d2[idx + 2] * 0.7; if (val < minV) { minV = val; minX = x; minY = y; } if (val > maxV) { maxV = val; maxX = x; maxY = y; } }
+        ctx.lineWidth = 3; ctx.strokeStyle = '#00e5ff'; ctx.beginPath(); ctx.arc(minX, minY, 16, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(maxX, maxY, 16, 0, Math.PI * 2); ctx.stroke();
       }
     }
     drawLab();
@@ -546,224 +480,95 @@
       tm = document.createElement('div'); tm.id = 'tests-panel';
       tm.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
       tm.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;">' +
-          '<b id="tst-hdr" style="color:#60a5fa;font-size:15px;"></b>' +
-          '<button class="bs" onclick="document.getElementById(\'tests-panel\').style.display=\'none\'" style="padding:6px 12px;font-size:14px;">X</button>' +
-        '</div>' +
-        '<div class="card" style="margin:0;"><h3 id="tst-h1"></h3>' +
-          '<div class="row"><span>Ti (°C)</span><input type="number" id="fr-ti" value="20" step="0.5"></div>' +
-          '<div class="row"><span>Te (°C)</span><input type="number" id="fr-te" value="-5" step="0.5"></div>' +
-          '<div class="row"><span>Tsi (°C)</span><input type="number" id="fr-tsi" value="11.5" step="0.5"></div>' +
-          '<button class="bs" id="fr-calc" style="background:#0284c7;border:none;padding:9px;">OK</button>' +
-          '<div id="fr-res" style="font-size:12px;color:#ff3b30;font-weight:bold;">fRsi = 0.66 (&lt; 0.70) — BAUMANGEL!</div>' +
-        '</div>' +
-        '<div class="card" style="margin:0;"><h3 id="tst-h2"></h3>' +
-          '<div class="row"><span>T1 (°C)</span><input type="number" id="el-t1" value="64" step="1"></div>' +
-          '<div class="row"><span>T2 (°C)</span><input type="number" id="el-t2" value="36" step="1"></div>' +
-          '<button class="bs" id="el-calc" style="background:#dc2626;border:none;padding:9px;">OK</button>' +
-          '<div id="el-res" style="font-size:12px;color:#ff3b30;font-weight:bold;">dT = 28.0 °C — VDE CRITICAL!</div>' +
-        '</div>' +
-        '<div class="card" style="margin:0;"><h3 id="tst-h3"></h3>' +
-          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' +
-            '<button class="bs" id="bd-z1">1 (5s)</button><button class="bs" id="bd-z2">2 (5s)</button><button class="bs" id="bd-z3">3 (5s)</button>' +
-          '</div><div id="bd-res" style="font-size:12px;color:#ffcc00;font-weight:bold;padding-top:4px;">Ready...</div>' +
-        '</div>' +
-        '<div class="card" style="margin:0;"><h3 id="tst-h4"></h3>' +
-          '<div class="row"><span>Vorlauf (°C)</span><input type="number" id="ht-vl" value="55" step="0.5"></div>' +
-          '<div class="row"><span>Rücklauf (°C)</span><input type="number" id="ht-rl" value="43" step="0.5"></div>' +
-          '<button class="bs" id="ht-calc" style="background:#ff5500;border:none;padding:9px;">OK</button>' +
-          '<div id="ht-res" style="font-size:12px;color:#22c55e;font-weight:bold;">dT = 12.0 °C (OK: 5–15 °C)</div>' +
-        '</div>' +
-        '<div class="card" style="margin:0;"><h3 id="tst-h5"></h3>' +
-          '<div id="chk-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;">' +
-            '<label class="chk"><input type="checkbox" class="abn-cb" checked> 1. fRsi &gt;= 0.70 (DIN 4108-2)</label>' +
-            '<label class="chk"><input type="checkbox" class="abn-cb" checked> 2. Window &amp; Frame Seal</label>' +
-            '<label class="chk"><input type="checkbox" class="abn-cb" checked> 3. Mold-Free Corners</label>' +
-            '<label class="chk"><input type="checkbox" class="abn-cb" checked> 4. Electrical Panel (VDE)</label>' +
-            '<label class="chk"><input type="checkbox" class="abn-cb" checked> 5. Heating / Water Pipes</label>' +
-            '<label class="chk"><input type="checkbox" class="abn-cb" checked> 6. Ventilation Airflow</label>' +
-          '</div><div id="abn-score" style="font-size:12.5px;color:#ffcc00;font-weight:bold;margin-top:4px;">Score: 6/6</div>' +
-          '<button class="bs" id="abn-exp" style="background:#22c55e;color:#000;border:none;padding:9px;margin-top:4px;">PDF</button>' +
-        '</div>' +
-        '<div class="card" style="margin:0;"><h3 id="tst-h6"></h3>' +
-          '<div class="row"><span>Loss (€/yr)</span><input type="number" id="roi-loss" value="180"></div>' +
-          '<div class="row"><span>Option</span><select id="roi-opt">' +
-            '<option value="25|0.35">Seal (~25 €, -35%)</option>' +
-            '<option value="250|0.65">Glass (~250 €, -65%)</option>' +
-            '<option value="650|0.85">3x Passive (~650 €, -85%)</option>' +
-          '</select></div><div id="roi-res" style="font-size:12px;color:#ffcc00;font-weight:bold;">ROI: 0.4 yr</div>' +
-        '</div>';
+        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;"><b id="tst-hdr" style="color:#60a5fa;font-size:15px;"></b><button class="bs" onclick="document.getElementById(\'tests-panel\').style.display=\'none\'" style="padding:6px 12px;">X</button></div>' +
+        '<div class="card" style="margin:0;"><h3 id="tst-h1"></h3><div class="row"><span>Ti / Te / Tsi</span><input type="number" id="fr-ti" value="20" style="width:55px"><input type="number" id="fr-te" value="-5" style="width:55px"><input type="number" id="fr-tsi" value="11.5" style="width:60px"></div><button class="bs" id="fr-calc" style="background:#0284c7;border:none;padding:9px;">OK</button><div id="fr-res" style="font-size:12px;color:#ff3b30;font-weight:bold;">fRsi = 0.66 (&lt; 0.70) — BAUMANGEL!</div></div>' +
+        '<div class="card" style="margin:0;"><h3 id="tst-h2"></h3><div class="row"><span>T1 / T2 (°C)</span><input type="number" id="el-t1" value="64" style="width:65px"><input type="number" id="el-t2" value="36" style="width:65px"></div><button class="bs" id="el-calc" style="background:#dc2626;border:none;padding:9px;">OK</button><div id="el-res" style="font-size:12px;color:#ff3b30;font-weight:bold;">dT = 28.0 °C — VDE CRITICAL!</div></div>' +
+        '<div class="card" style="margin:0;"><h3 id="tst-h3"></h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"><button class="bs" id="bd-z1">1 (5s)</button><button class="bs" id="bd-z2">2 (5s)</button><button class="bs" id="bd-z3">3 (5s)</button></div><div id="bd-res" style="font-size:12px;color:#ffcc00;font-weight:bold;padding-top:4px;">Ready...</div></div>' +
+        '<div class="card" style="margin:0;"><h3 id="tst-h4"></h3><div class="row"><span>Vorlauf / Rücklauf</span><input type="number" id="ht-vl" value="55" style="width:65px"><input type="number" id="ht-rl" value="43" style="width:65px"></div><button class="bs" id="ht-calc" style="background:#ff5500;border:none;padding:9px;">OK</button><div id="ht-res" style="font-size:12px;color:#22c55e;font-weight:bold;">dT = 12.0 °C (OK: 5–15 °C)</div></div>' +
+        '<div class="card" style="margin:0;"><h3 id="tst-h5"></h3><div id="chk-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"><label class="chk"><input type="checkbox" class="abn-cb" checked> 1. fRsi &gt;= 0.70 (DIN 4108-2)</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 2. Window &amp; Frame Seal</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 3. Mold-Free Corners</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 4. Electrical Panel (VDE)</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 5. Heating / Water Pipes</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 6. Ventilation Airflow</label></div><div id="abn-score" style="font-size:12.5px;color:#ffcc00;font-weight:bold;margin-top:4px;">Score: 6/6</div><button class="bs" id="abn-exp" style="background:#22c55e;color:#000;border:none;padding:9px;margin-top:4px;">PDF</button></div>' +
+        '<div class="card" style="margin:0;"><h3 id="tst-h6"></h3><div class="row"><span>Loss (€/yr)</span><input type="number" id="roi-loss" value="180"></div><div class="row"><span>Option</span><select id="roi-opt"><option value="25|0.35">Seal (~25 €, -35%)</option><option value="250|0.65">Glass (~250 €, -65%)</option><option value="650|0.85">3x Passive (~650 €, -85%)</option></select></div><div id="roi-res" style="font-size:12px;color:#ffcc00;font-weight:bold;">ROI: 0.4 yr</div></div>';
       document.body.appendChild(tm);
       setupTestsLogic();
     }
-    $('tst-hdr').textContent = t.tstH;
-    $('tst-h1').textContent = t.t1; $('tst-h2').textContent = t.t2; $('tst-h3').textContent = t.t3;
-    $('tst-h4').textContent = t.t4; $('tst-h5').textContent = t.t5; $('tst-h6').textContent = t.t6;
+    $('tst-hdr').textContent = t.tstH; $('tst-h1').textContent = t.t1; $('tst-h2').textContent = t.t2; $('tst-h3').textContent = t.t3; $('tst-h4').textContent = t.t4; $('tst-h5').textContent = t.t5; $('tst-h6').textContent = t.t6;
     if ($('roi-loss') && curEur > 0) { $('roi-loss').value = curEur; $('roi-loss').dispatchEvent(new Event('input')); }
     tm.style.display = 'flex';
   }
   function setupTestsLogic() {
-    $('fr-calc').onclick = function() {
-      var ti = parseFloat($('fr-ti').value) || 20, te = parseFloat($('fr-te').value) || -5, tsi = parseFloat($('fr-tsi').value) || 11.5;
-      var frsi = (tsi - te) / Math.max(0.5, ti - te);
-      $('fr-res').style.color = frsi >= 0.70 ? '#22c55e' : '#ff3b30';
-      $('fr-res').textContent = frsi >= 0.70 ? 'fRsi = ' + frsi.toFixed(2) + ' (>= 0.70) — OK' : 'fRsi = ' + frsi.toFixed(2) + ' (< 0.70) — BAUMANGEL!';
-    };
-    $('el-calc').onclick = function() {
-      var dt = Math.abs((parseFloat($('el-t1').value) || 64) - (parseFloat($('el-t2').value) || 36));
-      $('el-res').style.color = dt < 10 ? '#22c55e' : (dt <= 20 ? '#ffcc00' : '#ff3b30');
-      $('el-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C — ' + (dt < 10 ? 'OK (VDE)' : (dt <= 20 ? 'WARNUNG' : 'GEFAHR!'));
-    };
-    var bdScores = { z1: null, z2: null, z3: null };
-    function runZoneTest(zoneKey, btnId, num) {
-      var btn = $(btnId), peak = 0, ticks = 0; btn.disabled = true;
-      var iv = setInterval(function() {
-        ticks++; if (currentAirflowPct > peak) peak = currentAirflowPct;
-        btn.textContent = num + ' (' + (5 - Math.floor(ticks / 4)) + 's)';
-        if (ticks >= 20) {
-          clearInterval(iv); btn.disabled = false; btn.textContent = num + ': ' + peak + '%'; bdScores[zoneKey] = peak;
-          var vals = Object.values(bdScores).filter(function(v) { return v !== null; });
-          var avg = Math.round(vals.reduce(function(a, b) { return a + b; }, 0) / vals.length);
-          $('bd-res').textContent = 'n50 = ' + (1.2 + avg * 0.06).toFixed(1) + ' h-1 | ' + avg + '% (~' + Math.round(avg * 18) + ' kWh/yr)';
-        }
-      }, 250);
-    }
-    $('bd-z1').onclick = function() { runZoneTest('z1', 'bd-z1', '1'); };
-    $('bd-z2').onclick = function() { runZoneTest('z2', 'bd-z2', '2'); };
-    $('bd-z3').onclick = function() { runZoneTest('z3', 'bd-z3', '3'); };
-
-    $('ht-calc').onclick = function() {
-      var dt = (parseFloat($('ht-vl').value) || 55) - (parseFloat($('ht-rl').value) || 43);
-      $('ht-res').style.color = (dt >= 5 && dt <= 15) ? '#22c55e' : '#ff3b30';
-      $('ht-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C ' + ((dt >= 5 && dt <= 15) ? '(OK: 5–15 °C)' : '(Check!)');
-    };
-    document.querySelectorAll('.abn-cb').forEach(function(cb) {
-      cb.onchange = function() {
-        var okCnt = 0; document.querySelectorAll('.abn-cb').forEach(function(c) { if (c.checked) okCnt++; });
-        $('abn-score').textContent = 'Score: ' + okCnt + '/6';
-      };
-    });
-    $('abn-exp').onclick = function() {
-      syncLang();
-      var items = Array.from(document.querySelectorAll('#chk-list label')).map(function(l) {
-        return '<li>' + (l.querySelector('input').checked ? '[OK] ' : '[!] ') + l.textContent.trim() + '</li>';
-      }).join('');
-      openReport('Abnahme', '<h3>' + getT().t5 + '</h3><p><b>' + $('abn-score').textContent + '</b></p><ul>' + items + '</ul>');
-    };
-    function calcRoi() {
-      var loss = parseFloat($('roi-loss').value) || 180, parts = $('roi-opt').value.split('|');
-      var cost = parseFloat(parts.item(0)), annualSave = loss * parseFloat(parts.item(1)), net10 = Math.round(annualSave * 10 - cost);
-      $('roi-res').textContent = 'ROI: ' + (annualSave > 0 ? (cost / annualSave).toFixed(1) : '99') + ' yr | 10Y: ' + net10 + ' €';
-    }
+    $('fr-calc').onclick = function() { var ti = +$('fr-ti').value || 20, te = +$('fr-te').value || -5, tsi = +$('fr-tsi').value || 11.5, f = (tsi - te) / Math.max(0.5, ti - te); $('fr-res').style.color = f >= 0.7 ? '#22c55e' : '#ff3b30'; $('fr-res').textContent = 'fRsi = ' + f.toFixed(2) + (f >= 0.7 ? ' (>= 0.70) — OK' : ' (< 0.70) — BAUMANGEL!'); };
+    $('el-calc').onclick = function() { var dt = Math.abs((+$('el-t1').value || 64) - (+$('el-t2').value || 36)); $('el-res').style.color = dt < 10 ? '#22c55e' : (dt <= 20 ? '#ffcc00' : '#ff3b30'); $('el-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C — ' + (dt < 10 ? 'OK (VDE)' : (dt <= 20 ? 'WARNUNG' : 'GEFAHR!')); };
+    var bdS = { z1: null, z2: null, z3: null };
+    function runZ(zk, bi, nm) { var b = $(bi), pk = 0, tk = 0; b.disabled = true; var iv = setInterval(function() { tk++; if (currentAirflowPct > pk) pk = currentAirflowPct; b.textContent = nm + ' (' + (5 - Math.floor(tk / 4)) + 's)'; if (tk >= 20) { clearInterval(iv); b.disabled = false; b.textContent = nm + ': ' + pk + '%'; bdS[zk] = pk; var vs = Object.values(bdS).filter(function(v) { return v !== null; }), av = Math.round(vs.reduce(function(a, c) { return a + c; }, 0) / vs.length); $('bd-res').textContent = 'n50 = ' + (1.2 + av * 0.06).toFixed(1) + ' h-1 | ' + av + '% (~' + Math.round(av * 18) + ' kWh/yr)'; } }, 250); }
+    $('bd-z1').onclick = function() { runZ('z1', 'bd-z1', '1'); }; $('bd-z2').onclick = function() { runZ('z2', 'bd-z2', '2'); }; $('bd-z3').onclick = function() { runZ('z3', 'bd-z3', '3'); };
+    $('ht-calc').onclick = function() { var dt = (+$('ht-vl').value || 55) - (+$('ht-rl').value || 43); $('ht-res').style.color = (dt >= 5 && dt <= 15) ? '#22c55e' : '#ff3b30'; $('ht-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C ' + ((dt >= 5 && dt <= 15) ? '(OK: 5–15 °C)' : '(Check!)'); };
+    document.querySelectorAll('.abn-cb').forEach(function(cb) { cb.onchange = function() { var c = 0; document.querySelectorAll('.abn-cb').forEach(function(x) { if (x.checked) c++; }); $('abn-score').textContent = 'Score: ' + c + '/6'; }; });
+    $('abn-exp').onclick = function() { syncLang(); var items = Array.from(document.querySelectorAll('#chk-list label')).map(function(l) { return '<li>' + (l.querySelector('input').checked ? '[OK] ' : '[!] ') + l.textContent.trim() + '</li>'; }).join(''); openReport('Abnahme', '<h3>' + getT().t5 + '</h3><p><b>' + $('abn-score').textContent + '</b></p><ul>' + items + '</ul>'); };
+    function calcRoi() { var loss = +$('roi-loss').value || 180, p = $('roi-opt').value.split('|'), cost = parseFloat(p[0]), save = loss * parseFloat(p[1]), n10 = Math.round(save * 10 - cost); $('roi-res').textContent = 'ROI: ' + (save > 0 ? (cost / save).toFixed(1) : '99') + ' yr | 10Y: ' + n10 + ' €'; }
     $('roi-loss').oninput = calcRoi; $('roi-opt').onchange = calcRoi; calcRoi();
   }
+
   function openB2BModal() {
     syncLang(); var t = getT(), bm = $('b2b-panel');
     if (!bm) {
       bm = document.createElement('div'); bm.id = 'b2b-panel';
       bm.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
       bm.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;">' +
-          '<b id="b2b-hdr" style="color:#2dd4bf;font-size:15px;"></b>' +
-          '<button class="bs" onclick="document.getElementById(\'b2b-panel\').style.display=\'none\'" style="padding:6px 12px;font-size:14px;">X</button>' +
-        '</div>' +
-        '<div class="card" style="margin:0;"><h3 id="b2b-h1"></h3>' +
-          '<input type="text" id="b2b-comp" placeholder="Company / Firma" value="' + biz.company + '">' +
-          '<input type="text" id="b2b-eng" placeholder="Engineer / Name" value="' + biz.engineer + '">' +
-          '<input type="text" id="b2b-cont" placeholder="Tel / Email" value="' + biz.contact + '">' +
-          '<input type="text" id="b2b-ord" placeholder="Order / Projekt Nr." value="' + biz.orderNo + '">' +
-          '<canvas id="sig-cv" width="320" height="90" style="width:100%;height:90px;background:#fff;border-radius:8px;touch-action:none;"></canvas>' +
-          '<div style="display:flex;gap:6px;margin-top:4px;"><button class="bs" id="sig-clr" style="flex:1;"></button><button class="bs" id="b2b-save" style="flex:2;background:#0f766e;border:none;padding:9px;"></button></div>' +
-        '</div>' +
-        '<div class="card" style="margin:0;"><h3 id="b2b-h2"></h3>' +
-          '<div class="row"><input type="text" id="pass-addr" placeholder="Address" value="' + pass.address + '" style="max-width:100%;flex:1;"><button class="bs" id="pass-gps" style="background:#0284c7;border:none;padding:8px 10px;">GPS</button></div>' +
-          '<div id="din-valid-box" style="font-size:12px;padding:8px;border-radius:8px;background:#0f172a;border:1px solid #334155;"></div>' +
-        '</div>' +
-        '<div class="card" style="margin:0;"><h3 id="b2b-h3"></h3>' +
-          '<div class="row"><select id="q-sel" style="max-width:100%;">' +
-            '<option value="Window Seal / Dichtung|lfm|14.50">Window Seal / Dichtung (14,50 €)</option>' +
-            '<option value="Hardware Adjustment|Stk.|35.00">Hardware Adjustment (35,00 €)</option>' +
-            '<option value="Radiator Balancing|Stk.|45.00">Radiator Balancing (45,00 €)</option>' +
-            '<option value="Insulation / Dämmung|m²|85.00">Insulation / Dämmung (85,00 €)</option>' +
-            '<option value="DIN 4108-2 Audit|Pausch.|190.00">DIN 4108-2 Audit (190,00 €)</option>' +
-          '</select></div>' +
-          '<div class="row"><span>Qty</span><input type="number" id="q-qty" value="4" step="1" min="1"></div>' +
-          '<button class="bs" id="q-add" style="background:#ff5500;border:none;padding:9px;"></button>' +
-          '<div id="q-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>' +
-          '<div id="q-tot" style="font-size:13px;color:#ffcc00;font-weight:bold;text-align:right;">Total: 0.00 €</div>' +
-          '<button class="bs" id="q-exp" style="background:#16a34a;border:none;padding:10px;margin-top:4px;"></button>' +
-        '</div>';
+        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;"><b id="b2b-hdr" style="color:#2dd4bf;font-size:15px;"></b><button class="bs" onclick="document.getElementById(\'b2b-panel\').style.display=\'none\'" style="padding:6px 12px;">X</button></div>' +
+        '<div class="card" style="margin:0;"><h3 id="b2b-h1"></h3><input type="text" id="b2b-comp" placeholder="Company / Firma" value="' + biz.company + '"><input type="text" id="b2b-eng" placeholder="Engineer / Name" value="' + biz.engineer + '"><input type="text" id="b2b-cont" placeholder="Tel / Email" value="' + biz.contact + '"><input type="text" id="b2b-ord" placeholder="Order / Projekt Nr." value="' + biz.orderNo + '"><canvas id="sig-cv" width="320" height="90" style="width:100%;height:90px;background:#fff;border-radius:8px;touch-action:none;"></canvas><div style="display:flex;gap:6px;margin-top:4px;"><button class="bs" id="sig-clr" style="flex:1;"></button><button class="bs" id="b2b-save" style="flex:2;background:#0f766e;border:none;padding:9px;"></button></div></div>' +
+        '<div class="card" style="margin:0;"><h3 id="b2b-h2"></h3><div class="row"><input type="text" id="pass-addr" placeholder="Address" value="' + pass.address + '" style="max-width:100%;flex:1;"><button class="bs" id="pass-gps" style="background:#0284c7;border:none;padding:8px 10px;">GPS</button></div><div id="din-valid-box" style="font-size:12px;padding:8px;border-radius:8px;background:#0f172a;border:1px solid #334155;"></div></div>' +
+        '<div class="card" style="margin:0;"><h3 id="b2b-h3"></h3><div class="row"><select id="q-sel" style="max-width:100%;"><option value="Window Seal / Dichtung|lfm|14.50">Window Seal / Dichtung (14,50 €)</option><option value="Hardware Adjustment|Stk.|35.00">Hardware Adjustment (35,00 €)</option><option value="Radiator Balancing|Stk.|45.00">Radiator Balancing (45,00 €)</option><option value="Insulation / Dämmung|m²|85.00">Insulation / Dämmung (85,00 €)</option><option value="DIN 4108-2 Audit|Pausch.|190.00">DIN 4108-2 Audit (190,00 €)</option></select></div><div class="row"><span>Qty</span><input type="number" id="q-qty" value="4" step="1" min="1"></div><button class="bs" id="q-add" style="background:#ff5500;border:none;padding:9px;"></button><div id="q-list" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div><div id="q-tot" style="font-size:13px;color:#ffcc00;font-weight:bold;text-align:right;">Total: 0.00 €</div><button class="bs" id="q-exp" style="background:#16a34a;border:none;padding:10px;margin-top:4px;"></button></div>';
       document.body.appendChild(bm);
       setupB2BLogic();
     }
-    $('b2b-hdr').textContent = t.b2bH;
-    $('b2b-h1').textContent = t.bh1; $('b2b-h2').textContent = t.bh2; $('b2b-h3').textContent = t.bh3;
-    $('sig-clr').textContent = t.clrS; $('b2b-save').textContent = t.savP;
-    $('q-add').textContent = t.addQ; $('q-exp').textContent = t.expQ;
-
+    $('b2b-hdr').textContent = t.b2bH; $('b2b-h1').textContent = t.bh1; $('b2b-h2').textContent = t.bh2; $('b2b-h3').textContent = t.bh3; $('sig-clr').textContent = t.clrS; $('b2b-save').textContent = t.savP; $('q-add').textContent = t.addQ; $('q-exp').textContent = t.expQ;
     var ti = parseFloat($('ti').value) || 20, to = parseFloat($('to').value) || 5, diff = Math.abs(ti - to);
     pass.dinValid = diff >= 10 ? 'Valide (dT=' + diff.toFixed(1) + '°C)' : 'dT=' + diff.toFixed(1) + '°C (<10°C)';
-    $('din-valid-box').style.color = diff >= 10 ? '#22c55e' : '#ffcc00';
-    $('din-valid-box').textContent = 'DIN EN 13187: ' + pass.dinValid + ' | Wind: ' + pass.wind;
-    localStorage.setItem('tv_pass', JSON.stringify(pass));
-    bm.style.display = 'flex';
+    $('din-valid-box').style.color = diff >= 10 ? '#22c55e' : '#ffcc00'; $('din-valid-box').textContent = 'DIN EN 13187: ' + pass.dinValid + ' | Wind: ' + pass.wind;
+    localStorage.setItem('tv_pass', JSON.stringify(pass)); bm.style.display = 'flex';
   }
   function setupB2BLogic() {
-    var scv = $('sig-cv'), sctx = scv.getContext('2d');
+    var scv = $('sig-cv'), sctx = scv.getContext('2d'), dr = false;
     sctx.strokeStyle = '#0f172a'; sctx.lineWidth = 2.5; sctx.lineCap = 'round';
     if (biz.signData) {
       scv.dataset.signed = '1';
       var im = new Image(); im.onload = function() { sctx.drawImage(im, 0, 0); }; im.src = biz.signData;
     }
-    var drawing = false;
-    function getPos(e) {
-      var r = scv.getBoundingClientRect();
-      var t = (e.touches && e.touches.length > 0) ? e.touches.item(0) : e;
-      return { x: ((t.clientX - r.left) / r.width) * scv.width, y: ((t.clientY - r.top) / r.height) * scv.height };
+    function gP(e) {
+      var r = scv.getBoundingClientRect(), tc = (e.touches && e.touches.length > 0) ? e.touches[0] : e;
+      return { x: ((tc.clientX - r.left) / r.width) * scv.width, y: ((tc.clientY - r.top) / r.height) * scv.height };
     }
-    scv.onpointerdown = function(e) { drawing = true; scv.dataset.signed = '1'; var p = getPos(e); sctx.beginPath(); sctx.moveTo(p.x, p.y); };
-    scv.onpointermove = function(e) { if (!drawing) return; scv.dataset.signed = '1'; var p = getPos(e); sctx.lineTo(p.x, p.y); sctx.stroke(); };
-    scv.onpointerup = function() { drawing = false; syncBiz(); };
+    scv.onpointerdown = function(e) { dr = true; scv.dataset.signed = '1'; var p = gP(e); sctx.beginPath(); sctx.moveTo(p.x, p.y); };
+    scv.onpointermove = function(e) { if (!dr) return; scv.dataset.signed = '1'; var p = gP(e); sctx.lineTo(p.x, p.y); sctx.stroke(); };
+    scv.onpointerup = function() { dr = false; syncBiz(); };
 
     $('sig-clr').onclick = function() { sctx.clearRect(0, 0, scv.width, scv.height); scv.dataset.signed = ''; biz.signData = ''; syncBiz(); };
-
     $('b2b-save').onclick = function() {
-      syncBiz();
-      var old = this.textContent; this.textContent = 'OK!';
-      showM('Saved!', false);
+      syncBiz(); var old = this.textContent; this.textContent = 'OK!'; showM('Saved!', false);
       var self = this; setTimeout(function() { self.textContent = old; }, 1200);
     };
-
     $('pass-gps').onclick = function() {
       var b = this; b.textContent = '...';
       navigator.geolocation.getCurrentPosition(async function(p) {
         try {
-          var url = 'https://nominatim.openstreetmap' + '.org/reverse?format=json&lat=' + p.coords.latitude + '&lon=' + p.coords.longitude;
-          var r = await fetch(url), j = await r.json();
+          var r = await fetch('https://nominatim.openstreetmap' + '.org/reverse?format=json&lat=' + p.coords.latitude + '&lon=' + p.coords.longitude), j = await r.json();
           if (j && j.address) {
-            var a = j.address;
-            var str = [a.road, a.house_number, a.postcode, a.city || a.town || a.village].filter(Boolean).join(' ');
-            $('pass-addr').value = str; syncBiz();
+            var a = j.address, s = [a.road, a.house_number, a.postcode, a.city || a.town || a.village].filter(Boolean).join(' ');
+            $('pass-addr').value = s; syncBiz();
           }
           b.textContent = 'GPS OK';
         } catch (e) { b.textContent = 'ERR'; }
       }, function() { b.textContent = 'NO GPS'; });
     };
-
-    function renderQuote() {
+    $('q-add').onclick = function() {
+      var parts = $('q-sel').value.split('|'), qty = Math.max(1, parseFloat($('q-qty').value) || 1), price = parseFloat(parts[2]);
+      quoteItems.push({ title: parts[0], unit: parts[1], price: price, qty: qty, total: price * qty });
       var box = $('q-list'); box.innerHTML = ''; var sum = 0;
       quoteItems.forEach(function(q) {
-        sum += q.total;
-        var row = document.createElement('div'); row.className = 'item';
+        sum += q.total; var row = document.createElement('div'); row.className = 'item';
         row.innerHTML = '<span>' + q.title + ' (' + q.qty + ' ' + q.unit + ')</span><span><b>' + q.total.toFixed(2) + ' €</b></span>';
         box.appendChild(row);
       });
       $('q-tot').textContent = 'Total (Netto): ' + sum.toFixed(2) + ' €';
-    }
-    $('q-add').onclick = function() {
-      var parts = $('q-sel').value.split('|'), qty = Math.max(1, parseFloat($('q-qty').value) || 1), price = parseFloat(parts.item(2));
-      quoteItems.push({ title: parts.item(0), unit: parts.item(1), price: price, qty: qty, total: price * qty });
-      renderQuote();
     };
     $('q-exp').onclick = function() {
       if (quoteItems.length === 0) return;
