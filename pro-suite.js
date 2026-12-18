@@ -14,11 +14,11 @@
       acl:"Klasse:", add:"+ IN PROTOKOLL SPEICHERN", dh0:"TAUPUNKT & SCHIMMEL", dr1:"Raumtemp (°C)", dr2:"Luftfeuchte (%)", dr3:"Wand/Ecke (°C)",
       dsl:"TAUPUNKT", hh:"WOHNUNGS-PROTOKOLL", rep:"B2B BERICHT (PDF)", yr:"/ Jahr", ok:"SICHER", wrn:"WARNUNG", dng:"SCHIMMEL-GEFAHR!",
       leg:"RECHTLICHER HINWEIS: 100% lokale Verarbeitung (DSGVO).", gBtn:"📖 VOLLSTÄNDIGE ANLEITUNG",
-      gTxt:"VOLLSTÄNDIGE BEDIENUNGSANLEITUNG THERMOVISION PRO:\n\n1. LIVE-SCANNER & LUFTSTROM:\n• Richten Sie die Kamera auf Fensterdichtungen oder Wandecken.\n• LECK (%) & STROM (m/s) messen Zugluft in Echtzeit.\n• MIN COLD markiert automatisch die kälteste Wärmebrücke.\n• FLIR wechselt Farbpaletten (IRON / RAINBOW / ARCTIC).\n\n2. 3-SCHRITT FENSTER-AUDIT & ENERGIEVERLUST (€):\n• Tippen Sie auf START AUDIT für die 3-Schritt-Prüfung (Glasmitte, Seite, Fensterbank).\n• Im Tab AUDIT € berechnen Sie Wärmeverlust in kWh & €/Jahr nach DIN/GEG.\n\n3. TAUPUNKT & SCHIMMEL:\n• Berechnet den exakten Taupunkt (°C) und das Schimmelrisiko.\n\n4. IR LAB (VORHER/NACHHER & ROHR-SPUR):\n• Laden Sie IR-Fotos, markieren Sie Hot/Cold-Spots, verfolgen Sie Heizungsrohre (Rohr-Spur) und erstellen Sie Vorher/Nachher-Vergleiche.\n\n5. PRO TESTS (DIN 4108-2, VDE, BLOWER-DOOR):\n• fRsi-Faktor (< 0.70 = Baumangel nach DIN 4108-2).\n• VDE-Elektrocheck, Blower-Door Lite (5s), Heizung dT-Abgleich, 6-Punkte-Wohnungsabnahme & ROI-Rechner.\n\n6. B2B WHITE-LABEL, UNTERSCHRIFT & ANGEBOT:\n• Firmenname, Prüfer, Auftragsnummer, GPS-Adresse, Unterschrift, Kostenvoranschlag & PDF-Export.",
-      pTitle:"THERMOVISION PRO — B2B BAU-, ELEKTRO- & ENERGIE-SUITE", p1:"1. DIN 4108-2 fRsi-Rechner & VDE-Elektrocheck", p2:"2. IR-Labor (Vorher/Nachher dT) & Rohr-Mapper", p3:"3. White-Label PDF-Gutachten (Logo, Unterschrift & Angebot)",
+      gTxt:"BEDIENUNGSANLEITUNG THERMOVISION PRO:\n1. SCANNER: Zugluft (LECK % & STROM m/s), MIN COLD & FLIR-Paletten.\n2. AUDIT €: 3-Schritt-Check & Wärmeverlust (kWh, €/Jahr).\n3. SCHIMMEL: Taupunkt (°C) & Schimmelrisiko.\n4. IR LAB: IR-Foto, Hot/Cold, Rohr-Spur & Vorher/Nachher.\n5. TESTS: DIN 4108-2 fRsi (<0.70 = Baumangel), VDE, Blower-Door (5s), Heizung dT, 6-Punkte-Abnahme & ROI.\n6. B2B: Firmenprofil, Unterschrift, GPS-Adresse, Angebot & PDF.",
+      pTitle:"THERMOVISION PRO — B2B SUITE", p1:"1. DIN 4108-2 fRsi & VDE-Elektrocheck", p2:"2. IR-Labor & Rohr-Spur", p3:"3. White-Label PDF & Angebot",
       subM:"1 MONAT — 3,99 €", subY:"1 JAHR — 25,99 € (-46%)", keyH:"Oder Lizenzschlüssel eingeben:",
       labH:"IR-LABOR & THERMAL DIFF", loadB:"IR-Foto", spotB:"Hot/Cold", pipeB:"Rohr-Spur", labTip:"IR-Foto laden & 1. Vorher / 2. Nachher speichern.", b1:"1. Vorher", b2:"2. Nachher", dinB:"DIN PDF",
-      tstH:"PRO DIAGNOSE-SUITE", t1:"1. DIN 4108-2 fRsi (Baumangel)", t2:"2. Elektro- & PV-Check (VDE)", t3:"3. Blower-Door Lite (5s)", t4:"4. Heizung dT-Abgleich", t5:"5. Wohnungsabnahme (6 Punkte)", t6:"6. Sanierungs-ROI Rechner",
+      tstH:"PRO DIAGNOSE-SUITE", t1:"1. DIN 4108-2 fRsi (Baumangel)", t2:"2. Elektro-Check (VDE)", t3:"3. Blower-Door Lite (5s)", t4:"4. Heizung dT-Abgleich", t5:"5. Wohnungsabnahme (6 Punkte)", t6:"6. Sanierungs-ROI",
       b2bH:"B2B FIRMENPROFIL & ANGEBOT", bh1:"1. Firmenprofil & Unterschrift", bh2:"2. Objekt-Pass (DIN 13187)", bh3:"3. Angebots-Kalkulator",
       savP:"Profil & Unterschrift speichern", clrS:"Löschen", addQ:"+ Position hinzufügen", expQ:"Angebot als PDF speichern",
       savPdf:"ALS PDF SPEICHERN / DRUCKEN", rDoc:"Thermografie- & Energieverlust-Protokoll", rQuo:"Kostenvoranschlag / Angebot (Netto)", rSig:"Unterschrift / Stempel"
@@ -32,16 +32,15 @@
       acl:"Class:", add:"+ ADD TO PROTOCOL", dh0:"DEW POINT & MOLD", dr1:"Room temp (°C)", dr2:"Humidity (%)", dr3:"Wall/Corner (°C)",
       dsl:"DEW POINT", hh:"APARTMENT PROTOCOL", rep:"B2B REPORT (PDF)", yr:"/ yr", ok:"SAFE", wrn:"WARNING", dng:"MOLD DANGER!",
       leg:"LEGAL DISCLAIMER: 100% local processing (GDPR).", gBtn:"📖 COMPLETE USER GUIDE",
-      gTxt:"COMPLETE USER GUIDE THERMOVISION PRO:\n\n1. LIVE SCANNER & AIRFLOW:\n• Point camera at window seals or wall corners.\n• LEAK (%) & FLOW (m/s) measure drafts in real time.\n• MIN COLD tracks the coldest thermal bridge.\n• FLIR switches color palettes (IRON / RAINBOW / ARCTIC).\n\n2. 3-STEP WINDOW AUDIT & ENERGY LOSS (€):\n• Tap START AUDIT for 3-step check (glass center, side seal, bottom sill).\n• In AUDIT €, calculate heat loss in kWh & €/year (DIN/GEG).\n\n3. DEW POINT & MOLD:\n• Calculates exact dew point (°C) and mold risk.\n\n4. IR LAB (BEFORE/AFTER & PIPE TRACE):\n• Load IR photos, detect Hot/Cold spots, trace heating pipes (Pipe Trace) and compare Before/After.\n\n5. PRO TESTS (DIN 4108-2, VDE, BLOWER-DOOR):\n• fRsi factor (< 0.70 = structural defect per DIN 4108-2).\n• VDE Electrical Check, Blower-Door Lite (5s), Heating dT balancing, 6-Point Handover & ROI Calculator.\n\n6. B2B WHITE-LABEL, SIGNATURE & QUOTE:\n• Company name, engineer, order ID, GPS address, signature, quote calculator & PDF export.",
-      pTitle:"THERMOVISION PRO — B2B BUILDING & ENERGY SUITE", p1:"1. DIN 4108-2 fRsi Defect Factor & VDE Electrical Check", p2:"2. IR Lab (Before/After dT) & Pipe Mapper", p3:"3. White-Label PDF Reports (Header, Signature & Quote)",
+      gTxt:"USER GUIDE THERMOVISION PRO:\n1. SCANNER: Drafts (LEAK % & FLOW m/s), MIN COLD & FLIR palettes.\n2. AUDIT €: 3-step check & heat loss (kWh, €/year).\n3. MOLD: Dew point (°C) & mold risk.\n4. IR LAB: IR photo, Hot/Cold, Pipe Trace & Before/After.\n5. TESTS: DIN 4108-2 fRsi (<0.70 = defect), VDE, Blower-Door (5s), Heating dT, 6-Point Handover & ROI.\n6. B2B: Company header, signature, GPS address, quote & PDF.",
+      pTitle:"THERMOVISION PRO — B2B SUITE", p1:"1. DIN 4108-2 fRsi & VDE Check", p2:"2. IR Lab & Pipe Trace", p3:"3. White-Label PDF & Quote",
       subM:"1 MONTH — 3.99 €", subY:"1 YEAR — 25.99 € (-46%)", keyH:"Or enter license key:",
       labH:"IR LAB & THERMAL DIFF", loadB:"IR Photo", spotB:"Hot/Cold", pipeB:"Pipe Trace", labTip:"Load IR photo & save 1. Before / 2. After.", b1:"1. Before", b2:"2. After", dinB:"DIN PDF",
-      tstH:"PRO DIAGNOSTIC SUITE", t1:"1. DIN 4108-2 fRsi Defect Factor", t2:"2. Electrical & PV Check (VDE)", t3:"3. Blower-Door Lite (5s)", t4:"4. Heating dT Balancing", t5:"5. Property Handover (6 Points)", t6:"6. Renovation ROI Calculator",
+      tstH:"PRO DIAGNOSTIC SUITE", t1:"1. DIN 4108-2 fRsi Defect Factor", t2:"2. Electrical Check (VDE)", t3:"3. Blower-Door Lite (5s)", t4:"4. Heating dT Balancing", t5:"5. Property Handover (6 Points)", t6:"6. Renovation ROI",
       b2bH:"B2B COMPANY PROFILE & QUOTE", bh1:"1. Company Profile & Signature", bh2:"2. Property Pass (DIN 13187)", bh3:"3. Quote Calculator",
       savP:"Save Profile & Signature", clrS:"Clear", addQ:"+ Add Quote Item", expQ:"Save Quote as PDF",
       savPdf:"SAVE AS PDF / PRINT", rDoc:"Thermography & Energy Loss Protocol", rQuo:"Cost Estimate / Quote (Net)", rSig:"Signature / Stamp"
     },
-
     ru: {
       sub:"Тепловизионный и энерго-аудит", start:"ЗАПУСТИТЬ СКАНЕР", leak:"УТЕЧКА", flow:"ПОТОК", seal:"НОРМА",
       w0:"3-ШАГОВАЯ ПРОВЕРКА ОКНА", wd:"Нажмите START AUDIT для пошаговой проверки.", w1:"Шаг 1/3: Держите камеру в центре стекла...", w2:"Шаг 2/3: Медленно ведите вдоль боковой резинки...", w3:"Шаг 3/3: Проверьте нижний стык у подоконника...",
@@ -51,8 +50,8 @@
       acl:"Класс:", add:"+ СОХРАНИТЬ В ПРОТОКОЛ", dh0:"ТОЧКА РОСЫ И ПЛЕСЕНЬ", dr1:"Темп. комнаты (°C)", dr2:"Влажность (%)", dr3:"Стена / Угол (°C)",
       dsl:"ТОЧКА РОСЫ", hh:"ПРОТОКОЛ КВАРТИРЫ", rep:"B2B ОТЧЁТ (PDF)", yr:"/ год", ok:"БЕЗОПАСНО", wrn:"ВНИМАНИЕ", dng:"РИСК ПЛЕСЕНИ!",
       leg:"ПРАВОВАЯ ИНФОРМАЦИЯ: 100% локальная обработка (GDPR).", gBtn:"📖 ПОЛНАЯ ИНСТРУКЦИЯ",
-      gTxt:"ПОЛНАЯ ИНСТРУКЦИЯ THERMOVISION PRO:\n\n1. ЖИВОЙ СКАНЕР И АНАЛИЗ СКВОЗНЯКОВ:\n• Наведите камеру на уплотнители окон или углы стен.\n• УТЕЧКА (%) и ПОТОК (м/с) измеряют сквозняк в реальном времени.\n• MIN COLD автоматически находит самый холодный мостик холода.\n• FLIR переключает палитры (IRON / RAINBOW / ARCTIC).\n\n2. 3-ШАГОВАЯ ПРОВЕРКА ОКНА И ПОТЕРИ (€):\n• Нажмите START AUDIT для проверки центра стекла, резинки и подоконника.\n• Во вкладке АУДИТ € рассчитайте потери тепла в кВт·ч и €/год по нормам DIN/GEG.\n\n3. ТОЧКА РОСЫ И ПЛЕСЕНЬ:\n• Рассчитывает точную точку росы (°C) и риск появления плесени.\n\n4. IR LAB (ДО/ПОСЛЕ И ПОИСК ТРУБ):\n• Загружайте снимки тепловизора, находите точки Hot/Cold, отслеживайте трубы (Поиск труб) и фиксируйте эффект До/После.\n\n5. ПРОФЕССИОНАЛЬНЫЕ ТЕСТЫ (DIN 4108-2, VDE, BLOWER-DOOR):\n• Фактор промерзания fRsi (< 0.70 = строительный дефект по DIN 4108-2).\n• Инспекция щитка VDE, Blower-Door Lite (5с), балансировка батарей dT, приёмка квартиры (6 точек) и калькулятор ROI.\n\n6. B2B ПРОФИЛЬ ФИРМЫ, ЖИВАЯ ПОДПИСЬ И СМЕТА:\n• Данные фирмы, инженер, номер заказа, GPS-адрес, живая подпись, смета работ и сохранение PDF.",
-      pTitle:"THERMOVISION PRO — B2B ПАКЕТ ДЛЯ СТРОИТЕЛЕЙ И ЭНЕРГОАУДИТОРОВ", p1:"1. Расчёт дефекта fRsi >= 0.70 (DIN 4108-2) и проверка щитка (VDE)", p2:"2. IR-Лаборатория (эффект До/После) и поиск труб", p3:"3. Брендированные PDF-отчёты (фирма, живая подпись и смета)",
+      gTxt:"ИНСТРУКЦИЯ THERMOVISION PRO:\n1. СКАНЕР: Сквозняки (УТЕЧКА % и ПОТОК м/с), MIN COLD и палитры FLIR.\n2. АУДИТ €: 3-шаговая проверка и потери тепла (кВт·ч, €/год).\n3. ПЛЕСЕНЬ: Точка росы (°C) и риск плесени.\n4. IR LAB: IR-фото, Hot/Cold, поиск труб и До/После.\n5. ТЕСТЫ: DIN 4108-2 fRsi (<0.70 = дефект), щиток VDE, Blower-Door (5с), батареи dT, приёмка (6 точек) и ROI.\n6. B2B: Шапка фирмы, подпись, GPS-адрес, смета и PDF.",
+      pTitle:"THERMOVISION PRO — B2B ПАКЕТ", p1:"1. DIN 4108-2 fRsi и проверка щитка VDE", p2:"2. IR-Лаборатория и поиск труб", p3:"3. PDF-отчёты с подписью и сметой",
       subM:"1 МЕСЯЦ — 3,99 €", subY:"1 ГОД — 25,99 € (-46%)", keyH:"Или введите лицензионный ключ:",
       labH:"IR-ЛАБОРАТОРИЯ И THERMAL DIFF", loadB:"IR-Фото", spotB:"Hot/Cold", pipeB:"Поиск труб", labTip:"Загрузите IR-фото и нажмите 1. До / 2. После.", b1:"1. До", b2:"2. После", dinB:"Отчёт PDF",
       tstH:"ПРОФЕССИОНАЛЬНЫЕ ТЕСТЫ", t1:"1. Фактор промерзания fRsi (DIN 4108-2)", t2:"2. Инспекция электрощитка и PV (VDE)", t3:"3. Blower-Door Lite (тест 5 сек)", t4:"4. Балансировка батарей (dT-тест)", t5:"5. Приёмка квартиры (6 точек)", t6:"6. Калькулятор окупаемости (ROI)",
@@ -69,8 +68,8 @@
       acl:"Клас:", add:"+ ЗБЕРЕГТИ В ПРОТОКОЛ", dh0:"ТОЧКА РОСИ ТА ПЛІСНЯВА", dr1:"Темп. кімнати (°C)", dr2:"Вологість (%)", dr3:"Стіна / Кут (°C)",
       dsl:"ТОЧКА РОСИ", hh:"ПРОТОКОЛ КВАРТИРИ", rep:"B2B ЗВІТ (PDF)", yr:"/ рік", ok:"БЕЗПЕЧНО", wrn:"УВАГА", dng:"РИЗИК ПЛІСНЯВИ!",
       leg:"ПРАВОВА ІНФОРМАЦІЯ: 100% локальна обробка (GDPR).", gBtn:"📖 ПОВНА ІНСТРУКЦІЯ",
-      gTxt:"ПОВНА ІНСТРУКЦІЯ THERMOVISION PRO:\n\n1. ЖИВИЙ СКАНЕР: Вимірює протяги (ВТРАТА % та ПОТІК м/с) у реальному часі. MIN COLD знаходить місток холоду.\n2. АУДИТ ВІКНА: 3-крокова перевірка та втрати в кВт·год і €/рік.\n3. ТОЧКА РОСИ ТА ПЛІСНЯВА: Розраховує точку роси (°C) і ризик плісняви.\n4. IR LAB: Завантаження фото тепловізора, точки Hot/Cold, пошук труб та До/Після.\n5. ТЕСТИ: Фактор fRsi (< 0.70 = дефект DIN 4108-2), перевірка електрики VDE, Blower-Door (5с), балансування батарей dT, приймання квартири (6 точок) та ROI.\n6. B2B: Шапка фірми, живий підпис, GPS-адреса, кошторис і збереження у PDF.",
-      pTitle:"THERMOVISION PRO — B2B ПАКЕТ ДЛЯ БУДІВЕЛЬНИКІВ ТА АУДИТОРІВ", p1:"1. Розрахунок дефекту fRsi >= 0.70 та перевірка щитка (VDE)", p2:"2. IR-Лабораторія (ефект До/Після) та пошук труб", p3:"3. Брендовані PDF-звіти (фірма, підпис та кошторис)",
+      gTxt:"ІНСТРУКЦІЯ THERMOVISION PRO:\n1. СКАНЕР: Протяги (ВТРАТА % та ПОТІК м/с), MIN COLD та палітри FLIR.\n2. АУДИТ €: 3-крокова перевірка та втрати тепла (кВт·год, €/рік).\n3. ПЛІСНЯВА: Точка роси (°C) та ризик плісняви.\n4. IR LAB: IR-фото, Hot/Cold, пошук труб та До/Після.\n5. ТЕСТИ: DIN 4108-2 fRsi (<0.70 = дефект), щиток VDE, Blower-Door (5с), батареї dT, приймання (6 точок) та ROI.\n6. B2B: Шапка фірми, підпис, GPS-адреса, кошторис та PDF.",
+      pTitle:"THERMOVISION PRO — B2B ПАКЕТ", p1:"1. DIN 4108-2 fRsi та перевірка щитка VDE", p2:"2. IR-Лабораторія та пошук труб", p3:"3. PDF-звіти з підписом та кошторисом",
       subM:"1 МІСЯЦЬ — 3,99 €", subY:"1 РІК — 25,99 € (-46%)", keyH:"Або введіть ліцензійний ключ:",
       labH:"IR-ЛАБОРАТОРІЯ І THERMAL DIFF", loadB:"IR-Фото", spotB:"Hot/Cold", pipeB:"Пошук труб", labTip:"Завантажте IR-фото та натисніть 1. До / 2. Після.", b1:"1. До", b2:"2. Після", dinB:"Звіт PDF",
       tstH:"ПРОФЕСІЙНІ ТЕСТИ", t1:"1. Фактор промерзання fRsi (DIN 4108-2)", t2:"2. Перевірка електрощитка і PV (VDE)", t3:"3. Blower-Door Lite (тест 5 сек)", t4:"4. Балансування батарей (dT)", t5:"5. Приймання квартири (6 точок)", t6:"6. Калькулятор окупності (ROI)",
@@ -80,10 +79,8 @@
     }
   };
   LANG.pl = LANG.en; LANG.fr = LANG.en; LANG.es = LANG.en; LANG.nl = LANG.de;
-
-  var L = 'de', pal = 'IRON', base32 = null, sm = new Array(40).fill(0), torch = false;
-  var logs = new Array(), quoteItems = new Array(), currentAirflowPct = 0;
-  var isPro = localStorage.getItem('tv_pro') === '1';
+  var L = 'de', pal = 'IRON', sm = new Array(40).fill(0), torch = false, logs = [], quoteItems = [];
+  var currentAirflowPct = 0, curEur = 0, curKwh = 0, isPro = localStorage.getItem('tv_pro') === '1';
   var $ = function(id) { return document.getElementById(id); };
   var biz = JSON.parse(localStorage.getItem('tv_biz') || '{"company":"","engineer":"","contact":"","orderNo":"","signData":""}');
   var pass = JSON.parse(localStorage.getItem('tv_pass') || '{"address":"","wind":"1.8 m/s","dinValid":"OK"}');
@@ -99,7 +96,7 @@
     var oldT = getT(L); L = c; var t = getT(c);
     var ids = { ts:t.sub, go:t.start, l1:t.leak, l2:t.flow, l3:t.seal, 'w-title':t.w0, 'w-desc':t.wd, n1:t.n1, n2:t.n2, n3:t.n3, n4:t.n4, ah:t.ah, ar1:t.ar1, ar2:t.ar2, og1:t.og1, og2:t.og2, og3:t.og3, og4:t.og4, ar3:t.ar3, ar4:t.ar4, ar5:t.ar5, ar6:t.ar6, ac1:t.ac1, ac2:t.ac2, acl:t.acl, 'add-btn':t.add, dh0:t.dh0, dr1:t.dr1, dr2:t.dr2, dr3:t.dr3, dsl:t.dsl, hh:t.hh };
     Object.keys(ids).forEach(function(k) { if ($(k)) $(k).textContent = ids[k]; });
-    var pairs = new Array();
+    var pairs = [];
     Object.keys(LANG.de).forEach(function(k) { if (t[k]) { pairs.push([LANG.de[k], t[k]]); pairs.push([oldT[k], t[k]]); } });
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n;
     while ((n = w.nextNode())) {
@@ -139,7 +136,6 @@
     else { $('pro-btn').textContent = 'PRO'; $('gps-btn').textContent = 'GPS (PRO)'; $('rep-btn').textContent = 'PRO: ' + t.rep; $('v2').textContent = 'PRO'; }
   }
 
-  var curEur = 0, curKwh = 0;
   function ca() {
     var t = getT(), u = +$('uw').value || 2.8;
     if ($('c1').checked) u += 0.4; if ($('c2').checked) u += 0.5;
@@ -164,7 +160,6 @@
     else if (w <= dp + 2.5) { s.textContent = t.wrn; s.style.color = '#ffcc00'; tp.textContent = isPro ? 'ROI: <55% RH.' : 'ROI (PRO)'; }
     else { s.textContent = t.ok; s.style.color = '#32d74b'; tp.textContent = ''; }
   }
-
   function syncBiz() {
     if ($('b2b-comp')) biz.company = $('b2b-comp').value.trim();
     if ($('b2b-eng')) biz.engineer = $('b2b-eng').value.trim();
@@ -189,12 +184,14 @@
     var img = biz.signData ? '<img src="' + biz.signData + '" style="height:64px;border-bottom:1px solid #000;display:block;">' : '<div style="height:45px;border-bottom:1px solid #000;width:200px;"></div>';
     return '<div style="margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:11px;">' + img + '<span>' + t.rSig + ' (' + (biz.engineer || biz.company || 'PRO') + ')</span></div>';
   }
+
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
     if (!rv) {
       rv = document.createElement('div'); rv.id = 'rep-viewer';
       rv.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0f172a;display:flex;flex-direction:column;';
-      rv.innerHTML = '<div style="display:flex;gap:8px;padding:10px;background:#1e293b;"><button id="rv-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:12px;font-size:13px;"></button><button id="rv-cls" class="bs" style="padding:12px 16px;">X</button></div><div id="rv-scr" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:16px;border-radius:6px;max-width:760px;margin:0 auto;"></div></div>';
+      rv.innerHTML = '<div style="display:flex;gap:8px;padding:10px;background:#1e293b;"><button id="rv-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:12px;font-size:13px;"></button><button id="rv-cls" class="bs" style="padding:12px 16px;">X</button></div>' +
+        '<div id="rv-scr" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:16px;border-radius:6px;max-width:760px;margin:0 auto;"></div></div>';
       document.body.appendChild(rv);
       $('rv-cls').onclick = function() { rv.style.display = 'none'; };
     }
@@ -215,7 +212,6 @@
     };
     rv.style.display = 'flex';
   }
-
   function initApp() {
     $('mcls').onclick = function() { $('mod').style.display = 'none'; };
     $('leg-lnk').onclick = function() { syncLang(); showM(getT().leg, false); };
@@ -238,6 +234,7 @@
     });
     ['uw','ae','ti','to','pr','c1','c2'].forEach(function(i) { if ($(i)) $(i).oninput = ca; });
     ['dt','dh','dw'].forEach(function(i) { if ($(i)) $(i).oninput = cd; });
+
     $('add-btn').onclick = function() {
       if (!isPro && logs.length >= 1) { openPro(); return; }
       logs.push({ n: $('r-name').value || 'Room', e: curEur, k: curKwh, g: $('grd').textContent });
@@ -245,6 +242,7 @@
       logs.forEach(function(x) { sum += x.e; var el = document.createElement('div'); el.className = 'item'; el.innerHTML = '<span><b>' + x.n + '</b> (' + x.g + ')</span><span>' + x.e + ' €</span>'; box.appendChild(el); });
       $('tot-eur').textContent = sum + ' €';
     };
+
     $('gps-btn').onclick = function() {
       if (!isPro) { openPro(); return; }
       var b = this; b.textContent = '...';
@@ -258,6 +256,7 @@
         } catch (e) { b.textContent = 'ERR'; }
       }, function() { b.textContent = 'NO GPS'; });
     };
+
     $('rep-btn').onclick = function() {
       if (!isPro) { openPro(); return; }
       syncLang(); var t = getT();
@@ -270,6 +269,7 @@
       }
       openReport('Gutachten', '<h3>' + t.rDoc + '</h3><table border="1" style="width:100%;border-collapse:collapse;">' + rows + '</table>' + qHtml);
     };
+
     var wizStep = 0;
     $('wiz-btn').onclick = function() {
       if (wizStep > 0) return;
@@ -278,6 +278,7 @@
       setTimeout(function() { wizStep = 3; $('w-desc').textContent = t.w3; $('w-bar').style.width = '100%'; }, 4500);
       setTimeout(function() { wizStep = 0; $('w-bar').style.width = '0%'; $('w-desc').textContent = t.wd; var lossEur = Math.round(currentAirflowPct * 1.4); if (isPro) showM('LEAK: ' + currentAirflowPct + '% • ~' + lossEur + ' €', false); else showM('AUDIT: ' + currentAirflowPct + '% • PRO (€ ROI)', true); }, 7000);
     };
+
     setupTopButtons();
     applyLang('de');
   }
@@ -369,10 +370,8 @@
   function openTestsModal() {
     syncLang(); var t = getT(), tm = $('tests-panel');
     if (!tm) {
-      tm = document.createElement('div'); tm.id = 'tests-panel';
-      tm.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
-      tm.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;"><b id="tst-hdr" style="color:#60a5fa;font-size:15px;"></b><button class="bs" onclick="document.getElementById(\'tests-panel\').style.display=\'none\'" style="padding:6px 12px;">X</button></div>' +
+      tm = document.createElement('div'); tm.id = 'tests-panel'; tm.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
+      tm.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;"><b id="tst-hdr" style="color:#60a5fa;font-size:15px;"></b><button class="bs" onclick="document.getElementById(\'tests-panel\').style.display=\'none\'" style="padding:6px 12px;">X</button></div>' +
         '<div class="card" style="margin:0;"><h3 id="tst-h1"></h3><div class="row"><span>Ti / Te / Tsi</span><input type="number" id="fr-ti" value="20" style="width:55px"><input type="number" id="fr-te" value="-5" style="width:55px"><input type="number" id="fr-tsi" value="11.5" style="width:60px"></div><button class="bs" id="fr-calc" style="background:#0284c7;border:none;padding:9px;">OK</button><div id="fr-res" style="font-size:12px;color:#ff3b30;font-weight:bold;">fRsi = 0.66 (&lt; 0.70) — BAUMANGEL!</div></div>' +
         '<div class="card" style="margin:0;"><h3 id="tst-h2"></h3><div class="row"><span>T1 / T2 (°C)</span><input type="number" id="el-t1" value="64" style="width:65px"><input type="number" id="el-t2" value="36" style="width:65px"></div><button class="bs" id="el-calc" style="background:#dc2626;border:none;padding:9px;">OK</button><div id="el-res" style="font-size:12px;color:#ff3b30;font-weight:bold;">dT = 28.0 °C — VDE CRITICAL!</div></div>' +
         '<div class="card" style="margin:0;"><h3 id="tst-h3"></h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"><button class="bs" id="bd-z1">1 (5s)</button><button class="bs" id="bd-z2">2 (5s)</button><button class="bs" id="bd-z3">3 (5s)</button></div><div id="bd-res" style="font-size:12px;color:#ffcc00;font-weight:bold;padding-top:4px;">Ready...</div></div>' +
@@ -380,25 +379,21 @@
         '<div class="card" style="margin:0;"><h3 id="tst-h5"></h3><div id="chk-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"><label class="chk"><input type="checkbox" class="abn-cb" checked> 1. fRsi &gt;= 0.70 (DIN 4108-2)</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 2. Window &amp; Frame Seal</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 3. Mold-Free Corners</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 4. Electrical Panel (VDE)</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 5. Heating / Water Pipes</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 6. Ventilation Airflow</label></div><div id="abn-score" style="font-size:12.5px;color:#ffcc00;font-weight:bold;margin-top:4px;">Score: 6/6</div><button class="bs" id="abn-exp" style="background:#22c55e;color:#000;border:none;padding:9px;margin-top:4px;">PDF</button></div>' +
         '<div class="card" style="margin:0;"><h3 id="tst-h6"></h3><div class="row"><span>Loss (€/yr)</span><input type="number" id="roi-loss" value="180"></div><div class="row"><span>Option</span><select id="roi-opt"><option value="25|0.35">Seal (~25 €, -35%)</option><option value="250|0.65">Glass (~250 €, -65%)</option><option value="650|0.85">3x Passive (~650 €, -85%)</option></select></div><div id="roi-res" style="font-size:12px;color:#ffcc00;font-weight:bold;">ROI: 0.4 yr</div></div>';
       document.body.appendChild(tm);
-      setupTestsLogic();
+      $('fr-calc').onclick = function() { var ti = +$('fr-ti').value || 20, te = +$('fr-te').value || -5, tsi = +$('fr-tsi').value || 11.5, f = (tsi - te) / Math.max(0.5, ti - te); $('fr-res').style.color = f >= 0.7 ? '#22c55e' : '#ff3b30'; $('fr-res').textContent = 'fRsi = ' + f.toFixed(2) + (f >= 0.7 ? ' (>= 0.70) — OK' : ' (< 0.70) — BAUMANGEL!'); };
+      $('el-calc').onclick = function() { var dt = Math.abs((+$('el-t1').value || 64) - (+$('el-t2').value || 36)); $('el-res').style.color = dt < 10 ? '#22c55e' : (dt <= 20 ? '#ffcc00' : '#ff3b30'); $('el-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C — ' + (dt < 10 ? 'OK (VDE)' : (dt <= 20 ? 'WARNUNG' : 'GEFAHR!')); };
+      var bdS = { z1: null, z2: null, z3: null };
+      function runZ(zk, bi, nm) { var b = $(bi), pk = 0, tk = 0; b.disabled = true; var iv = setInterval(function() { tk++; if (currentAirflowPct > pk) pk = currentAirflowPct; b.textContent = nm + ' (' + (5 - Math.floor(tk / 4)) + 's)'; if (tk >= 20) { clearInterval(iv); b.disabled = false; b.textContent = nm + ': ' + pk + '%'; bdS[zk] = pk; var vs = Object.values(bdS).filter(function(v) { return v !== null; }), av = Math.round(vs.reduce(function(a, c) { return a + c; }, 0) / vs.length); $('bd-res').textContent = 'n50 = ' + (1.2 + av * 0.06).toFixed(1) + ' h-1 | ' + av + '% (~' + Math.round(av * 18) + ' kWh/yr)'; } }, 250); }
+      $('bd-z1').onclick = function() { runZ('z1', 'bd-z1', '1'); }; $('bd-z2').onclick = function() { runZ('z2', 'bd-z2', '2'); }; $('bd-z3').onclick = function() { runZ('z3', 'bd-z3', '3'); };
+      $('ht-calc').onclick = function() { var dt = (+$('ht-vl').value || 55) - (+$('ht-rl').value || 43); $('ht-res').style.color = (dt >= 5 && dt <= 15) ? '#22c55e' : '#ff3b30'; $('ht-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C ' + ((dt >= 5 && dt <= 15) ? '(OK: 5–15 °C)' : '(Check!)'); };
+      document.querySelectorAll('.abn-cb').forEach(function(cb) { cb.onchange = function() { var c = 0; document.querySelectorAll('.abn-cb').forEach(function(x) { if (x.checked) c++; }); $('abn-score').textContent = 'Score: ' + c + '/6'; }; });
+      $('abn-exp').onclick = function() { syncLang(); var items = Array.from(document.querySelectorAll('#chk-list label')).map(function(l) { return '<li>' + (l.querySelector('input').checked ? '[OK] ' : '[!] ') + l.textContent.trim() + '</li>'; }).join(''); openReport('Abnahme', '<h3>' + getT().t5 + '</h3><p><b>' + $('abn-score').textContent + '</b></p><ul>' + items + '</ul>'); };
+      function calcRoi() { var loss = +$('roi-loss').value || 180, p = $('roi-opt').value.split('|'), cost = parseFloat(p[0]), save = loss * parseFloat(p[1]), n10 = Math.round(save * 10 - cost); $('roi-res').textContent = 'ROI: ' + (save > 0 ? (cost / save).toFixed(1) : '99') + ' yr | 10Y: ' + n10 + ' €'; }
+      $('roi-loss').oninput = calcRoi; $('roi-opt').onchange = calcRoi; calcRoi();
     }
     $('tst-hdr').textContent = t.tstH; $('tst-h1').textContent = t.t1; $('tst-h2').textContent = t.t2; $('tst-h3').textContent = t.t3; $('tst-h4').textContent = t.t4; $('tst-h5').textContent = t.t5; $('tst-h6').textContent = t.t6;
     if ($('roi-loss') && curEur > 0) { $('roi-loss').value = curEur; $('roi-loss').dispatchEvent(new Event('input')); }
     tm.style.display = 'flex';
   }
-  function setupTestsLogic() {
-    $('fr-calc').onclick = function() { var ti = +$('fr-ti').value || 20, te = +$('fr-te').value || -5, tsi = +$('fr-tsi').value || 11.5, f = (tsi - te) / Math.max(0.5, ti - te); $('fr-res').style.color = f >= 0.7 ? '#22c55e' : '#ff3b30'; $('fr-res').textContent = 'fRsi = ' + f.toFixed(2) + (f >= 0.7 ? ' (>= 0.70) — OK' : ' (< 0.70) — BAUMANGEL!'); };
-    $('el-calc').onclick = function() { var dt = Math.abs((+$('el-t1').value || 64) - (+$('el-t2').value || 36)); $('el-res').style.color = dt < 10 ? '#22c55e' : (dt <= 20 ? '#ffcc00' : '#ff3b30'); $('el-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C — ' + (dt < 10 ? 'OK (VDE)' : (dt <= 20 ? 'WARNUNG' : 'GEFAHR!')); };
-    var bdS = { z1: null, z2: null, z3: null };
-    function runZ(zk, bi, nm) { var b = $(bi), pk = 0, tk = 0; b.disabled = true; var iv = setInterval(function() { tk++; if (currentAirflowPct > pk) pk = currentAirflowPct; b.textContent = nm + ' (' + (5 - Math.floor(tk / 4)) + 's)'; if (tk >= 20) { clearInterval(iv); b.disabled = false; b.textContent = nm + ': ' + pk + '%'; bdS[zk] = pk; var vs = Object.values(bdS).filter(function(v) { return v !== null; }), av = Math.round(vs.reduce(function(a, c) { return a + c; }, 0) / vs.length); $('bd-res').textContent = 'n50 = ' + (1.2 + av * 0.06).toFixed(1) + ' h-1 | ' + av + '% (~' + Math.round(av * 18) + ' kWh/yr)'; } }, 250); }
-    $('bd-z1').onclick = function() { runZ('z1', 'bd-z1', '1'); }; $('bd-z2').onclick = function() { runZ('z2', 'bd-z2', '2'); }; $('bd-z3').onclick = function() { runZ('z3', 'bd-z3', '3'); };
-    $('ht-calc').onclick = function() { var dt = (+$('ht-vl').value || 55) - (+$('ht-rl').value || 43); $('ht-res').style.color = (dt >= 5 && dt <= 15) ? '#22c55e' : '#ff3b30'; $('ht-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C ' + ((dt >= 5 && dt <= 15) ? '(OK: 5–15 °C)' : '(Check!)'); };
-    document.querySelectorAll('.abn-cb').forEach(function(cb) { cb.onchange = function() { var c = 0; document.querySelectorAll('.abn-cb').forEach(function(x) { if (x.checked) c++; }); $('abn-score').textContent = 'Score: ' + c + '/6'; }; });
-    $('abn-exp').onclick = function() { syncLang(); var items = Array.from(document.querySelectorAll('#chk-list label')).map(function(l) { return '<li>' + (l.querySelector('input').checked ? '[OK] ' : '[!] ') + l.textContent.trim() + '</li>'; }).join(''); openReport('Abnahme', '<h3>' + getT().t5 + '</h3><p><b>' + $('abn-score').textContent + '</b></p><ul>' + items + '</ul>'); };
-    function calcRoi() { var loss = +$('roi-loss').value || 180, p = $('roi-opt').value.split('|'), cost = parseFloat(p[0]), save = loss * parseFloat(p[1]), n10 = Math.round(save * 10 - cost); $('roi-res').textContent = 'ROI: ' + (save > 0 ? (cost / save).toFixed(1) : '99') + ' yr | 10Y: ' + n10 + ' €'; }
-    $('roi-loss').oninput = calcRoi; $('roi-opt').onchange = calcRoi; calcRoi();
-  }
-
   function openB2BModal() {
     syncLang(); var t = getT(), bm = $('b2b-panel');
     if (!bm) {
