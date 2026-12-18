@@ -474,7 +474,7 @@
     }
     drawLab();
   }
-  function openTestsModal() {
+    function openTestsModal() {
     syncLang(); var t = getT(), tm = $('tests-panel');
     if (!tm) {
       tm = document.createElement('div'); tm.id = 'tests-panel';
@@ -550,7 +550,7 @@
       var b = this; b.textContent = '...';
       navigator.geolocation.getCurrentPosition(async function(p) {
         try {
-          var r = await fetch('https://nominatim.openstreetmap' + '.org/reverse?format=json&lat=' + p.coords.latitude + '&lon=' + p.coords.longitude), j = await r.json();
+          var r = await fetch('https://openstreetmap.org' + p.coords.latitude + '&longitude=' + p.coords.longitude), j = await r.json();
           if (j && j.address) {
             var a = j.address, s = [a.road, a.house_number, a.postcode, a.city || a.town || a.village].filter(Boolean).join(' ');
             $('pass-addr').value = s; syncBiz();
