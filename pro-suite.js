@@ -206,7 +206,7 @@
     var blob = new Blob(chunks, { type: 'application/pdf' });
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
-  function openReport(title, bodyHtml) {
+    function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
     if (!rv) {
       rv = document.createElement('div'); rv.id = 'rep-viewer';
@@ -218,8 +218,8 @@
     }
     $('rv-pdf').textContent = t.savPdf;
     $('rv-sheet').innerHTML = makeHeader() + bodyHtml + makeFooter();
-    $('rv-pdf').onclick = async function() {
-      var btn = this; btn.textContent = 'PDF...'; syncBiz();
+    $('rv-pdf').onclick = function() {
+      syncBiz();
       var sheet = $('rv-sheet');
       var lines = sheet.innerText.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
       var imgs = Array.from(sheet.querySelectorAll('img'));
@@ -240,18 +240,8 @@
           imgX += (isSig ? 220 : 340) + 18;
         }
       });
-      var pdfName = (title || 'ThermoVision-Report') + '-' + Date.now() + '.pdf';
-      var res = buildPdfFile(cv, pdfName);
-      if (navigator.share) {
-        try { await navigator.share({ files: [res.file], title: pdfName }); btn.textContent = 'PDF OK'; return; } catch (e) {}
-      }
-      var reader = new FileReader();
-      reader.onload = function() {
-        var a = document.createElement('a'); a.href = reader.result; a.download = pdfName;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        btn.textContent = 'PDF OK';
-      };
-      reader.readAsDataURL(res.blob);
+      var dataUrl = cv.toDataURL('image/png');
+      $('rv-sheet').innerHTML = '<div style="background:#fef3c7;color:#92400e;padding:10px;border-radius:6px;margin-bottom:8px;font-weight:bold;text-align:center;font-size:13px;">👇 Нажмите и удерживайте документ 2 сек → «Сохранить изображение» / «Поделиться»</div><img src="' + dataUrl + '" style="width:100%;border:1px solid #94a3b8;border-radius:4px;">';
     };
     rv.style.display = 'flex';
   }
