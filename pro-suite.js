@@ -184,7 +184,28 @@
     var img = biz.signData ? '<img src="' + biz.signData + '" style="height:64px;border-bottom:1px solid #000;display:block;">' : '<div style="height:45px;border-bottom:1px solid #000;width:200px;"></div>';
     return '<div style="margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:11px;">' + img + '<span>' + t.rSig + ' (' + (biz.engineer || biz.company || 'PRO') + ')</span></div>';
   }
-
+  function buildPdfFile(canvas, filename) {
+    var bin = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var enc = new TextEncoder(), chunks = new Array(), offs = new Array(), pos = 0;
+    function wStr(s) { var b = enc.encode(s); chunks.push(b); pos += b.length; }
+    wStr('%PDF-1.4\n');
+    offs.push(pos); wStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offs.push(pos); wStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offs.push(pos); wStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    offs.push(pos); wStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n');
+    chunks.push(bytes); pos += bytes.length;
+    wStr('\nendstream\nendobj\n');
+    var cs = 'q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n';
+    offs.push(pos); wStr('5 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + 'endstream\nendobj\n');
+    var xref = pos;
+    wStr('xref\n0 ' + (offs.length + 1) + '\n0000000000 65535 f \n');
+    for (var j = 0; j < offs.length; j++) wStr(String(offs[j]).padStart(10, '0') + ' 00000 n \n');
+    wStr('trailer\n<< /Size ' + (offs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    var blob = new Blob(chunks, { type: 'application/pdf' });
+    return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
+  }
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
     if (!rv) {
@@ -197,18 +218,40 @@
     }
     $('rv-pdf').textContent = t.savPdf;
     $('rv-sheet').innerHTML = makeHeader() + bodyHtml + makeFooter();
-    $('rv-pdf').onclick = function() {
-      syncBiz();
-      var others = Array.from(document.body.children).filter(function(el) { return el.id !== 'rep-viewer'; });
-      others.forEach(function(el) { el.dataset.d = el.style.display; el.style.display = 'none'; });
-      rv.style.position = 'static'; $('rv-scr').style.overflow = 'visible';
-      setTimeout(function() {
-        window.print();
-        setTimeout(function() {
-          rv.style.position = 'fixed'; $('rv-scr').style.overflow = 'auto';
-          others.forEach(function(el) { el.style.display = el.dataset.d || ''; });
-        }, 500);
-      }, 150);
+    $('rv-pdf').onclick = async function() {
+      var btn = this; btn.textContent = 'PDF...'; syncBiz();
+      var sheet = $('rv-sheet');
+      var lines = sheet.innerText.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+      var imgs = Array.from(sheet.querySelectorAll('img'));
+      var cv = document.createElement('canvas'); cv.width = 794; cv.height = 1123;
+      var ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#ea580c'; ctx.fillRect(36, 36, 722, 6);
+      var y = 74;
+      lines.forEach(function(ln, idx) {
+        ctx.fillStyle = idx === 0 ? '#ea580c' : '#0f172a';
+        ctx.font = idx === 0 ? 'bold 22px Arial' : (ln.indexOf(':') > -1 || ln.indexOf('€') > -1 ? 'bold 15px Arial' : '14px Arial');
+        ctx.fillText(ln.slice(0, 74), 38, y); y += idx === 0 ? 32 : 24;
+      });
+      var imgX = 38;
+      imgs.forEach(function(im) {
+        if (im.complete && im.naturalWidth > 0) {
+          var isSig = im.style.height === '64px';
+          ctx.drawImage(im, imgX, y + 10, isSig ? 220 : 340, isSig ? 64 : 230);
+          imgX += (isSig ? 220 : 340) + 18;
+        }
+      });
+      var pdfName = (title || 'ThermoVision-Report') + '-' + Date.now() + '.pdf';
+      var res = buildPdfFile(cv, pdfName);
+      if (navigator.share) {
+        try { await navigator.share({ files: [res.file], title: pdfName }); btn.textContent = 'PDF OK'; return; } catch (e) {}
+      }
+      var reader = new FileReader();
+      reader.onload = function() {
+        var a = document.createElement('a'); a.href = reader.result; a.download = pdfName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        btn.textContent = 'PDF OK';
+      };
+      reader.readAsDataURL(res.blob);
     };
     rv.style.display = 'flex';
   }
@@ -375,7 +418,7 @@
         '<div class="card" style="margin:0;"><h3 id="tst-h1"></h3><div class="row"><span>Ti / Te / Tsi</span><input type="number" id="fr-ti" value="20" style="width:55px"><input type="number" id="fr-te" value="-5" style="width:55px"><input type="number" id="fr-tsi" value="11.5" style="width:60px"></div><button class="bs" id="fr-calc" style="background:#0284c7;border:none;padding:9px;">OK</button><div id="fr-res" style="font-size:12px;color:#ff3b30;font-weight:bold;">fRsi = 0.66 (&lt; 0.70) — BAUMANGEL!</div></div>' +
         '<div class="card" style="margin:0;"><h3 id="tst-h2"></h3><div class="row"><span>T1 / T2 (°C)</span><input type="number" id="el-t1" value="64" style="width:65px"><input type="number" id="el-t2" value="36" style="width:65px"></div><button class="bs" id="el-calc" style="background:#dc2626;border:none;padding:9px;">OK</button><div id="el-res" style="font-size:12px;color:#ff3b30;font-weight:bold;">dT = 28.0 °C — VDE CRITICAL!</div></div>' +
         '<div class="card" style="margin:0;"><h3 id="tst-h3"></h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"><button class="bs" id="bd-z1">1 (5s)</button><button class="bs" id="bd-z2">2 (5s)</button><button class="bs" id="bd-z3">3 (5s)</button></div><div id="bd-res" style="font-size:12px;color:#ffcc00;font-weight:bold;padding-top:4px;">Ready...</div></div>' +
-        '<div class="card" style="margin:0;"><h3 id="tst-h4"></h3><div class="row"><span>Vorlauf / Rücklauf</span><input type="number" id="ht-vl" value="55" style="width:65px"><input type="number" id="ht-rl" value="43" style="width:65px"></div><button class="bs" id="ht-calc" style="background:#ff5500;border:none;padding:9px;">OK</button><div id="ht-res" style="font-size:12px;color:#22c55e;font-weight:bold;">dT = 12.0 °C (OK: 5–15 °C)</div></div>' +
+        '<div class="card" style="margin:0;"><h3 id="tst-h4"></h3><div class="row"><span>VL / RL (°C)</span><input type="number" id="ht-vl" value="55" style="width:65px"><input type="number" id="ht-rl" value="43" style="width:65px"></div><button class="bs" id="ht-calc" style="background:#ff5500;border:none;padding:9px;">OK</button><div id="ht-res" style="font-size:12px;color:#22c55e;font-weight:bold;">dT = 12.0 °C (OK: 5–15 °C)</div></div>' +
         '<div class="card" style="margin:0;"><h3 id="tst-h5"></h3><div id="chk-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"><label class="chk"><input type="checkbox" class="abn-cb" checked> 1. fRsi &gt;= 0.70 (DIN 4108-2)</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 2. Window &amp; Frame Seal</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 3. Mold-Free Corners</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 4. Electrical Panel (VDE)</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 5. Heating / Water Pipes</label><label class="chk"><input type="checkbox" class="abn-cb" checked> 6. Ventilation Airflow</label></div><div id="abn-score" style="font-size:12.5px;color:#ffcc00;font-weight:bold;margin-top:4px;">Score: 6/6</div><button class="bs" id="abn-exp" style="background:#22c55e;color:#000;border:none;padding:9px;margin-top:4px;">PDF</button></div>' +
         '<div class="card" style="margin:0;"><h3 id="tst-h6"></h3><div class="row"><span>Loss (€/yr)</span><input type="number" id="roi-loss" value="180"></div><div class="row"><span>Option</span><select id="roi-opt"><option value="25|0.35">Seal (~25 €, -35%)</option><option value="250|0.65">Glass (~250 €, -65%)</option><option value="650|0.85">3x Passive (~650 €, -85%)</option></select></div><div id="roi-res" style="font-size:12px;color:#ffcc00;font-weight:bold;">ROI: 0.4 yr</div></div>';
       document.body.appendChild(tm);
@@ -390,6 +433,14 @@
       function calcRoi() { var loss = +$('roi-loss').value || 180, p = $('roi-opt').value.split('|'), cost = parseFloat(p[0]), save = loss * parseFloat(p[1]), n10 = Math.round(save * 10 - cost); $('roi-res').textContent = 'ROI: ' + (save > 0 ? (cost / save).toFixed(1) : '99') + ' yr | 10Y: ' + n10 + ' €'; }
       $('roi-loss').oninput = calcRoi; $('roi-opt').onchange = calcRoi; calcRoi();
     }
+    var chkMap = {
+      ru: ['1. Фактор fRsi >= 0.70 (DIN 4108-2)', '2. Герметичность окон и рам', '3. Отсутствие плесени в углах', '4. Электрощиток без перегрева (VDE)', '5. Отопление и трубы без утечек', '6. Вентиляция и тяга в норме'],
+      ua: ['1. Фактор fRsi >= 0.70 (DIN 4108-2)', '2. Герметичність вікон і рам', '3. Відсутність плісняви в кутах', '4. Електрощиток без перегріву (VDE)', '5. Опалення та труби без витоків', '6. Вентиляція та тяга в нормі'],
+      de: ['1. fRsi >= 0.70 (DIN 4108-2)', '2. Fenster- & Rahmendichtung OK', '3. Schimmelfreie Wandecken', '4. Elektroverteiler ohne Hotspot (VDE)', '5. Heizung & Wasserleitungen dicht', '6. Lüftung & Luftwechsel OK'],
+      en: ['1. fRsi >= 0.70 (DIN 4108-2)', '2. Window & Frame Seal OK', '3. Mold-Free Wall Corners', '4. Electrical Panel (VDE)', '5. Heating / Water Pipes', '6. Ventilation Airflow']
+    };
+    var cl = chkMap[L] || chkMap.en;
+    document.querySelectorAll('#chk-list label').forEach(function(lbl, idx) { var cb = lbl.querySelector('input'); if (cb && cl[idx]) { lbl.textContent = ' ' + cl[idx]; lbl.prepend(cb); } });
     $('tst-hdr').textContent = t.tstH; $('tst-h1').textContent = t.t1; $('tst-h2').textContent = t.t2; $('tst-h3').textContent = t.t3; $('tst-h4').textContent = t.t4; $('tst-h5').textContent = t.t5; $('tst-h6').textContent = t.t6;
     if ($('roi-loss') && curEur > 0) { $('roi-loss').value = curEur; $('roi-loss').dispatchEvent(new Event('input')); }
     tm.style.display = 'flex';
