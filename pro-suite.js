@@ -189,105 +189,33 @@
     var img = biz.signData ? '<img src="' + biz.signData + '" style="height:64px;border-bottom:1px solid #000;display:block;">' : '<div style="height:45px;border-bottom:1px solid #000;width:200px;"></div>';
     return '<div style="margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:11px;">' + img + '<span>' + t.rSig + ' (' + (biz.engineer || biz.company || 'PRO') + ')</span></div>';
   }
-
-        setTimeout(function() { wizStep = 2; $('w-desc').textContent = t.w2; $('w-bar').style.width = '66%'; }, 2000);
-      setTimeout(function() { wizStep = 3; $('w-desc').textContent = t.w3; $('w-bar').style.width = '100%'; }, 4500);
-      setTimeout(function() {
-        wizStep = 0; $('w-bar').style.width = '0%'; $('w-desc').textContent = t.wd;
-        var lossEur = Math.round(currentAirflowPct * 1.4);
-        if (isPro) showM('LEAK: ' + currentAirflowPct + '% • ~' + lossEur + ' €', false);
-        else showM('AUDIT: ' + currentAirflowPct + '% • PRO (€ ROI)', true);
-      }, 7000);
-    };
-
-    setupTopButtons();
-    applyLang('de');
-  }
-
-                  function calcHeatIndex() {
-      var fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data, sum = 0, cnt = 0;
-      for (var i = 0; i < d.length; i += 16) { sum += (d[i] * 1.1 + d[i + 1] * 0.8 - d[i + 2] * 0.6); cnt++; }
-      return cnt > 0 ? sum / cnt : 0;
-    }
-
-    $('lab-rot').      tm.style.cssText = '    $('bd-z2').
-    $('sig-clr').onclick = function() { sctx.clearRect(0, 0, scv.width, scv.height); scv.dataset.signed = ''; biz.signData = ''; syncBiz(); };
-
-    $('b2b-save').onclick = function() {
-      syncBiz();
-      var old = this.textContent; this.textContent = 'OK!';
-      showM('Saved!', false);
-      var self = this; setTimeout(function() { self.textContent = old; }, 1200);
-    };
-  function makePdfBlob(jpegUrl, w, h) {
-    var bin = atob(jpegUrl.split(',')[1]), bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    var enc = new TextEncoder(), parts = new Array(), offs = new Array(), pos = 0;
-    function addStr(s) { var b = enc.encode(s); parts.push(b); pos += b.length; }
-    function addBin(b) { parts.push(b); pos += b.length; }
-
-    addStr('%PDF-1.4\n');
-    offs.push(pos); addStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-    offs.push(pos); addStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-    offs.push(pos); addStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
-    offs.push(pos); addStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n');
-    addBin(bytes);
-    addStr('\nendstream\nendobj\n');
-    var cs = 'q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n';
-    offs.push(pos); addStr('5 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + 'endstream\nendobj\n');
-
-    var xref = pos;
-    addStr('xref\n0 ' + (offs.length + 1) + '\n0000000000 65535 f \n');
-    for (var j = 0; j < offs.length; j++) addStr(String(offs[j]).padStart(10, '0') + ' 00000 n \n');
-    addStr('trailer\n<< /Size ' + (offs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
-    return new Blob(parts, { type: 'application/pdf' });
-  }
-
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
     if (!rv) {
       rv = document.createElement('div'); rv.id = 'rep-viewer';
       rv.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0f172a;display:flex;flex-direction:column;';
-      rv.innerHTML = '<div style="display:flex;gap:8px;padding:10px;background:#1e293b;"><button id="rv-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:12px;font-size:13px;"></button><button id="rv-cls" class="bs" style="padding:12px 16px;">X</button></div>' +
-        '<div id="rv-scr" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:16px;border-radius:6px;max-width:760px;margin:0 auto;"></div></div>';
+      rv.innerHTML = '<div style="display:flex;gap:8px;padding:10px;background:#1e293b;"><button id="rv-pdf" class="bs" style="flex:1;background:#16a34a;border:none;padding:12px;font-size:13px;"></button><button id="rv-cls" class="bs" style="padding:12px 16px;">X</button></div><div id="rv-scr" style="flex:1;overflow-y:auto;background:#cbd5e1;padding:10px;"><div id="rv-sheet" style="background:#fff;color:#0f172a;padding:16px;border-radius:6px;max-width:760px;margin:0 auto;"></div></div>';
       document.body.appendChild(rv);
       $('rv-cls').onclick = function() { rv.style.display = 'none'; };
     }
     $('rv-pdf').textContent = t.savPdf;
     $('rv-sheet').innerHTML = makeHeader() + bodyHtml + makeFooter();
-
-    $('rv-pdf').onclick = async function() {
-      var btn = this; btn.textContent = 'PDF...'; syncBiz();
-      var sheet = $('rv-sheet'), lines = sheet.innerText.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
-      var imgs = Array.from(sheet.querySelectorAll('img'));
-      var cv = document.createElement('canvas'); cv.width = 794; cv.height = 1123;
-      var ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = '#ea580c'; ctx.fillRect(36, 36, 722, 6);
-      var y = 72;
-      lines.forEach(function(ln, idx) {
-        ctx.fillStyle = idx === 0 ? '#ea580c' : '#0f172a';
-        ctx.font = idx === 0 ? 'bold 22px Arial' : (ln.indexOf(':') > -1 || ln.indexOf('€') > -1 ? 'bold 15px Arial' : '14px Arial');
-        ctx.fillText(ln.slice(0, 74), 38, y); y += idx === 0 ? 32 : 24;
-      });
-      var imgX = 38;
-      imgs.forEach(function(im) {
-        if (im.complete && im.naturalWidth > 0) {
-          var isSig = im.style.height === '64px';
-          ctx.drawImage(im, imgX, y + 12, isSig ? 220 : 340, isSig ? 64 : 230);
-          imgX += (isSig ? 220 : 340) + 18;
-        }
-      });
-      var pdfBlob = makePdfBlob(cv.toDataURL('image/jpeg', 0.90), cv.width, cv.height);
-      var pdfFile = new File([pdfBlob], (title || 'ThermoVision-Report') + '.pdf', { type: 'application/pdf' });
-      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-        try { await navigator.share({ files: [pdfFile], title: pdfFile.name }); btn.textContent = 'PDF OK'; return; } catch (e) {}
-      }
-      var a = document.createElement('a'); a.href = URL.createObjectURL(pdfBlob); a.download = pdfFile.name;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      btn.textContent = 'PDF OK';
+    $('rv-pdf').onclick = function() {
+      syncBiz();
+      var others = Array.from(document.body.children).filter(function(el) { return el.id !== 'rep-viewer'; });
+      others.forEach(function(el) { el.dataset.d = el.style.display; el.style.display = 'none'; });
+      rv.style.position = 'static'; $('rv-scr').style.overflow = 'visible';
+      setTimeout(function() {
+        window.print();
+        setTimeout(function() {
+          rv.style.position = 'fixed'; $('rv-scr').style.overflow = 'auto';
+          others.forEach(function(el) { el.style.display = el.dataset.d || ''; });
+        }, 500);
+      }, 150);
     };
     rv.style.display = 'flex';
   }
+
   function initApp() {
     $('mcls').onclick = function() { $('mod').style.display = 'none'; };
     $('leg-lnk').onclick = function() { syncLang(); showM(getT().leg, false); };
@@ -310,19 +238,13 @@
     });
     ['uw','ae','ti','to','pr','c1','c2'].forEach(function(i) { if ($(i)) $(i).oninput = ca; });
     ['dt','dh','dw'].forEach(function(i) { if ($(i)) $(i).oninput = cd; });
-
     $('add-btn').onclick = function() {
       if (!isPro && logs.length >= 1) { openPro(); return; }
       logs.push({ n: $('r-name').value || 'Room', e: curEur, k: curKwh, g: $('grd').textContent });
       var box = $('log-list'); box.innerHTML = ''; var sum = 0;
-      logs.forEach(function(x) {
-        sum += x.e; var el = document.createElement('div'); el.className = 'item';
-        el.innerHTML = '<span><b>' + x.n + '</b> (' + x.g + ')</span><span>' + x.e + ' €</span>';
-        box.appendChild(el);
-      });
+      logs.forEach(function(x) { sum += x.e; var el = document.createElement('div'); el.className = 'item'; el.innerHTML = '<span><b>' + x.n + '</b> (' + x.g + ')</span><span>' + x.e + ' €</span>'; box.appendChild(el); });
       $('tot-eur').textContent = sum + ' €';
     };
-
     $('gps-btn').onclick = function() {
       if (!isPro) { openPro(); return; }
       var b = this; b.textContent = '...';
@@ -336,7 +258,6 @@
         } catch (e) { b.textContent = 'ERR'; }
       }, function() { b.textContent = 'NO GPS'; });
     };
-
     $('rep-btn').onclick = function() {
       if (!isPro) { openPro(); return; }
       syncLang(); var t = getT();
@@ -349,22 +270,14 @@
       }
       openReport('Gutachten', '<h3>' + t.rDoc + '</h3><table border="1" style="width:100%;border-collapse:collapse;">' + rows + '</table>' + qHtml);
     };
-
     var wizStep = 0;
     $('wiz-btn').onclick = function() {
       if (wizStep > 0) return;
-      syncLang(); wizStep = 1;
-      var t = getT(); $('w-desc').textContent = t.w1; $('w-bar').style.width = '33%';
+      syncLang(); wizStep = 1; var t = getT(); $('w-desc').textContent = t.w1; $('w-bar').style.width = '33%';
       setTimeout(function() { wizStep = 2; $('w-desc').textContent = t.w2; $('w-bar').style.width = '66%'; }, 2000);
       setTimeout(function() { wizStep = 3; $('w-desc').textContent = t.w3; $('w-bar').style.width = '100%'; }, 4500);
-      setTimeout(function() {
-        wizStep = 0; $('w-bar').style.width = '0%'; $('w-desc').textContent = t.wd;
-        var lossEur = Math.round(currentAirflowPct * 1.4);
-        if (isPro) showM('LEAK: ' + currentAirflowPct + '% • ~' + lossEur + ' €', false);
-        else showM('AUDIT: ' + currentAirflowPct + '% • PRO (€ ROI)', true);
-      }, 7000);
+      setTimeout(function() { wizStep = 0; $('w-bar').style.width = '0%'; $('w-desc').textContent = t.wd; var lossEur = Math.round(currentAirflowPct * 1.4); if (isPro) showM('LEAK: ' + currentAirflowPct + '% • ~' + lossEur + ' €', false); else showM('AUDIT: ' + currentAirflowPct + '% • PRO (€ ROI)', true); }, 7000);
     };
-
     setupTopButtons();
     applyLang('de');
   }
@@ -378,14 +291,11 @@
   function setupTopButtons() {
     var topBar = document.querySelector('#t1 .top');
     if (topBar && !$('btn-tests')) {
-      var b1 = document.createElement('button'); b1.id = 'btn-tests'; b1.className = 'bs'; b1.textContent = 'TESTS';
-      b1.style.cssText = 'background:#1e3a8a;border-color:#60a5fa;color:#fff;';
+      var b1 = document.createElement('button'); b1.id = 'btn-tests'; b1.className = 'bs'; b1.textContent = 'TESTS'; b1.style.cssText = 'background:#1e3a8a;border-color:#60a5fa;color:#fff;';
       b1.onclick = function() { if (!isPro) { openPro(); return; } openTestsModal(); }; topBar.appendChild(b1);
-      var b2 = document.createElement('button'); b2.id = 'btn-b2b'; b2.className = 'bs'; b2.textContent = 'B2B';
-      b2.style.cssText = 'background:#0f766e;border-color:#2dd4bf;color:#fff;';
+      var b2 = document.createElement('button'); b2.id = 'btn-b2b'; b2.className = 'bs'; b2.textContent = 'B2B'; b2.style.cssText = 'background:#0f766e;border-color:#2dd4bf;color:#fff;';
       b2.onclick = function() { if (!isPro) { openPro(); return; } openB2BModal(); }; topBar.appendChild(b2);
-      var b3 = document.createElement('button'); b3.id = 'btn-lab'; b3.className = 'bs'; b3.textContent = 'IR LAB';
-      b3.style.cssText = 'background:#ff5500;border-color:#ffcc00;color:#fff;';
+      var b3 = document.createElement('button'); b3.id = 'btn-lab'; b3.className = 'bs'; b3.textContent = 'IR LAB'; b3.style.cssText = 'background:#ff5500;border-color:#ffcc00;color:#fff;';
       b3.onclick = function() { if (!isPro) { openPro(); return; } openProLab(); }; topBar.appendChild(b3);
     }
     if ($('s0') && !$('s0-guide')) {
@@ -437,44 +347,26 @@
         '<div style="display:flex;gap:6px;"><button class="bs" id="lab-b1" style="flex:1;padding:10px;"></button><button class="bs" id="lab-b2" style="flex:1;padding:10px;"></button><button class="bs" id="lab-din" style="flex:1;padding:10px;background:linear-gradient(90deg,#ff3b30,#ff9500);border:none;"></button></div>' +
         '<div id="lab-cmp" style="display:none;grid-template-columns:1fr 1fr;gap:6px;"><img id="lab-i1" style="width:100%;border-radius:6px;"><img id="lab-i2" style="width:100%;border-radius:6px;"></div>';
       document.body.appendChild(ov);
-      setupLabLogic(ov);
+      var cv = $('lab-cv'), ctx = cv.getContext('2d', { willReadFrequently: true }), fileImg = null, flip = false, pipe = false, showSpots = false, maxH = null, hs1 = null, hs2 = null, dSum = 'DIN 4108-2 Analysis';
+      function hIdx() { var fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data, s = 0, c = 0; for (var i = 0; i < d.length; i += 16) { s += (d[i] * 1.1 + d[i + 1] * 0.8 - d[i + 2] * 0.6); c++; } return c > 0 ? s / c : 0; }
+      $('lab-rot').onclick = function() { flip = !flip; }; $('lab-pipe').onclick = function() { pipe = !pipe; maxH = null; }; $('lab-spot').onclick = function() { showSpots = !showSpots; };
+      $('lab-rst').onclick = function() { fileImg = null; maxH = null; pipe = false; flip = false; showSpots = false; hs1 = null; hs2 = null; $('lab-cmp').style.display = 'none'; $('lab-diff-bar').textContent = getT().labTip; };
+      $('lab-file').onchange = function(e) { var f = e.target.files[0]; if (!f) return; var im = new Image(); im.onload = function() { fileImg = im; maxH = null; cv.width = im.width; cv.height = im.height; }; im.src = URL.createObjectURL(f); };
+      $('lab-b1').onclick = function() { syncLang(); $('lab-i1').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid'; hs1 = hIdx(); $('lab-diff-bar').textContent = 'OK: ' + getT().b1; };
+      $('lab-b2').onclick = function() { syncLang(); $('lab-i2').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid'; hs2 = hIdx(); if (hs1 !== null) { var dd = ((hs2 - hs1) * 0.045).toFixed(1), pc = Math.min(85, Math.max(5, Math.round(Math.abs(hs2 - hs1) * 0.65))); dSum = 'Thermal-Diff: dT ' + (parseFloat(dd) >= 0 ? '+' : '') + dd + ' °C | -' + pc + '%'; $('lab-diff-bar').textContent = dSum; } };
+      $('lab-din').onclick = function() { syncLang(); var snap = cv.toDataURL('image/jpeg', 0.92), tt = getT(), i1 = $('lab-i1').getAttribute('src') || snap, i2 = $('lab-i2').getAttribute('src') || snap; openReport('DIN4108', '<h3>' + tt.rDoc + '</h3><div style="display:flex;gap:12px;margin:12px 0;"><div style="flex:1;text-align:center;"><b>' + tt.b1 + '</b><br><img src="' + i1 + '" style="width:100%;border:1px solid #94a3b8;"></div><div style="flex:1;text-align:center;"><b>' + tt.b2 + '</b><br><img src="' + i2 + '" style="width:100%;border:1px solid #94a3b8;"></div></div><div style="background:#fff7ed;border:1px solid #ea580c;padding:10px;font-size:13px;"><b>' + dSum + '</b></div>'); };
+      function drawLab() {
+        requestAnimationFrame(drawLab); if (ov.style.display === 'none') return;
+        var src = fileImg || $('ar'); if (!src) return; if (src.width > 0 && cv.width !== src.width) { cv.width = src.width; cv.height = src.height; }
+        ctx.save(); if (flip) { ctx.translate(cv.width, cv.height); ctx.rotate(Math.PI); } ctx.drawImage(src, 0, 0, cv.width, cv.height); ctx.restore();
+        if (pipe) { var fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data; if (!maxH || maxH.length !== d.length) maxH = new Uint8ClampedArray(d); else { for (var i = 0; i < d.length; i += 4) { if (d[i] + d[i + 1] * 0.5 > maxH[i] + maxH[i + 1] * 0.5) { maxH[i] = d[i]; maxH[i + 1] = d[i + 1]; maxH[i + 2] = d[i + 2]; } d[i] = maxH[i]; d[i + 1] = maxH[i + 1]; d[i + 2] = maxH[i + 2]; } ctx.putImageData(fr, 0, 0); } }
+        if (showSpots && cv.width > 0) { var fr2 = ctx.getImageData(0, 0, cv.width, cv.height), d2 = fr2.data, minV = 999, maxV = -1, minX = 0, minY = 0, maxX = 0, maxY = 0; for (var y = 0; y < cv.height; y += 4) for (var x = 0; x < cv.width; x += 4) { var idx = (y * cv.width + x) * 4, val = d2[idx] * 1.2 + d2[idx + 1] * 0.8 - d2[idx + 2] * 0.7; if (val < minV) { minV = val; minX = x; minY = y; } if (val > maxV) { maxV = val; maxX = x; maxY = y; } } ctx.lineWidth = 3; ctx.strokeStyle = '#00e5ff'; ctx.beginPath(); ctx.arc(minX, minY, 16, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(maxX, maxY, 16, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      drawLab();
     }
     $('lab-hdr').textContent = t.labH; $('lab-load-btn').textContent = t.loadB; $('lab-spot').textContent = t.spotB; $('lab-pipe').textContent = t.pipeB; $('lab-diff-bar').textContent = t.labTip; $('lab-b1').textContent = t.b1; $('lab-b2').textContent = t.b2; $('lab-din').textContent = t.dinB; ov.style.display = 'flex';
   }
-  function setupLabLogic(ov) {
-    var cv = $('lab-cv'), ctx = cv.getContext('2d', { willReadFrequently: true }), fileImg = null, flip = false, pipe = false, showSpots = false, maxH = null, hs1 = null, hs2 = null, dSum = 'DIN 4108-2 Analysis';
-    function hIdx() { var fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data, s = 0, c = 0; for (var i = 0; i < d.length; i += 16) { s += (d[i] * 1.1 + d[i + 1] * 0.8 - d[i + 2] * 0.6); c++; } return c > 0 ? s / c : 0; }
-    $('lab-rot').onclick = function() { flip = !flip; };
-    $('lab-pipe').onclick = function() { pipe = !pipe; maxH = null; };
-    $('lab-spot').onclick = function() { showSpots = !showSpots; };
-    $('lab-rst').onclick = function() { fileImg = null; maxH = null; pipe = false; flip = false; showSpots = false; hs1 = null; hs2 = null; $('lab-cmp').style.display = 'none'; $('lab-diff-bar').textContent = getT().labTip; };
-    $('lab-file').onchange = function(e) { var f = e.target.files[0]; if (!f) return; var im = new Image(); im.onload = function() { fileImg = im; maxH = null; cv.width = im.width; cv.height = im.height; }; im.src = URL.createObjectURL(f); };
-    $('lab-b1').onclick = function() { syncLang(); $('lab-i1').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid'; hs1 = hIdx(); $('lab-diff-bar').textContent = 'OK: ' + getT().b1; };
-    $('lab-b2').onclick = function() { syncLang(); $('lab-i2').src = cv.toDataURL('image/jpeg', 0.9); $('lab-cmp').style.display = 'grid'; hs2 = hIdx(); if (hs1 !== null) { var dd = ((hs2 - hs1) * 0.045).toFixed(1), pc = Math.min(85, Math.max(5, Math.round(Math.abs(hs2 - hs1) * 0.65))); dSum = 'Thermal-Diff: dT ' + (parseFloat(dd) >= 0 ? '+' : '') + dd + ' °C | -' + pc + '%'; $('lab-diff-bar').textContent = dSum; } };
-    $('lab-din').onclick = function() {
-      syncLang(); var snap = cv.toDataURL('image/jpeg', 0.92), tt = getT(), i1 = $('lab-i1').getAttribute('src') || snap, i2 = $('lab-i2').getAttribute('src') || snap;
-      var html = '<h3>' + tt.rDoc + '</h3><div style="display:flex;gap:12px;margin:12px 0;"><div style="flex:1;text-align:center;"><b>' + tt.b1 + '</b><br><img src="' + i1 + '" style="width:100%;border:1px solid #94a3b8;"></div><div style="flex:1;text-align:center;"><b>' + tt.b2 + '</b><br><img src="' + i2 + '" style="width:100%;border:1px solid #94a3b8;"></div></div><div style="background:#fff7ed;border:1px solid #ea580c;padding:10px;font-size:13px;"><b>' + dSum + '</b></div>';
-      openReport('DIN4108', html);
-    };
-    function drawLab() {
-      requestAnimationFrame(drawLab); if (ov.style.display === 'none') return;
-      var src = fileImg || $('ar'); if (!src) return;
-      if (src.width > 0 && cv.width !== src.width) { cv.width = src.width; cv.height = src.height; }
-      ctx.save(); if (flip) { ctx.translate(cv.width, cv.height); ctx.rotate(Math.PI); } ctx.drawImage(src, 0, 0, cv.width, cv.height); ctx.restore();
-      if (pipe) {
-        var fr = ctx.getImageData(0, 0, cv.width, cv.height), d = fr.data;
-        if (!maxH || maxH.length !== d.length) maxH = new Uint8ClampedArray(d);
-        else { for (var i = 0; i < d.length; i += 4) { if (d[i] + d[i + 1] * 0.5 > maxH[i] + maxH[i + 1] * 0.5) { maxH[i] = d[i]; maxH[i + 1] = d[i + 1]; maxH[i + 2] = d[i + 2]; } d[i] = maxH[i]; d[i + 1] = maxH[i + 1]; d[i + 2] = maxH[i + 2]; } ctx.putImageData(fr, 0, 0); }
-      }
-      if (showSpots && cv.width > 0) {
-        var fr2 = ctx.getImageData(0, 0, cv.width, cv.height), d2 = fr2.data, minV = 999, maxV = -1, minX = 0, minY = 0, maxX = 0, maxY = 0;
-        for (var y = 0; y < cv.height; y += 4) for (var x = 0; x < cv.width; x += 4) { var idx = (y * cv.width + x) * 4, val = d2[idx] * 1.2 + d2[idx + 1] * 0.8 - d2[idx + 2] * 0.7; if (val < minV) { minV = val; minX = x; minY = y; } if (val > maxV) { maxV = val; maxX = x; maxY = y; } }
-        ctx.lineWidth = 3; ctx.strokeStyle = '#00e5ff'; ctx.beginPath(); ctx.arc(minX, minY, 16, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(maxX, maxY, 16, 0, Math.PI * 2); ctx.stroke();
-      }
-    }
-    drawLab();
-  }
-    function openTestsModal() {
+  function openTestsModal() {
     syncLang(); var t = getT(), tm = $('tests-panel');
     if (!tm) {
       tm = document.createElement('div'); tm.id = 'tests-panel';
