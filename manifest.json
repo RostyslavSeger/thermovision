@@ -1,15 +1,24 @@
 {
   "name": "ThermoVision PRO",
   "short_name": "ThermoVision",
+  "description": "Thermal & Airflow Audit Suite - Wärmebild-, Luftstrom- & Energie-Audit",
   "start_url": "/thermovision/",
   "scope": "/thermovision/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#05070e",
   "theme_color": "#05070e",
+  "categories": ["utilities", "productivity"],
+  "lang": "de",
   "icons": [
     {
-      "src": "https://github.io",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
