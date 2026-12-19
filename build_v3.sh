@@ -159,6 +159,36 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> launchGooglePlayBilling(planId));
             }
         }, "AndroidBilling");
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void savePdf(String base64Data, String fileName, String msg) {
+                runOnUiThread(() -> {
+                    try {
+                        byte[] pdfBytes = android.util.Base64.decode(base64Data, android.util.Base64.DEFAULT);
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            android.content.ContentValues cv = new android.content.ContentValues();
+                            cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+                            cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+                            cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                            Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                            if (uri != null) {
+                                try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                                    if (os != null) os.write(pdfBytes);
+                                }
+                                android.widget.Toast.makeText(MainActivity.this, msg + " (Downloads/" + fileName + ")", android.widget.Toast.LENGTH_LONG).show();
+                            }
+                        } else {
+                            File dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+                            File out = new File(dir, fileName);
+                            try (FileOutputStream fos = new FileOutputStream(out)) { fos.write(pdfBytes); }
+                            android.widget.Toast.makeText(MainActivity.this, msg + " (" + out.getAbsolutePath() + ")", android.widget.Toast.LENGTH_LONG).show();
+                        }
+                    } catch (Throwable e) {
+                        android.widget.Toast.makeText(MainActivity.this, "PDF Error: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        }, "AndroidExport");
 
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
