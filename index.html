@@ -188,6 +188,13 @@ window.onerror = function(msg, url, line) {
   return false;
 };
 </script>
-
+<script>
+// Диагностика PDF
+window.addEventListener('load', function() {
+  console.log('ThermoVision loaded');
+  console.log('AndroidExport:', window.AndroidExport);
+  console.log('ServiceWorker:', 'serviceWorker' in navigator);
+});
+</script>
 </body>
 </html>
