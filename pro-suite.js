@@ -181,45 +181,34 @@
     var blob = new Blob(chunks, { type: 'application/pdf' });
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
-    function exportPdfFile(res, filename, okMsg, done) {
-    // 1) Нативный мост APK (если есть)
+      function exportPdfFile(res, filename, okMsg, done) {
     if (window.AndroidExport && window.AndroidExport.savePdf) {
       var reader = new FileReader();
       reader.onload = function() { window.AndroidExport.savePdf(reader.result.split(',')[1], filename, okMsg); done(okMsg); };
       reader.readAsDataURL(res.blob);
       return;
     }
-    // 2) Web Share — системный лист Android «Сохранить в Файлы» (главный путь в TWA)
-    function tryShare() {
-      if (navigator.canShare && res.file && navigator.canShare({ files: [res.file] })) {
-        navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO Report' })
-          .then(function(){ done('✓ ' + okMsg); })
-          .catch(function(e){ if (e && e.name !== 'AbortError') directDownload(); });
-        return true;
-      }
-      return false;
-    }
-    // 3) Прямой download через <a> с data: URL (без window.open!)
     function directDownload() {
       var r = new FileReader();
       r.onload = function() {
         var a = document.createElement('a');
-        a.href = r.result;
-        a.download = filename;
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function() {
-          document.body.removeChild(a);
-        }, 100);
-        done(okMsg);
+        a.href = r.result; a.download = filename; a.style.display = 'none';
+        document.body.appendChild(a); a.click();
+        setTimeout(function() { document.body.removeChild(a); }, 100);
+        done('Нет файла? Открой сайт в Chrome → там ⋮ → Скачать');
       };
       r.readAsDataURL(res.blob);
     }
-    // Пробуем share, если не получилось — прямой download
-    if (!tryShare()) {
-      directDownload();
+    // Пробуем share НАПРЯМУЮ (canShare в WebView врёт false)
+    if (navigator.share && res.file) {
+      try {
+        navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO Report' })
+          .then(function(){ done('✓ ' + okMsg); })
+          .catch(function(e){ if (e && e.name !== 'AbortError') directDownload(); });
+        return;
+      } catch (e) { directDownload(); }
     }
+    directDownload();
   }
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
