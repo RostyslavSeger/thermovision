@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="ThermoVision PRO - Thermal & Airflow Audit Suite">
 <title>ThermoVision PRO</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -27,7 +28,7 @@ body{background:#05070e;color:#fff;overflow:hidden}
 #v{position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none}
 #ar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
 .hud{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding-bottom:56px}
-.top{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(0,0,0,.72);gap:4px}
+.top{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(0,0,0,.72);gap:4px;flex-wrap:wrap}
 .bs{background:#1e293b;color:#fff;border:1px solid #475569;padding:6px 7px;border-radius:8px;font-size:10px;font-weight:bold}
 .leg{position:absolute;right:8px;top:45%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8px;background:rgba(0,0,0,.65);padding:5px 3px;border-radius:6px}
 .lbar{width:6px;height:90px;border-radius:3px;background:linear-gradient(to top,#0011ff,#00e5ff,#22d74b,#ffcc00,#ff3b30,#fff)}
@@ -54,29 +55,39 @@ body{background:#05070e;color:#fff;overflow:hidden}
 .mbox{background:#111827;border:1px solid #ff9500;border-radius:14px;padding:16px;max-width:340px;font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow-y:auto}
 .item{background:#1e293b;padding:8px;border-radius:8px;font-size:11px;display:flex;justify-content:space-between;align-items:center}
 #err-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:999999;background:#dc2626;color:#fff;padding:10px;font-size:12px;font-weight:bold;}
+.cam-list-btn{background:rgba(0,229,255,.15);border:1px solid #00e5ff;color:#00e5ff}
 </style>
 </head>
 <body>
-  <div id="s0">
+
+<!-- СТАРТОВЫЙ ЭКРАН -->
+<div id="s0">
   <div class="tag">COMMERCIAL BUILDING AUDIT SUITE</div>
   <div class="logo">THERMOVISION <span>PRO</span></div>
   <div class="sub" id="ts">Wärmebild-, Luftstrom- & Energie-Audit</div>
   <div class="langs">
-    <button class="lb on" data-l="de">DE</button><button class="lb" data-l="en">EN</button>
-    <button class="lb" data-l="ru">RU</button><button class="lb" data-l="ua">UA</button>
-    <button class="lb" data-l="pl">PL</button><button class="lb" data-l="fr">FR</button>
-    <button class="lb" data-l="es">ES</button><button class="lb" data-l="nl">NL</button>
+    <button class="lb on" data-l="de">DE</button>
+    <button class="lb" data-l="en">EN</button>
+    <button class="lb" data-l="ru">RU</button>
+    <button class="lb" data-l="ua">UA</button>
+    <button class="lb" data-l="pl">PL</button>
+    <button class="lb" data-l="fr">FR</button>
+    <button class="lb" data-l="es">ES</button>
+    <button class="lb" data-l="nl">NL</button>
   </div>
   <button id="go">SCANNER STARTEN</button>
   <button class="bs" id="leg-lnk">Legal & DSGVO / GDPR</button>
 </div>
 
+<!-- ГЛАВНЫЙ ЭКРАН -->
 <div id="main">
   <div id="t1" class="tab act">
-    <video id="v" autoplay playsinline muted></video><canvas id="ar"></canvas>
+    <video id="v" autoplay playsinline muted></video>
+    <canvas id="ar"></canvas>
     <div class="hud">
       <div class="top">
         <button class="bs" id="home-btn">MENU</button>
+        <button class="bs cam-list-btn" id="cam-btn">📷 CAM</button>
         <button class="bs" id="pal-btn">FLIR: IRON</button>
         <button class="bs" id="lmp-btn">LAMP</button>
         <button class="bs" id="pro-btn" style="border-color:#ffcc00;color:#ffcc00">PRO</button>
@@ -103,6 +114,7 @@ body{background:#05070e;color:#fff;overflow:hidden}
       </div>
     </div>
   </div>
+
   <div id="t2" class="tab">
     <div class="card">
       <h3><span id="ah">FENSTER AUDIT (DIN/GEG)</span><button class="bs" id="gps-btn">GPS AUTO</button></h3>
@@ -121,22 +133,29 @@ body{background:#05070e;color:#fff;overflow:hidden}
       <label class="chk"><input type="checkbox" id="c2"><span id="ac2">Kondenswasser / Zugluft an Rahmenkante</span></label>
       <div class="rbox">
         <div style="margin-bottom:4px"><span id="acl">Klasse:</span> <span class="grd" id="grd">E</span></div>
-        <b id="eres">0 € / Jahr</b><span id="kres" style="font-size:11px;color:#cbd5e1">0 kWh</span>
+        <b id="eres">0 € / Jahr</b>
+        <span id="kres" style="font-size:11px;color:#cbd5e1">0 kWh</span>
         <span id="sav-txt" style="display:block;font-size:11px;color:#22c55e;margin-top:4px"></span>
       </div>
       <button class="bs" id="add-btn" style="background:#22d74b;color:#000;border:none;padding:11px;border-radius:10px;font-weight:bold">+ IN PROTOKOLL SPEICHERN</button>
     </div>
   </div>
+
   <div id="t3" class="tab">
     <div class="card">
       <h3 id="dh0">TAUPUNKT & SCHIMMEL</h3>
       <div class="row"><span id="dr1">Raumtemp (°C)</span><input type="number" id="dt" value="19"></div>
       <div class="row"><span id="dr2">Luftfeuchte (%)</span><input type="number" id="dh" value="62"></div>
       <div class="row"><span id="dr3">Wand/Ecke (°C)</span><input type="number" id="dw" value="12.5" step="0.5"></div>
-      <div class="rbox"><small id="dsl">TAUPUNKT</small><b id="dval">11.6 °C</b><span id="dst" style="font-size:12px;font-weight:bold">OK</span></div>
+      <div class="rbox">
+        <small id="dsl">TAUPUNKT</small>
+        <b id="dval">11.6 °C</b>
+        <span id="dst" style="font-size:12px;font-weight:bold">OK</span>
+      </div>
       <div id="tip-box" style="font-size:11px;color:#cbd5e1;background:#1e293b;padding:9px;border-radius:8px"></div>
     </div>
   </div>
+
   <div id="t4" class="tab">
     <div class="card">
       <h3><span id="hh">WOHNUNGS-PROTOKOLL</span><span id="tot-eur" style="color:#ffcc00">0 €</span></h3>
@@ -144,6 +163,7 @@ body{background:#05070e;color:#fff;overflow:hidden}
       <button class="bs" id="rep-btn" style="background:#ff9500;color:#000;border:none;padding:12px;border-radius:10px;font-weight:bold">PRO BERICHT EXPORT (HTML)</button>
     </div>
   </div>
+
   <div class="nav">
     <button class="nb on" data-t="t1" id="n1">SCANNER</button>
     <button class="nb" data-t="t2" id="n2">AUDIT €</button>
@@ -152,52 +172,8 @@ body{background:#05070e;color:#fff;overflow:hidden}
   </div>
 </div>
 
-<div id="mod"><div class="mbox">
-  <div id="mtxt" style="white-space:pre-line"></div>
-  <input type="tel" id="pkey" placeholder="PRO-KEY" style="display:none;background:#1e293b;color:#fff;border:1px solid #ff9500;padding:8px;border-radius:8px;text-align:center;font-weight:bold">
-  <button class="bs" id="act-btn" style="display:none;background:#22d74b;color:#000;border:none;padding:9px;border-radius:8px;font-weight:bold">ACTIVATE</button>
-  <button class="bs" id="mcls" style="background:#ff9500;color:#000;border:none;padding:10px;border-radius:8px;font-weight:bold">OK</button>
-</div></div>
-
-<div id="err-bar"></div>
-
-<script src="pro-lang.js?v=25"></script>
-<script src="pro-lang-ext.js?v=25"></script>
-<script src="pro-suite.js?v=33"></script>
-<script src="app.js?v=2"></script>
-
-<script>
-// Глобальный обработчик ошибок
-window.onerror = function(msg, url, line) {
-  var b = document.getElementById('err-bar');
-  if(b) {
-    b.style.display = 'block';
-    b.textContent = 'ERR: ' + msg + ' (line ' + line + ' in ' + (url?url.split('/').pop():'') + ')';
-    setTimeout(function(){ b.style.display = 'none'; }, 5000);
-  }
-  return false;
-};
-
-// Сохранение состояния при закрытии/перезагрузке
-window.addEventListener('beforeunload', function() {
-  try {
-    localStorage.setItem('tv_session_save', JSON.stringify({
-      ts: Date.now(),
-      mode: window.TV_MODE || 'OPTICAL',
-      pal: window.TV_PAL || 'IRON',
-      baseN: window.TV_BASEN || 35,
-      sens: window.TV_SENS || 4,
-      lang: window.TV_LANG || 'de'
-    }));
-  } catch(e) {}
-});
-
-// Регистрация Service Worker для оффлайн-работы
-if('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/thermovision/sw.js').catch(function(e) {
-    console.log('SW registration failed:', e);
-  });
-}
-</script>
-</body>
-</html>
+<!-- МОДАЛЬНОЕ ОКНО -->
+<div id="mod">
+  <div class="mbox">
+    <div id="mtxt" style="white-space:pre-line"></div>
+    <input type="tel" id="pkey" placeholder="PRO-KEY" style="display:none;background:#1e293b;color:#fff;border:
