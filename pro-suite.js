@@ -181,7 +181,7 @@
     var blob = new Blob(chunks, { type: 'application/pdf' });
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
-      function exportPdfFile(res, filename, okMsg, done) {
+  function exportPdfFile(res, filename, okMsg, done) {
     if (window.AndroidExport && window.AndroidExport.savePdf) {
       var reader = new FileReader();
       reader.onload = function() { window.AndroidExport.savePdf(reader.result.split(',')[1], filename, okMsg); done(okMsg); };
@@ -195,14 +195,13 @@
         a.href = r.result; a.download = filename; a.style.display = 'none';
         document.body.appendChild(a); a.click();
         setTimeout(function() { document.body.removeChild(a); }, 100);
-        done('Нет файла? Открой сайт в Chrome → там ⋮ → Скачать');
+        done('Если файл не скачался — открой сайт в обычном Chrome');
       };
       r.readAsDataURL(res.blob);
     }
-    // Пробуем share НАПРЯМУЮ (canShare в WebView врёт false)
     if (navigator.share && res.file) {
       try {
-        navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO Report' })
+        navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO' })
           .then(function(){ done('✓ ' + okMsg); })
           .catch(function(e){ if (e && e.name !== 'AbortError') directDownload(); });
         return;
@@ -419,8 +418,7 @@
       }
       lp();
     };
-  }
-  function openProLab() {
+  }  function openProLab() {
     syncLang(); var t = getT(), ov = $('usb-panel');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'usb-panel'; ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
@@ -464,7 +462,7 @@
       $('fr-calc').onclick = function() { var ti = +$('fr-ti').value || 20, te = +$('fr-te').value || -5, tsi = +$('fr-tsi').value || 11.5, f = (tsi - te) / Math.max(0.5, ti - te); $('fr-res').style.color = f >= 0.7 ? '#22c55e' : '#ff3b30'; $('fr-res').textContent = 'fRsi = ' + f.toFixed(2) + (f >= 0.7 ? ' (>= 0.70) — OK' : ' (< 0.70) — BAUMANGEL!'); };
       $('el-calc').onclick = function() { var dt = Math.abs((+$('el-t1').value || 64) - (+$('el-t2').value || 36)); $('el-res').style.color = dt < 10 ? '#22c55e' : (dt <= 20 ? '#ffcc00' : '#ff3b30'); $('el-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C — ' + (dt < 10 ? 'OK (VDE)' : (dt <= 20 ? 'WARNUNG' : 'GEFAHR!')); };
       var bdS = { z1: null, z2: null, z3: null };
-      function recordZone(key, btn) {
+      function recordZone(key) {
         var res = $('bd-res');
         res.textContent = 'Zone ' + key.slice(1) + ': Aufnahme... 5s';
         navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }).then(function(stream) {
@@ -497,9 +495,9 @@
         if (spread > 40) { res.style.color = '#ff3b30'; res.textContent = 'LEAK: Zone ' + (mx === bdS.z1 ? 1 : mx === bdS.z2 ? 2 : 3) + ' +' + spread.toFixed(0) + '% über Mittel — Dichtung prüfen!'; }
         else { res.style.color = '#22c55e'; res.textContent = 'DICH: Streuung ' + spread.toFixed(0) + '% (< 40% = OK)'; }
       }
-      $('bd-z1').onclick = function() { recordZone('z1', this); };
-      $('bd-z2').onclick = function() { recordZone('z2', this); };
-      $('bd-z3').onclick = function() { recordZone('z3', this); };
+      $('bd-z1').onclick = function() { recordZone('z1'); };
+      $('bd-z2').onclick = function() { recordZone('z2'); };
+      $('bd-z3').onclick = function() { recordZone('z3'); };
       $('ht-calc').onclick = function() { var dt = Math.abs((+$('ht-vl').value || 55) - (+$('ht-rl').value || 43)); $('ht-res').style.color = (dt >= 5 && dt <= 15) ? '#22c55e' : '#ffcc00'; $('ht-res').textContent = 'dT = ' + dt.toFixed(1) + ' °C ' + ((dt >= 5 && dt <= 15) ? '(OK: 5–15 °C)' : '(Abgleich nötig)'); };
       function abnScore() { var n = document.querySelectorAll('.abn-cb:checked').length; $('abn-score').textContent = 'Score: ' + n + '/6'; $('abn-score').style.color = n === 6 ? '#22c55e' : (n >= 4 ? '#ffcc00' : '#ff3b30'); return n; }
       document.querySelectorAll('.abn-cb').forEach(function(cb) { cb.onchange = abnScore; });
