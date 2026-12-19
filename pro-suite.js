@@ -182,15 +182,12 @@
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
   function exportPdfFile(res, filename, okMsg, done) {
-    function exportPdfFile(res, filename, okMsg, done) {
-    // 1) Нативный мост APK (если есть в сборке)
     if (window.AndroidExport && window.AndroidExport.savePdf) {
       var reader = new FileReader();
       reader.onload = function() { window.AndroidExport.savePdf(reader.result.split(',')[1], filename, okMsg); done(okMsg); };
       reader.readAsDataURL(res.blob);
       return;
     }
-    // 2) data: URL через iframe (blob URL НЕ работает в TWA!)
     function viaDataURL() {
       var r = new FileReader();
       r.onload = function() {
@@ -207,7 +204,6 @@
       };
       r.readAsDataURL(res.blob);
     }
-    // 3) Web Share — системный лист Android «Сохранить в Файлы» (главный путь в TWA)
     if (navigator.canShare && res.file && navigator.canShare({ files: [res.file] })) {
       navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO Report' })
         .then(function(){ done('✓ ' + okMsg); })
@@ -215,11 +211,6 @@
       return;
     }
     viaDataURL();
-  }
-  function directDownload(url, filename, okMsg, done) {
-    var a = document.createElement('a'); a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    done(okMsg);
   }
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
@@ -430,7 +421,8 @@
       }
       lp();
     };
-  }  function openProLab() {
+  }
+  function openProLab() {
     syncLang(); var t = getT(), ov = $('usb-panel');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'usb-panel'; ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
