@@ -143,6 +143,7 @@ public class MainActivity extends Activity {
 
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
+                ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(true);
         ws.setGeolocationEnabled(true);
