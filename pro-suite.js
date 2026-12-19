@@ -181,36 +181,45 @@
     var blob = new Blob(chunks, { type: 'application/pdf' });
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
-  function exportPdfFile(res, filename, okMsg, done) {
+    function exportPdfFile(res, filename, okMsg, done) {
+    // 1) Нативный мост APK (если есть)
     if (window.AndroidExport && window.AndroidExport.savePdf) {
       var reader = new FileReader();
       reader.onload = function() { window.AndroidExport.savePdf(reader.result.split(',')[1], filename, okMsg); done(okMsg); };
       reader.readAsDataURL(res.blob);
       return;
     }
-    function viaDataURL() {
+    // 2) Web Share — системный лист Android «Сохранить в Файлы» (главный путь в TWA)
+    function tryShare() {
+      if (navigator.canShare && res.file && navigator.canShare({ files: [res.file] })) {
+        navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO Report' })
+          .then(function(){ done('✓ ' + okMsg); })
+          .catch(function(e){ if (e && e.name !== 'AbortError') directDownload(); });
+        return true;
+      }
+      return false;
+    }
+    // 3) Прямой download через <a> с data: URL (без window.open!)
+    function directDownload() {
       var r = new FileReader();
       r.onload = function() {
-        var w = window.open('', '_blank');
-        if (w) {
-          w.document.write('<iframe src="' + r.result + '" style="border:0;width:100%;height:100vh;"></iframe>');
-          w.document.title = filename;
-          done('Открой ⋮ → Скачать');
-        } else {
-          var a = document.createElement('a'); a.href = r.result; a.download = filename;
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          done(okMsg);
-        }
+        var a = document.createElement('a');
+        a.href = r.result;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() {
+          document.body.removeChild(a);
+        }, 100);
+        done(okMsg);
       };
       r.readAsDataURL(res.blob);
     }
-    if (navigator.canShare && res.file && navigator.canShare({ files: [res.file] })) {
-      navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO Report' })
-        .then(function(){ done('✓ ' + okMsg); })
-        .catch(function(e){ if (e && e.name !== 'AbortError') viaDataURL(); });
-      return;
+    // Пробуем share, если не получилось — прямой download
+    if (!tryShare()) {
+      directDownload();
     }
-    viaDataURL();
   }
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
