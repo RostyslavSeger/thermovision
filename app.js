@@ -1,32 +1,39 @@
-// ThermoVision PRO - App Controller
-// Версия 2.0 - с персистентностью и Wake Lock
+// ThermoVision PRO - App Controller v4
+// С поддержкой USB тепловизоров, Wake Lock, персистентностью
 
 (function() {
   'use strict';
 
   const _k = String.fromCharCode(82,111,115,116,121,115,108,97,118,32,83,101,103,101,114);
+
   const D = {
-    de:{s:"Wärmebild-, Luftstrom- & Energie-Audit",b:"SCANNER STARTEN",sc:"KAMERA AUF FENSTER RICHTEN",lk:"LUFTSTROM ERKANNT!",ok:"KEINE ZUGLUFT",l1:"LECK",l2:"STROM",l3:"DICHT",leg:"INFO & DSGVO: Akustisch-optischer Indikator (kein IR-Sensor). Misst Luftstrom über Kamera (Optical Flow) & Mikrofon (20-220 Hz). 100% lokale Verarbeitung ohne Datenübertragung."},
-    en:{s:"Thermal & Airflow Audit Suite",b:"START SCANNER",sc:"POINT AT WINDOW",lk:"AIRFLOW DETECTED!",ok:"NO DRAFT",l1:"LEAK",l2:"FLOW",l3:"SEAL",leg:"INFO & GDPR: Acoustic-optical indicator (not IR). Detects airflow via Camera (Optical Flow) & Mic (20-220 Hz). 100% local processing."},
-    ru:{s:"Тепловизионный и энерго-аудит",b:"ЗАПУСТИТЬ СКАНЕР",sc:"НАВЕДИТЕ НА ОКНО",lk:"ПОТОК ВОЗДУХА!",ok:"СКВОЗНЯКА НЕТ",l1:"УТЕЧКА",l2:"ПОТОК",l3:"НОРМА",leg:"ИНФО И DSGVO: Оптико-акустический индикатор (не ИК-сенсор). Определяет сквозняк по микро-движению индикатора (Optical Flow) и потоку 20-220 Гц. Данные никуда не передаются."},
-    ua:{s:"Тепловізійний та енерго-аудит",b:"ЗАПУСТИТИ СКАНЕР",sc:"НАВЕДІТЬ НА ВІКНО",lk:"ПОТІК ПОВІТРЯ!",ok:"ПРОТЯГУ НЕМАЄ",l1:"ВТРАТА",l2:"ПОТІК",l3:"НОРМА",leg:"ІНФО ТА DSGVO: Оптико-акустичний індикатор (не ІЧ). Визначає протяг через камеру та мікрофон. 100% локальна обробка."},
-    pl:{s:"Audyt termiczny i energii",b:"URUCHOM SKANER",sc:"SKIERUJ NA OKNO",lk:"PRZEPŁYW POWIETRZA!",ok:"BRAK PRZECIĄGU",l1:"STRATA",l2:"PRZEPŁYW",l3:"NORMA",leg:"INFO & RODO: Wskaźnik optyczno-akustyczny (nie IR). Wykrywa przeciąg przez kamerę i mikrofon. Przetwarzanie lokalne."},
-    fr:{s:"Audit thermique et énergie",b:"LANCER SCANNER",sc:"POINTEZ LA FENÊTRE",lk:"COURANT D'AIR!",ok:"AUCUN COURANT",l1:"FUITE",l2:"FLUX",l3:"ÉTANCHE",leg:"INFO & RGPD: Indicateur optico-acoustique (pas IR). Détecte les courants d'air via caméra et micro. Traitement 100% local."},
-    es:{s:"Auditoría térmica y energía",b:"INICIAR ESCÁNER",sc:"APUNTE A LA VENTANA",lk:"¡FLUJO DE AIRE!",ok:"SIN CORRIENTES",l1:"FUGA",l2:"FLUJO",l3:"NORMAL",leg:"INFO Y RGPD: Indicador óptico-acoustique (no IR). Detecta corrientes mediante cámara y micrófono. Procesamiento local."},
-    nl:{s:"Thermische & energie-audit",b:"START SCANNER",sc:"RICHT OP HET RAAM",lk:"LUCHTSTROOM!",ok:"GEEN TOCHT",l1:"LEK",l2:"STROOM",l3:"DICHT",leg:"INFO & AVG: Optisch-akoestische indicator (geen IR). Detecteert tocht via camera en microfoon. 100% lokale verwerking."}
+    de:{s:"Wärmebild-, Luftstrom- & Energie-Audit",b:"SCANNER STARTEN",sc:"KAMERA AUF FENSTER RICHTEN",lk:"LUFTSTROM ERKANNT!",ok:"KEINE ZUGLUFT",l1:"LECK",l2:"STROM",l3:"DICHT",leg:"INFO & DSGVO: Akustisch-optischer Indikator (kein IR-Sensor). Misst Luftstrom über Kamera (Optical Flow) & Mikrofon (20-220 Hz). 100% lokale Verarbeitung ohne Datenübertragung.",noCam:"Keine Kamera gefunden. Bitte erlauben Sie den Zugriff."},
+    en:{s:"Thermal & Airflow Audit Suite",b:"START SCANNER",sc:"POINT AT WINDOW",lk:"AIRFLOW DETECTED!",ok:"NO DRAFT",l1:"LEAK",l2:"FLOW",l3:"SEAL",leg:"INFO & GDPR: Acoustic-optical indicator (not IR). Detects airflow via Camera (Optical Flow) & Mic (20-220 Hz). 100% local processing.",noCam:"No camera found. Please allow access."},
+    ru:{s:"Тепловизионный и энерго-аудит",b:"ЗАПУСТИТЬ СКАНЕР",sc:"НАВЕДИТЕ НА ОКНО",lk:"ПОТОК ВОЗДУХА!",ok:"СКВОЗНЯКА НЕТ",l1:"УТЕЧКА",l2:"ПОТОК",l3:"НОРМА",leg:"ИНФО И DSGVO: Оптико-акустический индикатор (не ИК-сенсор). Определяет сквозняк по микро-движению (Optical Flow) и потоку 20-220 Гц. Данные никуда не передаются.",noCam:"Камера не найдена. Разрешите доступ."},
+    ua:{s:"Тепловізійний та енерго-аудит",b:"ЗАПУСТИТИ СКАНЕР",sc:"НАВЕДІТЬ НА ВІКНО",lk:"ПОТІК ПОВІТРЯ!",ok:"ПРОТЯГУ НЕМАЄ",l1:"ВТРАТА",l2:"ПОТІК",l3:"НОРМА",leg:"ІНФО ТА DSGVO: Оптико-акустичний індикатор (не ІЧ). Визначає протяг через камеру та мікрофон. 100% локальна обробка.",noCam:"Камеру не знайдено. Дозвольте доступ."},
+    pl:{s:"Audyt termiczny i energii",b:"URUCHOM SKANER",sc:"SKIERUJ NA OKNO",lk:"PRZEPŁYW POWIETRZA!",ok:"BRAK PRZECIĄGU",l1:"STRATA",l2:"PRZEPŁYW",l3:"NORMA",leg:"INFO & RODO: Wskaźnik optyczno-akustyczny (nie IR). Wykrywa przeciąg przez kamerę i mikrofon. Przetwarzanie lokalne.",noCam:"Nie znaleziono kamery. Zezwól na dostęp."},
+    fr:{s:"Audit thermique et énergie",b:"LANCER SCANNER",sc:"POINTEZ LA FENÊTRE",lk:"COURANT D'AIR!",ok:"AUCUN COURANT",l1:"FUITE",l2:"FLUX",l3:"ÉTANCHE",leg:"INFO & RGPD: Indicateur optico-acoustique (pas IR). Détecte les courants d'air via caméra et micro. Traitement 100% local.",noCam:"Aucune caméra trouvée. Autorisez l'accès."},
+    es:{s:"Auditoría térmica y energía",b:"INICIAR ESCÁNER",sc:"APUNTE A LA VENTANA",lk:"¡FLUJO DE AIRE!",ok:"SIN CORRIENTES",l1:"FUGA",l2:"FLUJO",l3:"NORMAL",leg:"INFO Y RGPD: Indicador óptico-acústico (no IR). Detecta corrientes mediante cámara y micrófono. Procesamiento local.",noCam:"No se encontró cámara. Permita el acceso."},
+    nl:{s:"Thermische & energie-audit",b:"START SCANNER",sc:"RICHT OP HET RAAM",lk:"LUCHTSTROOM!",ok:"GEEN TOCHT",l1:"LEK",l2:"STROOM",l3:"DICHT",leg:"INFO & AVG: Optisch-akoestische indicator (geen IR). Detecteert tocht via camera en microfoon. 100% lokale verwerking.",noCam:"Geen camera gevonden. Sta toegang toe."}
   };
 
-  // Глобальные переменные для сохранения в beforeunload
+  // Глобальные переменные для сохранения
   window.TV_MODE = 'OPTICAL';
   window.TV_PAL = 'IRON';
   window.TV_BASEN = 35;
   window.TV_SENS = 4;
   window.TV_LANG = 'de';
 
-  let mode = 'OPTICAL', pal = 'IRON', baseN = 35, sens = 4, waveHist = new Array(40).fill(0), started = false;
-  let wakeLock = null, currentStream = null, currentAudioStream = null;
+  let mode = 'OPTICAL', pal = 'IRON', baseN = 35, sens = 4;
+  let waveHist = new Array(40).fill(0);
+  let started = false, wakeLock = null;
+  let currentStream = null, currentAudioStream = null;
+  let thermalCameraDetected = false;
+  let availableCameras = [];
+  let currentCameraId = null;
   let L = 'de';
 
+  // ===== МОДАЛЬНОЕ ОКНО =====
   function showModal(txt) {
     const mtxt = document.getElementById('mtxt');
     if(mtxt) mtxt.textContent = txt;
@@ -37,11 +44,37 @@
   function hideModal() {
     const mod = document.getElementById('mod');
     if(mod) mod.style.display = 'none';
+    const pkey = document.getElementById('pkey');
+    const actBtn = document.getElementById('act-btn');
+    if(pkey) pkey.style.display = 'none';
+    if(actBtn) actBtn.style.display = 'none';
   }
 
-  // Модальное окно
   const mcls = document.getElementById('mcls');
   if(mcls) mcls.onclick = hideModal;
+
+  // ===== ЯЗЫК =====
+  function setL(c) {
+    if(!D[c]) return;
+    L = c;
+    window.TV_LANG = c;
+    const d = D[c];
+    const ts = document.getElementById('ts'); if(ts) ts.textContent = d.s;
+    const go = document.getElementById('go'); if(go) go.textContent = d.b;
+    const l1 = document.getElementById('l1'); if(l1) l1.textContent = d.l1;
+    const l2 = document.getElementById('l2'); if(l2) l2.textContent = d.l2;
+    const l3 = document.getElementById('l3'); if(l3) l3.textContent = d.l3;
+    document.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.dataset.l === c));
+    localStorage.setItem('tv_lang', L);
+  }
+
+  const savedLang = localStorage.getItem('tv_lang');
+  if(savedLang && D[savedLang]) { L = savedLang; window.TV_LANG = savedLang; }
+  setL(L);
+
+  document.querySelectorAll('.lb').forEach(b => {
+    b.onclick = function() { setL(b.dataset.l); };
+  });
 
   const legLnk = document.getElementById('leg-lnk');
   if(legLnk) legLnk.onclick = function() { showModal(D[L].leg); };
@@ -49,7 +82,7 @@
   const infBtn = document.getElementById('inf-btn');
   if(infBtn) infBtn.onclick = function() { showModal(D[L].leg); };
 
-  // Кнопка PRO
+  // ===== КНОПКА PRO =====
   const proBtn = document.getElementById('pro-btn');
   if(proBtn) proBtn.onclick = function() {
     const isPro = localStorage.getItem('tv_pro') === '1';
@@ -71,14 +104,13 @@
       localStorage.setItem('tv_pro', '1');
       localStorage.setItem('tv_pro_key', pkey.value.trim());
       showModal('PRO aktiviert! ✓');
-      if(pkey) pkey.style.display = 'none';
-      if(actBtn) actBtn.style.display = 'none';
+      hideModal();
     } else {
       showModal('Ungültiger PRO-KEY');
     }
   };
 
-  // Кнопка LAMP
+  // ===== КНОПКА LAMP =====
   const lmpBtn = document.getElementById('lmp-btn');
   if(lmpBtn) {
     let lampOn = false;
@@ -90,7 +122,7 @@
     };
   }
 
-  // Кнопка HOME
+  // ===== КНОПКА HOME =====
   const homeBtn = document.getElementById('home-btn');
   if(homeBtn) homeBtn.onclick = function() {
     document.getElementById('main').style.display = 'none';
@@ -99,61 +131,7 @@
     stopCamera();
   };
 
-  // Язык
-  function setL(c) {
-    if(!D[c]) return;
-    L = c;
-    window.TV_LANG = c;
-    const d = D[c];
-    const ts = document.getElementById('ts');
-    if(ts) ts.textContent = d.s;
-    const go = document.getElementById('go');
-    if(go) go.textContent = d.b;
-    const pill = document.getElementById('pill');
-    // pill может не существовать в стартовом экране
-    const l1 = document.getElementById('l1');
-    if(l1) l1.textContent = d.l1;
-    const l2 = document.getElementById('l2');
-    if(l2) l2.textContent = d.l2;
-    const l3 = document.getElementById('l3');
-    if(l3) l3.textContent = d.l3;
-    document.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.dataset.l === c));
-    localStorage.setItem('tv_lang', L);
-  }
-
-  // Восстановление языка
-  const savedLang = localStorage.getItem('tv_lang');
-  if(savedLang && D[savedLang]) {
-    L = savedLang;
-    window.TV_LANG = savedLang;
-  }
-  setL(L);
-
-  document.querySelectorAll('.lb').forEach(b => {
-    b.onclick = function() { setL(b.dataset.l); };
-  });
-
-  // Sensitivity
-  const sr = document.getElementById('sr');
-  if(sr) {
-    sr.oninput = function() {
-      sens = Number(this.value);
-      const sv = document.getElementById('sv');
-      if(sv) sv.textContent = sens;
-      window.TV_SENS = sens;
-      localStorage.setItem('tv_sens', sens);
-    };
-    const savedSens = localStorage.getItem('tv_sens');
-    if(savedSens) {
-      sens = Number(savedSens);
-      window.TV_SENS = sens;
-      sr.value = sens;
-      const sv = document.getElementById('sv');
-      if(sv) sv.textContent = sens;
-    }
-  }
-
-  // Навигация
+  // ===== НАВИГАЦИЯ =====
   document.querySelectorAll('.nb').forEach(b => {
     b.onclick = function() {
       document.querySelectorAll('.nb').forEach(x => x.classList.remove('on'));
@@ -164,29 +142,7 @@
     };
   });
 
-  // GPS
-  const gpsBtn = document.getElementById('gps-btn');
-  if(gpsBtn) {
-    gpsBtn.onclick = function() {
-      if(!navigator.geolocation) {
-        showModal('GPS nicht verfügbar');
-        return;
-      }
-      const self = this;
-      self.textContent = '...';
-      navigator.geolocation.getCurrentPosition(
-        function(p) {
-          self.textContent = 'GPS: ' + p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4);
-        },
-        function(e) {
-          self.textContent = 'GPS FEHLER';
-          showModal('GPS Fehler: ' + e.message);
-        }
-      );
-    };
-  }
-
-  // Калькулятор окна
+  // ===== КАЛЬКУЛЯТОР ОКНА =====
   function cA() {
     let u = +document.getElementById('uw').value || 2.8;
     const c1 = document.getElementById('c1');
@@ -222,7 +178,7 @@
   });
   cA();
 
-  // Кнопка добавления в протокол
+  // ===== ДОБАВИТЬ В ПРОТОКОЛ =====
   const addBtn = document.getElementById('add-btn');
   if(addBtn) {
     addBtn.onclick = function() {
@@ -230,12 +186,7 @@
       const eres = document.getElementById('eres').textContent;
       const grd = document.getElementById('grd').textContent;
       let log = JSON.parse(localStorage.getItem('tv_log') || '[]');
-      log.push({
-        date: new Date().toLocaleString(),
-        room: rName,
-        loss: eres,
-        grade: grd
-      });
+      log.push({ date: new Date().toLocaleString(), room: rName, loss: eres, grade: grd });
       localStorage.setItem('tv_log', JSON.stringify(log));
       showModal('Gespeichert: ' + rName + '\n' + eres + ' (Klasse ' + grd + ')');
       updateLogList();
@@ -261,7 +212,7 @@
   }
   updateLogList();
 
-  // Таупункт
+  // ===== ТАУПУНКТ =====
   function cD() {
     const t = +document.getElementById('dt').value || 19,
           h = Math.min(100, Math.max(1, +document.getElementById('dh').value || 60)),
@@ -290,7 +241,7 @@
   });
   cD();
 
-  // Экспорт отчёта
+  // ===== ЭКСПОРТ ОТЧЁТА =====
   const repBtn = document.getElementById('rep-btn');
   if(repBtn) {
     repBtn.onclick = function() {
@@ -316,199 +267,122 @@
     };
   }
 
-  // Paint Iron палитра
-  function paintIron(o, i, v) {
-    if(v < 64) { o.data[i] = v * 1.5; o.data[i+1] = 0; o.data[i+2] = v * 2.5; }
-    else if(v < 128) { o.data[i] = 96 + (v-64) * 2.4; o.data[i+1] = 0; o.data[i+2] = 160 - (v-64) * 2; }
-    else if(v < 192) { o.data[i] = 255; o.data[i+1] = (v-128) * 3.2; o.data[i+2] = 0; }
-    else { o.data[i] = 255; o.data[i+1] = 205 + (v-192) * 0.8; o.data[i+2] = (v-192) * 4; }
-    o.data[i+3] = 255;
+  // ===== GPS =====
+  const gpsBtn = document.getElementById('gps-btn');
+  if(gpsBtn) {
+    gpsBtn.onclick = function() {
+      if(!navigator.geolocation) { showModal('GPS nicht verfügbar'); return; }
+      const self = this;
+      self.textContent = '...';
+      navigator.geolocation.getCurrentPosition(
+        function(p) { self.textContent = 'GPS: ' + p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4); },
+        function(e) { self.textContent = 'GPS FEHLER'; showModal('GPS Fehler: ' + e.message); }
+      );
+    };
   }
 
-  // Wake Lock
+  // ===== WAKE LOCK =====
   async function requestWakeLock() {
     try {
       if('wakeLock' in navigator) {
         wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', function() {
-          console.log('Wake Lock released');
-        });
+        wakeLock.addEventListener('release', function() { console.log('Wake Lock released'); });
       }
-    } catch(e) {
-      console.log('Wake Lock error:', e);
-    }
+    } catch(e) { console.log('Wake Lock error:', e); }
   }
 
   function releaseWakeLock() {
-    if(wakeLock) {
-      try { wakeLock.release(); } catch(e) {}
-      wakeLock = null;
-    }
+    if(wakeLock) { try { wakeLock.release(); } catch(e) {} wakeLock = null; }
   }
 
   document.addEventListener('visibilitychange', async function() {
-    if(document.visibilityState === 'visible' && started) {
-      await requestWakeLock();
-    } else {
-      releaseWakeLock();
-    }
+    if(document.visibilityState === 'visible' && started) { await requestWakeLock(); }
+    else { releaseWakeLock(); }
   });
 
-  // Остановка камеры
+  // ===== ОСТАНОВКА КАМЕРЫ =====
   function stopCamera() {
-    if(currentStream) {
-      currentStream.getTracks().forEach(t => t.stop());
-      currentStream = null;
-    }
-    if(currentAudioStream) {
-      currentAudioStream.getTracks().forEach(t => t.stop());
-      currentAudioStream = null;
-    }
+    if(currentStream) { currentStream.getTracks().forEach(t => t.stop()); currentStream = null; }
+    if(currentAudioStream) { currentAudioStream.getTracks().forEach(t => t.stop()); currentAudioStream = null; }
     started = false;
   }
 
-  // Кнопка START
-  const goBtn = document.getElementById('go');
-  if(goBtn) {
-    goBtn.onclick = async function() {
-      document.getElementById('s0').style.display = 'none';
-      document.getElementById('main').style.display = 'flex';
+  // ===== ПОЛУЧЕНИЕ СПИСКА КАМЕР =====
+  async function getCameras() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      availableCameras = devices.filter(d => d.kind === 'videoinput');
+      thermalCameraDetected = availableCameras.some(cam => {
+        const label = cam.label.toLowerCase();
+        return label.includes('thermal') || label.includes('infrared') || label.includes('ir') ||
+               label.includes('p1') || label.includes('topdon') || label.includes('hikmicro') || label.includes('infi');
+      });
+      console.log('Cameras:', availableCameras.map(c => c.label));
+      console.log('Thermal detected:', thermalCameraDetected);
+      return availableCameras;
+    } catch(e) { console.log('Camera enumeration error:', e); return []; }
+  }
 
-      if(started) return;
-      started = true;
-
-      await requestWakeLock();
-
-      const vid = document.getElementById('v'),
-            ar = document.getElementById('ar'),
-            ax = ar.getContext('2d');
-      let an = null, dt = null, bW = 23.4, pF = null, cL = 0, sm = 0;
-
-      // FLIR палитра
-      const palBtn = document.getElementById('pal-btn');
-      if(palBtn) {
-        palBtn.onclick = function() {
-          pal = pal === 'IRON' ? 'RAINBOW' : (pal === 'RAINBOW' ? 'OFF' : 'IRON');
-          this.textContent = 'FLIR: ' + pal;
-          window.TV_PAL = pal;
-          localStorage.setItem('tv_pal', pal);
-        };
-        const savedPal = localStorage.getItem('tv_pal');
-        if(savedPal && ['IRON','RAINBOW','OFF'].includes(savedPal)) {
-          pal = savedPal;
-          window.TV_PAL = pal;
-          palBtn.textContent = 'FLIR: ' + pal;
+  // ===== ЗАПУСК КАМЕРЫ =====
+  async function startCamera(deviceId) {
+    const vid = document.getElementById('v');
+    const constraints = {
+      video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                      : { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+    };
+    try {
+      if(currentStream) { currentStream.getTracks().forEach(t => t.stop()); }
+      currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+      vid.srcObject = currentStream;
+      currentCameraId = deviceId;
+      const currentCam = availableCameras.find(c => c.deviceId === deviceId);
+      if(currentCam) {
+        const label = currentCam.label.toLowerCase();
+        if(label.includes('thermal') || label.includes('infrared') || label.includes('ir')) {
+          thermalCameraDetected = true;
+          enableThermalMode();
         }
       }
+      return true;
+    } catch(e) { console.log('Camera start error:', e); return false; }
+  }
 
-      // GPS кнопка уже обработана выше
+  function enableThermalMode() {
+    console.log('Thermal camera mode enabled');
+    const palBtn = document.getElementById('pal-btn');
+    if(palBtn) { palBtn.textContent = 'THERMAL CAM'; palBtn.style.background = '#ff3b30'; palBtn.style.color = '#fff'; }
+    mode = 'THERMAL';
+    window.TV_MODE = 'THERMAL';
+  }
 
-      // Камера
-      try {
-        currentStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
-        });
-        vid.srcObject = currentStream;
-      } catch(e) {
-        showModal('Kamera Fehler: ' + e.message + '\n\nBitte erlauben Sie den Kamerazugriff in den Einstellungen.');
-        started = false;
-        document.getElementById('main').style.display = 'none';
-        document.getElementById('s0').style.display = 'flex';
-        return;
-      }
-
-      // Аудио
-      try {
-        currentAudioStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-        });
-        const cx = new (window.AudioContext || window.webkitAudioContext)();
-        if(cx.state === 'suspended') await cx.resume();
-        const sr2 = cx.createMediaStreamSource(currentAudioStream);
-        an = cx.createAnalyser();
-        an.fftSize = 2048;
-        sr2.connect(an);
-        dt = new Uint8Array(an.frequencyBinCount);
-        bW = cx.sampleRate / an.fftSize;
-      } catch(e) {
-        console.log('Audio error:', e);
-      }
-
-      const off = document.createElement('canvas');
-      off.width = 96; off.height = 96;
-      const ox = off.getContext('2d', { willReadFrequently: true });
-
-      const thC = document.createElement('canvas');
-      thC.width = 96; thC.height = 96;
-      const thX = thC.getContext('2d');
-
-      // Кнопка FOTO
-      const snapBtn = document.getElementById('snap');
-      if(snapBtn) {
-        snapBtn.onclick = function() {
-          const a = document.createElement('a');
-          a.download = 'ThermoVision-' + Date.now() + '.png';
-          a.href = ar.toDataURL();
-          a.click();
-        };
-      }
-
-      function lp() {
-        requestAnimationFrame(lp);
-        if(document.getElementById('main').style.display === 'none') return;
-
-        ar.width = innerWidth;
-        ar.height = innerHeight;
-        const cx2 = ar.width / 2, cy2 = ar.height / 2;
-        let rw = 0, cLum = 0, bLum = 0;
-
-        if(vid.readyState >= 2) {
-          ox.drawImage(vid, 0, 0, 96, 96);
-          const im = ox.getImageData(0, 0, 96, 96).data;
-
-          if(pal !== 'OFF') {
-            const out = thX.createImageData(96, 96);
-            for(let i = 0; i < im.length; i += 4) {
-              const v = (im[i] + im[i+1] + im[i+2]) / 3;
-              paintIron(out, i, v);
-            }
-            thX.putImageData(out, 0, 0);
-            ax.drawImage(thC, 0, 0, ar.width, ar.height);
-          } else {
-            ax.drawImage(vid, 0, 0, ar.width, ar.height);
-          }
-
-          let cD = 0, bD = 0;
-          for(let y = 0; y < 96; y += 3) {
-            for(let x = 0; x < 96; x += 3) {
-              const i = (y * 96 + x) * 4;
-              const lum = (im[i] + im[i+1] + im[i+2]) / 3;
-              if(x >= 34 && x <= 62 && y >= 34 && y <= 62) {
-                cLum += lum;
-                if(pF) cD += Math.abs(im[i] - pF[i]) + Math.abs(im[i+1] - pF[i+1]);
-              } else {
-                bLum += lum;
-                if(pF) bD += Math.abs(im[i] - pF[i]) + Math.abs(im[i+1] - pF[i+1]);
-              }
-            }
-          }
-
-          if(mode === 'OPTICAL' && pF) {
-            rw = Math.min(100, Math.round(Math.max(0, (cD / 841) - ((bD / 8375) * 1.5) - sens) * 4.5));
-          }
-          pF = new Uint8ClampedArray(im);
-        }
-
-        if(mode === 'AIRFLOW' && an) {
-          an.getByteFrequencyData(dt);
-          const b1 = Math.max(1, Math.floor(20 / bW)),
-                b2 = Math.floor(220 / bW),
-                b3 = Math.floor(3000 / bW);
-          let lS = 0, mS = 0;
-          for(let i = b1; i <= b2; i++) lS += dt[i];
-          for(let i = b2 + 1; i <= b3; i++) mS += dt[i];
-          cL = lS / (b2 - b1 + 1);
-          if(cL > baseN && (cL / ((mS / (b3 - b2)) || 1)) > 1.35) {
-            rw = Math.min(100, Math.round((cL - baseN) * 3));
-          }
-     
+  // ===== КНОПКА ВЫБОРА КАМЕРЫ =====
+  const camBtn = document.getElementById('cam-btn');
+  if(camBtn) {
+    camBtn.onclick = async function() {
+      await getCameras();
+      if(availableCameras.length === 0) { showModal('Keine Kameras gefunden'); return; }
+      let camList = 'Verfügbare Kameras:\n\n';
+      availableCameras.forEach((cam, idx) => {
+        const isThermal = cam.label.toLowerCase().includes('thermal') || cam.label.toLowerCase().includes('ir');
+        camList += (idx + 1) + '. ' + (cam.label || 'Camera ' + idx) + (isThermal ? ' 🔥' : '') + '\n';
+      });
+      camList += '\n0. Zurück';
+      showModal(camList);
+      setTimeout(() => {
+        const mbox = document.querySelector('.mbox');
+        if(!mbox) return;
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.placeholder = 'Nummer eingeben (1-' + availableCameras.length + ')';
+        input.style.cssText = 'background:#1e293b;color:#fff;border:1px solid #00e5ff;padding:8px;border-radius:8px;width:100%;margin-top:10px;';
+        const selectBtn = document.createElement('button');
+        selectBtn.textContent = 'Auswählen';
+        selectBtn.className = 'bs';
+        selectBtn.style.cssText = 'background:#00e5ff;color:#000;border:none;padding:9px;border-radius:8px;font-weight:bold;margin-top:8px;width:100%;';
+        selectBtn.onclick = async function() {
+          const num = parseInt(input.value);
+          if(num > 0 && num <= availableCameras.length) {
+            const selectedCam = availableCameras[num - 1];
+            hideModal();
+            await startCamera(selectedCam.deviceId);
+            showModal('Kamera gewechselt: ' + (selectedCam.label ||
