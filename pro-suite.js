@@ -206,7 +206,7 @@
     var blob = new Blob(chunks, { type: 'application/pdf' });
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
-    function openReport(title, bodyHtml) {
+      function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
     if (!rv) {
       rv = document.createElement('div'); rv.id = 'rep-viewer';
@@ -219,7 +219,7 @@
     $('rv-pdf').textContent = t.savPdf;
     $('rv-sheet').innerHTML = makeHeader() + bodyHtml + makeFooter();
     $('rv-pdf').onclick = function() {
-      syncBiz();
+      var btn = this; btn.textContent = 'PDF...'; syncBiz(); syncLang();
       var sheet = $('rv-sheet');
       var lines = sheet.innerText.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
       var imgs = Array.from(sheet.querySelectorAll('img'));
@@ -240,11 +240,25 @@
           imgX += (isSig ? 220 : 340) + 18;
         }
       });
-      var dataUrl = cv.toDataURL('image/png');
-      $('rv-sheet').innerHTML = '<div style="background:#fef3c7;color:#92400e;padding:10px;border-radius:6px;margin-bottom:8px;font-weight:bold;text-align:center;font-size:13px;">👇 Нажмите и удерживайте документ 2 сек → «Сохранить изображение» / «Поделиться»</div><img src="' + dataUrl + '" style="width:100%;border:1px solid #94a3b8;border-radius:4px;">';
+      var pdfName = (title || 'ThermoVision') + '-' + Date.now() + '.pdf';
+      var res = buildPdfFile(cv, pdfName);
+      var okMsg = L === 'de' ? 'PDF gespeichert!' : (L === 'ru' ? 'PDF сохранён!' : (L === 'ua' ? 'PDF збережено!' : 'PDF saved!'));
+      if (window.AndroidExport && window.AndroidExport.savePdf) {
+        var reader = new FileReader();
+        reader.onload = function() {
+          window.AndroidExport.savePdf(reader.result.split(',')[1], pdfName, okMsg);
+          btn.textContent = okMsg;
+        };
+        reader.readAsDataURL(res.blob);
+      } else {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(res.blob); a.download = pdfName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        btn.textContent = okMsg;
+      }
     };
     rv.style.display = 'flex';
   }
+
   function initApp() {
     $('mcls').onclick = function() { $('mod').style.display = 'none'; };
     $('leg-lnk').onclick = function() { syncLang(); showM(getT().leg, false); };
