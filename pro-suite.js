@@ -137,7 +137,8 @@
     if (w <= dp + 0.5) { s.textContent = t.dng; s.style.color = '#ff3b30'; tp.textContent = isPro ? 'ROI: 3x5 Min. (-15 €).' : 'ROI (PRO)'; }
     else if (w <= dp + 2.5) { s.textContent = t.wrn; s.style.color = '#ffcc00'; tp.textContent = isPro ? 'ROI: <55% RH.' : 'ROI (PRO)'; }
     else { s.textContent = t.ok; s.style.color = '#32d74b'; tp.textContent = ''; }
-  }  function syncBiz() {
+  }
+  function syncBiz() {
     if ($('b2b-comp')) biz.company = $('b2b-comp').value.trim();
     if ($('b2b-eng')) biz.engineer = $('b2b-eng').value.trim();
     if ($('b2b-cont')) biz.contact = $('b2b-cont').value.trim();
@@ -158,8 +159,7 @@
     syncBiz(); var t = getT();
     var img = biz.signData ? '<img src="' + biz.signData + '" style="height:64px;border-bottom:1px solid #000;display:block;">' : '<div style="height:45px;border-bottom:1px solid #000;width:200px;"></div>';
     return '<div style="margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:11px;">' + img + '<span>' + t.rSig + ' (' + (biz.engineer || biz.company || 'PRO') + ')</span></div>';
-  }
-  function buildPdfFile(canvas, filename) {
+  }  function buildPdfFile(canvas, filename) {
     var bin = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]);
     var bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -182,24 +182,27 @@
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
   function exportPdfFile(res, filename, okMsg, done) {
-    function viaShare() {
-      if (navigator.canShare && navigator.canShare({ files: [res.file] })) {
-        navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO Report' })
-          .then(function() { done(okMsg); }).catch(function(e) { if (e && e.name !== 'AbortError') viaDownload(); });
-      } else viaDownload();
+    if (window.AndroidExport && window.AndroidExport.savePdf) {
+      var reader = new FileReader();
+      reader.onload = function() { window.AndroidExport.savePdf(reader.result.split(',')[1], filename, okMsg); done(okMsg); };
+      reader.readAsDataURL(res.blob);
+      return;
     }
-    function viaDownload() {
-      if (window.AndroidExport && window.AndroidExport.savePdf) {
-        var reader = new FileReader();
-        reader.onload = function() { window.AndroidExport.savePdf(reader.result.split(',')[1], filename, okMsg); done(okMsg); };
-        reader.readAsDataURL(res.blob);
-      } else {
-        var a = document.createElement('a'); a.href = URL.createObjectURL(res.blob); a.download = filename;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        done(okMsg);
-      }
+    var url = URL.createObjectURL(res.blob);
+    var w = window.open(url, '_blank');
+    if (w) { done('Открой ⋮ → Скачать'); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000); return; }
+    if (navigator.canShare && res.file && navigator.canShare({ files: [res.file] })) {
+      navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO Report' })
+        .then(function(){ done(okMsg); })
+        .catch(function(e){ if (e && e.name !== 'AbortError') directDownload(url, filename, okMsg, done); });
+      return;
     }
-    viaShare();
+    directDownload(url, filename, okMsg, done);
+  }
+  function directDownload(url, filename, okMsg, done) {
+    var a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    done(okMsg);
   }
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
@@ -249,15 +252,20 @@
     else releaseWakeLock();
   });
   async function listCameras() {
-    try { var devs = await navigator.mediaDevices.enumerateDevices(); camDevices = devs.filter(function(d) { return d.kind === 'videoinput'; }); } catch(e) { camDevices = []; }
+    try {
+      if (!camStream) {
+        try { var tmp = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); tmp.getTracks().forEach(function(t){ t.stop(); }); } catch(e) {}
+      }
+      var devs = await navigator.mediaDevices.enumerateDevices();
+      camDevices = devs.filter(function(d) { return d.kind === 'videoinput'; });
+    } catch(e) { camDevices = []; }
     return camDevices;
   }
   function isThermalLabel(l) {
     l = (l || '').toLowerCase();
     return l.indexOf('thermal') > -1 || l.indexOf('infrared') > -1 || l.indexOf('ir ') > -1 ||
            l.indexOf('p1') > -1 || l.indexOf('topdon') > -1 || l.indexOf('hikmicro') > -1 || l.indexOf('infi') > -1;
-  }
-  function initApp() {
+  }  function initApp() {
     if (!$('mcls') || !$('go') || !$('main')) { console.log('DOM not ready'); return; }
     $('mcls').onclick = function() { $('mod').style.display = 'none'; };
     $('leg-lnk').onclick = function() { syncLang(); showM(getT().leg, false); };
@@ -340,12 +348,21 @@
       var b4 = document.createElement('button'); b4.id = 'btn-cam'; b4.className = 'bs'; b4.textContent = '📷 CAM'; b4.style.cssText = 'border-color:#00e5ff;color:#00e5ff;';
       b4.onclick = async function() {
         await listCameras();
-        if (camDevices.length < 2) { showM('Nur 1 Kamera gefunden.\nUSB-Wärmebildkamera: OTG in Android aktivieren & Kamera anschließen.', false); return; }
+        if (camDevices.length < 2) {
+          showM('Найдено камер: ' + camDevices.length + '\n\nThermal Master P1:\n1. Включите OTG в настройках Android\n2. Подключите камеру ДО нажатия SCANNER\n3. Разрешите диалог USB\n4. Нажмите эту кнопку ещё раз', false);
+          return;
+        }
         camIndex = (camIndex + 1) % camDevices.length;
         var d = camDevices[camIndex];
-        this.textContent = isThermalLabel(d.label) ? '🔥 IR CAM' : '📷 CAM ' + (camIndex + 1);
-        if (camStream) { camStream.getTracks().forEach(function(t) { t.stop(); }); }
-        try { camStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: d.deviceId } } }); $('v').srcObject = camStream; } catch(e) { showM('Kamera Fehler: ' + e.message, false); }
+        if (camStream) { camStream.getTracks().forEach(function(t){ t.stop(); }); }
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: d.deviceId } } });
+          var v = $('v');
+          v.srcObject = camStream;
+          v.muted = true; v.playsInline = true;
+          try { await v.play(); } catch(e) { v.play(); }
+          this.textContent = isThermalLabel(d.label) ? '🔥 IR CAM' : '📷 CAM ' + (camIndex + 1);
+        } catch(e) { showM('Kamera Fehler: ' + e.message, false); }
       };
       topBar.appendChild(b4);
     }
@@ -364,7 +381,9 @@
         await listCameras();
         var thermal = camDevices.find(function(d) { return isThermalLabel(d.label); });
         var vs = await navigator.mediaDevices.getUserMedia(thermal ? { video: { deviceId: { exact: thermal.deviceId } }, audio: false } : { video: { facingMode: { ideal: 'environment' } }, audio: false });
-        vid.srcObject = vs; camStream = vs; vtrack = vs.getVideoTracks()[0]; await vid.play();
+        vid.srcObject = vs; camStream = vs; vtrack = vs.getVideoTracks()[0];
+        vid.muted = true; vid.playsInline = true;
+        try { await vid.play(); } catch(e) { vid.play(); }
         if (thermal) $('pal-btn').textContent = 'IR CAM';
       } catch (e) { showM('Kamera Fehler: ' + e.message, false); }
       try { var as = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false } }); var cx = new (window.AudioContext || window.webkitAudioContext)(); if (cx.state === 'suspended') await cx.resume(); var sr = cx.createMediaStreamSource(as); an = cx.createAnalyser(); an.fftSize = 2048; sr.connect(an); dt = new Uint8Array(an.frequencyBinCount); bw = cx.sampleRate / an.fftSize; } catch (e) {}
@@ -394,8 +413,7 @@
       }
       lp();
     };
-  }
-  function openProLab() {
+  }  function openProLab() {
     syncLang(); var t = getT(), ov = $('usb-panel');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'usb-panel'; ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
