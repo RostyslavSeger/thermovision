@@ -182,22 +182,39 @@
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
   function exportPdfFile(res, filename, okMsg, done) {
+    function exportPdfFile(res, filename, okMsg, done) {
+    // 1) Нативный мост APK (если есть в сборке)
     if (window.AndroidExport && window.AndroidExport.savePdf) {
       var reader = new FileReader();
       reader.onload = function() { window.AndroidExport.savePdf(reader.result.split(',')[1], filename, okMsg); done(okMsg); };
       reader.readAsDataURL(res.blob);
       return;
     }
-    var url = URL.createObjectURL(res.blob);
-    var w = window.open(url, '_blank');
-    if (w) { done('Открой ⋮ → Скачать'); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000); return; }
+    // 2) data: URL через iframe (blob URL НЕ работает в TWA!)
+    function viaDataURL() {
+      var r = new FileReader();
+      r.onload = function() {
+        var w = window.open('', '_blank');
+        if (w) {
+          w.document.write('<iframe src="' + r.result + '" style="border:0;width:100%;height:100vh;"></iframe>');
+          w.document.title = filename;
+          done('Открой ⋮ → Скачать');
+        } else {
+          var a = document.createElement('a'); a.href = r.result; a.download = filename;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          done(okMsg);
+        }
+      };
+      r.readAsDataURL(res.blob);
+    }
+    // 3) Web Share — системный лист Android «Сохранить в Файлы» (главный путь в TWA)
     if (navigator.canShare && res.file && navigator.canShare({ files: [res.file] })) {
       navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO Report' })
-        .then(function(){ done(okMsg); })
-        .catch(function(e){ if (e && e.name !== 'AbortError') directDownload(url, filename, okMsg, done); });
+        .then(function(){ done('✓ ' + okMsg); })
+        .catch(function(e){ if (e && e.name !== 'AbortError') viaDataURL(); });
       return;
     }
-    directDownload(url, filename, okMsg, done);
+    viaDataURL();
   }
   function directDownload(url, filename, okMsg, done) {
     var a = document.createElement('a'); a.href = url; a.download = filename;
