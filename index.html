@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#05070e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>ThermoVision PRO</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:sans-serif}
 body{background:#05070e;color:#fff;overflow:hidden}
@@ -47,6 +53,7 @@ body{background:#05070e;color:#fff;overflow:hidden}
 #mod{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:20px}
 .mbox{background:#111827;border:1px solid #ff9500;border-radius:14px;padding:16px;max-width:340px;font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow-y:auto}
 .item{background:#1e293b;padding:8px;border-radius:8px;font-size:11px;display:flex;justify-content:space-between;align-items:center}
+#err-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:999999;background:#dc2626;color:#fff;padding:10px;font-size:12px;font-weight:bold;}
 </style>
 </head>
 <body>
@@ -152,19 +159,45 @@ body{background:#05070e;color:#fff;overflow:hidden}
   <button class="bs" id="mcls" style="background:#ff9500;color:#000;border:none;padding:10px;border-radius:8px;font-weight:bold">OK</button>
 </div></div>
 
+<div id="err-bar"></div>
+
 <script src="pro-lang.js?v=25"></script>
 <script src="pro-lang-ext.js?v=25"></script>
-<script src="pro-suite.js?v=33"></script><div id="err-bar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999999;background:#dc2626;color:#fff;padding:10px;font-size:12px;font-weight:bold;"></div>
+<script src="pro-suite.js?v=33"></script>
+<script src="app.js?v=2"></script>
+
 <script>
+// Глобальный обработчик ошибок
 window.onerror = function(msg, url, line) {
   var b = document.getElementById('err-bar');
-  b.style.display = 'block';
-  b.textContent = 'ERR: ' + msg + ' (line ' + line + ' in ' + url.split('/').pop() + ')';
+  if(b) {
+    b.style.display = 'block';
+    b.textContent = 'ERR: ' + msg + ' (line ' + line + ' in ' + (url?url.split('/').pop():'') + ')';
+    setTimeout(function(){ b.style.display = 'none'; }, 5000);
+  }
+  return false;
 };
-</script>
-<script src="pro-suite.js?v=86"></script>
-</body>
-</html>
 
+// Сохранение состояния при закрытии/перезагрузке
+window.addEventListener('beforeunload', function() {
+  try {
+    localStorage.setItem('tv_session_save', JSON.stringify({
+      ts: Date.now(),
+      mode: window.TV_MODE || 'OPTICAL',
+      pal: window.TV_PAL || 'IRON',
+      baseN: window.TV_BASEN || 35,
+      sens: window.TV_SENS || 4,
+      lang: window.TV_LANG || 'de'
+    }));
+  } catch(e) {}
+});
+
+// Регистрация Service Worker для оффлайн-работы
+if('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/thermovision/sw.js').catch(function(e) {
+    console.log('SW registration failed:', e);
+  });
+}
+</script>
 </body>
 </html>
