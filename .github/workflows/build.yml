@@ -29,6 +29,72 @@ jobs:
     - name: Add permissions
       run: |
         sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/><uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/><uses-feature android:name="android.hardware.camera" android:required="false"/><application android:requestLegacyExternalStorage="true"|' android/app/src/main/AndroidManifest.xml
+    - name: Create PDF Java plugin
+      run: |
+        mkdir -p android/app/src/main/java/com/thermovision/pro
+        cat > android/app/src/main/java/com/thermovision/pro/PdfSavePlugin.java << 'EOF'
+        package com.thermovision.pro;
+        
+        import android.app.Activity;
+        import android.content.ContentValues;
+        import android.net.Uri;
+        import android.os.Build;
+        import android.os.Environment;
+        import android.provider.MediaStore;
+        import android.webkit.JavascriptInterface;
+        import android.webkit.WebView;
+        import android.util.Base64;
+        import java.io.OutputStream;
+        
+        public class PdfSavePlugin {
+            private Activity activity;
+            
+            public PdfSavePlugin(Activity activity) {
+                this.activity = activity;
+            }
+            
+            @JavascriptInterface
+            public void savePdf(String base64Data, String filename) {
+                try {
+                    byte[] pdfBytes = Base64.decode(base64Data, Base64.DEFAULT);
+                    
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                        values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                        
+                        Uri uri = activity.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                        if (uri != null) {
+                            OutputStream os = activity.getContentResolver().openOutputStream(uri);
+                            if (os != null) {
+                                os.write(pdfBytes);
+                                os.close();
+                            }
+                        }
+                    } else {
+                        java.io.File file = new java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), filename);
+                        java.io.FileOutputStream fos = new java.io.FileOutputStream(file);
+                        fos.write(pdfBytes);
+                        fos.close();
+                    }
+                    
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            android.widget.Toast.makeText(activity, "PDF сохранён в Download/", android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        EOF
+    - name: Inject plugin into MainActivity
+      run: |
+        sed -i '/import com.getcapacitor.BridgeActivity;/a import com.thermovision.pro.PdfSavePlugin;' android/app/src/main/java/com/thermovision/pro/MainActivity.java
+        sed -i '/public class MainActivity extends BridgeActivity {/a \    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        super.onCreate(savedInstanceState);\n        WebView webView = getBridge().getWebView();\n        webView.getSettings().setJavaScriptEnabled(true);\n        webView.addJavascriptInterface(new PdfSavePlugin(this), "AndroidPdf");\n    }' android/app/src/main/java/com/thermovision/pro/MainActivity.java
     - name: Build debug APK
       run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
     - uses: actions/upload-artifact@v4
