@@ -181,16 +181,18 @@
     var blob = new Blob(chunks, { type: 'application/pdf' });
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
-  function exportPdfFile(res, filename, okMsg, done) {
-    try {
-      var old = document.title;
-      document.title = filename.replace(/\.pdf$/i, '');
-      window.print();
-      document.title = old;
-      done('В диалоге выбери Сохранить как PDF');
-    } catch (e) {
-      done('Печать недоступна');
+    function exportPdfFile(res, filename, okMsg, done) {
+    if (window.AndroidPdf && window.AndroidPdf.savePdf) {
+      var reader = new FileReader();
+      reader.onload = function() {
+        var base64 = reader.result.split(',')[1];
+        window.AndroidPdf.savePdf(base64, filename);
+        done('PDF сохранён в Download/');
+      };
+      reader.readAsDataURL(res.blob);
+      return;
     }
+    done('Нативный плагин не найден');
   }
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
