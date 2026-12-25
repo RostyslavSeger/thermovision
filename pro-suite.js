@@ -181,17 +181,29 @@
     var blob = new Blob(chunks, { type: 'application/pdf' });
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
-      function exportPdfFile(res, filename, okMsg, done) {
+  function exportPdfFile(res, filename, okMsg, done) {
+    var Cap = window.Capacitor;
+    if (Cap && Cap.Plugins && Cap.Plugins.Browser) {
+      Cap.Plugins.Browser.open({
+        url: 'https://rostyslavseger.github.io/thermovision/',
+        presentationStyle: 'popover'
+      }).then(function(){
+        done('Открыт браузер — создай отчёт и сохрани PDF через "Файлы"');
+      }).catch(function(){
+        done('Открой сайт вручную в Chrome');
+      });
+      return;
+    }
     if (navigator.share && res.file) {
       try {
         navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO' })
           .then(function(){ done('✓ ' + okMsg); })
-          .catch(function(){ done('Откройте сайт в Chrome для сохранения PDF'); });
+          .catch(function(){ done('Открой сайт в Chrome'); });
         return;
-      } catch (e) { done('Откройте сайт в Chrome для сохранения PDF'); }
+      } catch (e) { done('Открой сайт в Chrome'); }
     }
-    done('Откройте сайт в Chrome для сохранения PDF');
-      }
+    done('Открой сайт в Chrome для сохранения PDF');
+  }
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
     if (!rv) {
