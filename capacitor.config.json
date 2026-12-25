@@ -1,0 +1,9 @@
+{
+  "appId": "com.thermovision.pro",
+  "appName": "ThermoVision PRO",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#05070e"
+  }
+}
