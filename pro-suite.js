@@ -182,33 +182,16 @@
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
   function exportPdfFile(res, filename, okMsg, done) {
-    var Cap = window.Capacitor;
-    if (Cap && Cap.Plugins && Cap.Plugins.Filesystem) {
-      var FS = Cap.Plugins.Filesystem;
-      var r = new FileReader();
-      r.onload = function() {
-        var b64 = r.result.split(',')[1];
-        FS.writeFile({ path: filename, data: b64, directory: 5 }).then(function(){
-          done('PDF сохранён (внутреннее хранилище)');
-        }).catch(function(e){
-          FS.writeFile({ path: filename, data: b64, directory: 1 }).then(function(){
-            done('PDF сохранён (папка приложения)');
-          }).catch(function(e2){
-            done('Ошибка: ' + (e2.message || e2));
-          });
-        });
-      };
-      r.readAsDataURL(res.blob);
-      return;
+    try {
+      var old = document.title;
+      document.title = filename.replace(/\.pdf$/i, '');
+      window.print();
+      document.title = old;
+      done('В диалоге выбери «Сохранить как PDF»');
+    } catch (e) {
+      done('Печать недоступна');
     }
-    if (navigator.share && res.file) {
-      try {
-        navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO' })
-          .then(function(){ done('✓ ' + okMsg); })
-          .catch(function(){ done('Открой сайт в Chrome'); });
-        return;
-      } catch (e) { done('Открой сайт в Chrome'); }
-    }
+  }
     done('Открой сайт в Chrome');
   }
   function openReport(title, bodyHtml) {
