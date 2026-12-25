@@ -185,13 +185,18 @@
     var Cap = window.Capacitor;
     if (Cap && Cap.Plugins && Cap.Plugins.Filesystem) {
       var FS = Cap.Plugins.Filesystem;
-      var dir = (FS.Directory && FS.Directory.Documents) || 3;
       var r = new FileReader();
       r.onload = function() {
         var b64 = r.result.split(',')[1];
-        FS.writeFile({ path: filename, data: b64, directory: dir }).then(function(){
-          done('PDF в папке Документы');
-        }).catch(function(e){ done('Ошибка: ' + (e.message || e)); });
+        FS.writeFile({ path: filename, data: b64, directory: 5 }).then(function(){
+          done('PDF сохранён (внутреннее хранилище)');
+        }).catch(function(e){
+          FS.writeFile({ path: filename, data: b64, directory: 1 }).then(function(){
+            done('PDF сохранён (папка приложения)');
+          }).catch(function(e2){
+            done('Ошибка: ' + (e2.message || e2));
+          });
+        });
       };
       r.readAsDataURL(res.blob);
       return;
