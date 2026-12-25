@@ -181,19 +181,17 @@
     var blob = new Blob(chunks, { type: 'application/pdf' });
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
-    function exportPdfFile(res, filename, okMsg, done) {
-    if (window.AndroidPdf && window.AndroidPdf.savePdf) {
-      var reader = new FileReader();
-      reader.onload = function() {
-        var base64 = reader.result.split(',')[1];
-        window.AndroidPdf.savePdf(base64, filename);
-        done('PDF сохранён в Download/');
-      };
-      reader.readAsDataURL(res.blob);
-      return;
+      function exportPdfFile(res, filename, okMsg, done) {
+    if (navigator.share && res.file) {
+      try {
+        navigator.share({ files: [res.file], title: filename, text: 'ThermoVision PRO' })
+          .then(function(){ done('✓ ' + okMsg); })
+          .catch(function(){ done('Откройте сайт в Chrome для сохранения PDF'); });
+        return;
+      } catch (e) { done('Откройте сайт в Chrome для сохранения PDF'); }
     }
-    done('Нативный плагин не найден');
-  }
+    done('Откройте сайт в Chrome для сохранения PDF');
+      }
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
     if (!rv) {
