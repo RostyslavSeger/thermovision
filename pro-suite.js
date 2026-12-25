@@ -10,7 +10,7 @@
       acl:"Klasse:", add:"+ IN PROTOKOLL SPEICHERN", dh0:"TAUPUNKT & SCHIMMEL", dr1:"Raumtemp (°C)", dr2:"Luftfeuchte (%)", dr3:"Wand/Ecke (°C)",
       dsl:"TAUPUNKT", hh:"WOHNUNGS-PROTOKOLL", rep:"B2B BERICHT (PDF)", yr:"/ Jahr", ok:"SICHER", wrn:"WARNUNG", dng:"SCHIMMEL-GEFAHR!",
       leg:"RECHTLICHER HINWEIS: 100% lokale Verarbeitung (DSGVO).", gBtn:"📖 VOLLSTÄNDIGE ANLEITUNG",
-      gTxt:"BEDIENUNGSANLEITUNG THERMOVISION PRO:\n1. SCANNER: Zugluft (LECK % & STROM m/s), MIN COLD & FLIR-Paletten.\n2. AUDIT €: 3-Schritt-Check & Wärmeverlust (kWh, €/Jahr).\n3. SCHIMMEL: Taupunkt (°C) & Schimmelrisiko.\n4. IR LAB: IR-Foto, Hot/Cold, Rohr-Spur & Vorher/Nachher.\n5. TESTS: DIN 4108-2 fRsi (<0.70 = Baumangel), VDE, Blower-Door (5s), Heizung dT, 6-Punkte-Abnahme & ROI.\n6. B2B: Firmenprofil, Unterschrift, GPS-Adresse, Angebot & PDF.",
+      gTxt:"BEDIENUNGSANLEITUNG THERMOVISION PRO:\n1. SCANNER: Zugluft (LECK % & STROM m/s), MIN COLD & FLIR-Paletten.\n2. AUDIT €: 3-Schritt-Check & Wärmeverlust (kWh, €/Jahr).\n3. SCHIMMEL: Taupunkt (°C) & Schimmelrisiko.\n4. IR LAB: IR-Foto, Hot/Cold, Rohr-Spur & Vorher/Nachher.\n5. TESTS: DIN 4108-2 fRsi, VDE, Blower-Door (5s), Heizung dT, 6-Punkte-Abnahme & ROI.\n6. B2B: Firmenprofil, Unterschrift, GPS-Adresse, Angebot & PDF.",
       pTitle:"THERMOVISION PRO — B2B SUITE", p1:"1. DIN 4108-2 fRsi & VDE-Elektrocheck", p2:"2. IR-Labor & Rohr-Spur", p3:"3. White-Label PDF & Angebot",
       subM:"1 MONAT — 3,99 €", subY:"1 JAHR — 25,99 € (-46%)", keyH:"Oder Lizenzschlüssel eingeben:",
       labH:"IR-LABOR & THERMAL DIFF", loadB:"IR-Foto", spotB:"Hot/Cold", pipeB:"Rohr-Spur", labTip:"IR-Foto laden & 1. Vorher / 2. Nachher speichern.", b1:"1. Vorher", b2:"2. Nachher", dinB:"DIN PDF",
@@ -26,7 +26,7 @@
       acl:"Class:", add:"+ ADD TO PROTOCOL", dh0:"DEW POINT & MOLD", dr1:"Room temp (°C)", dr2:"Humidity (%)", dr3:"Wall/Corner (°C)",
       dsl:"DEW POINT", hh:"APARTMENT PROTOCOL", rep:"B2B REPORT (PDF)", yr:"/ yr", ok:"SAFE", wrn:"WARNING", dng:"MOLD DANGER!",
       leg:"LEGAL DISCLAIMER: 100% local processing (GDPR).", gBtn:"📖 COMPLETE USER GUIDE",
-      gTxt:"USER GUIDE THERMOVISION PRO:\n1. SCANNER: Drafts (LEAK % & FLOW m/s), MIN COLD & FLIR palettes.\n2. AUDIT €: 3-step check & heat loss (kWh, €/year).\n3. MOLD: Dew point (°C) & mold risk.\n4. IR LAB: IR photo, Hot/Cold, Pipe Trace & Before/After.\n5. TESTS: DIN 4108-2 fRsi (<0.70 = defect), VDE, Blower-Door (5s), Heating dT, 6-Point Handover & ROI.\n6. B2B: Company header, signature, GPS address, quote & PDF.",
+      gTxt:"USER GUIDE THERMOVISION PRO:\n1. SCANNER: Drafts (LEAK % & FLOW m/s), MIN COLD & FLIR palettes.\n2. AUDIT €: 3-step check & heat loss (kWh, €/year).\n3. MOLD: Dew point (°C) & mold risk.\n4. IR LAB: IR photo, Hot/Cold, Pipe Trace & Before/After.\n5. TESTS: DIN 4108-2 fRsi, VDE, Blower-Door (5s), Heating dT, 6-Point Handover & ROI.\n6. B2B: Company header, signature, GPS address, quote & PDF.",
       pTitle:"THERMOVISION PRO — B2B SUITE", p1:"1. DIN 4108-2 fRsi & VDE Check", p2:"2. IR Lab & Pipe Trace", p3:"3. White-Label PDF & Quote",
       subM:"1 MONTH — 3.99 €", subY:"1 YEAR — 25.99 € (-46%)", keyH:"Or enter license key:",
       labH:"IR LAB & THERMAL DIFF", loadB:"IR Photo", spotB:"Hot/Cold", pipeB:"Pipe Trace", labTip:"Load IR photo & save 1. Before / 2. After.", b1:"1. Before", b2:"2. After", dinB:"DIN PDF",
@@ -42,7 +42,7 @@
       acl:"Класс:", add:"+ СОХРАНИТЬ В ПРОТОКОЛ", dh0:"ТОЧКА РОСЫ И ПЛЕСЕНЬ", dr1:"Темп. комнаты (°C)", dr2:"Влажность (%)", dr3:"Стена / Угол (°C)",
       dsl:"ТОЧКА РОСЫ", hh:"ПРОТОКОЛ КВАРТИРЫ", rep:"B2B ОТЧЁТ (PDF)", yr:"/ год", ok:"БЕЗОПАСНО", wrn:"ВНИМАНИЕ", dng:"РИСК ПЛЕСЕНИ!",
       leg:"ПРАВОВАЯ ИНФОРМАЦИЯ: 100% локальная обработка (GDPR).", gBtn:"📖 ПОЛНАЯ ИНСТРУКЦИЯ",
-      gTxt:"ИНСТРУКЦИЯ THERMOVISION PRO:\n1. СКАНЕР: Сквозняки (УТЕЧКА % и ПОТОК м/с), MIN COLD и палитры FLIR.\n2. АУДИТ €: 3-шаговая проверка и потери тепла (кВт·ч, €/год).\n3. ПЛЕСЕНЬ: Точка росы (°C) и риск плесени.\n4. IR LAB: IR-фото, Hot/Cold, поиск труб и До/После.\n5. ТЕСТЫ: DIN 4108-2 fRsi (<0.70 = дефект), щиток VDE, Blower-Door (5с), батареи dT, приёмка (6 точек) и ROI.\n6. B2B: Шапка фирмы, подпись, GPS-адрес, смета и PDF.",
+      gTxt:"ИНСТРУКЦИЯ THERMOVISION PRO:\n1. СКАНЕР: Сквозняки (УТЕЧКА % и ПОТОК м/с), MIN COLD и палитры FLIR.\n2. АУДИТ €: 3-шаговая проверка и потери тепла (кВт·ч, €/год).\n3. ПЛЕСЕНЬ: Точка росы (°C) и риск плесени.\n4. IR LAB: IR-фото, Hot/Cold, поиск труб и До/После.\n5. ТЕСТЫ: DIN 4108-2 fRsi, щиток VDE, Blower-Door (5с), батареи dT, приёмка (6 точек) и ROI.\n6. B2B: Шапка фирмы, подпись, GPS-адрес, смета и PDF.",
       pTitle:"THERMOVISION PRO — B2B ПАКЕТ", p1:"1. DIN 4108-2 fRsi и проверка щитка VDE", p2:"2. IR-Лаборатория и поиск труб", p3:"3. PDF-отчёты с подписью и сметой",
       subM:"1 МЕСЯЦ — 3,99 €", subY:"1 ГОД — 25,99 € (-46%)", keyH:"Или введите лицензионный ключ:",
       labH:"IR-ЛАБОРАТОРИЯ И THERMAL DIFF", loadB:"IR-Фото", spotB:"Hot/Cold", pipeB:"Поиск труб", labTip:"Загрузите IR-фото и нажмите 1. До / 2. После.", b1:"1. До", b2:"2. После", dinB:"Отчёт PDF",
@@ -58,7 +58,7 @@
       acl:"Клас:", add:"+ ЗБЕРЕГТИ В ПРОТОКОЛ", dh0:"ТОЧКА РОСИ ТА ПЛІСНЯВА", dr1:"Темп. кімнати (°C)", dr2:"Вологість (%)", dr3:"Стіна / Кут (°C)",
       dsl:"ТОЧКА РОСИ", hh:"ПРОТОКОЛ КВАРТИРИ", rep:"B2B ЗВІТ (PDF)", yr:"/ рік", ok:"БЕЗПЕЧНО", wrn:"УВАГА", dng:"РИЗИК ПЛІСНЯВИ!",
       leg:"ПРАВОВА ІНФОРМАЦІЯ: 100% локальна обробка (GDPR).", gBtn:"📖 ПОВНА ІНСТРУКЦІЯ",
-      gTxt:"ІНСТРУКЦІЯ THERMOVISION PRO:\n1. СКАНЕР: Протяги (ВТРАТА % та ПОТІК м/с), MIN COLD та палітри FLIR.\n2. АУДИТ €: 3-крокова перевірка та втрати тепла (кВт·год, €/рік).\n3. ПЛІСНЯВА: Точка роси (°C) та ризик плісняви.\n4. IR LAB: IR-фото, Hot/Cold, пошук труб та До/Після.\n5. ТЕСТИ: DIN 4108-2 fRsi (<0.70 = дефект), щиток VDE, Blower-Door (5с), батареї dT, приймання (6 точок) та ROI.\n6. B2B: Шапка фірми, підпис, GPS-адреса, кошторис та PDF.",
+      gTxt:"ІНСТРУКЦІЯ THERMOVISION PRO:\n1. СКАНЕР: Протяги (ВТРАТА % та ПОТІК м/с), MIN COLD та палітри FLIR.\n2. АУДИТ €: 3-крокова перевірка та втрати тепла (кВт·год, €/рік).\n3. ПЛІСНЯВА: Точка роси (°C) та ризик плісняви.\n4. IR LAB: IR-фото, Hot/Cold, пошук труб та До/Після.\n5. ТЕСТИ: DIN 4108-2 fRsi, щиток VDE, Blower-Door (5с), батареї dT, приймання (6 точок) та ROI.\n6. B2B: Шапка фірми, підпис, GPS-адреса, кошторис та PDF.",
       pTitle:"THERMOVISION PRO — B2B ПАКЕТ", p1:"1. DIN 4108-2 fRsi та перевірка щитка VDE", p2:"2. IR-Лабораторія та пошук труб", p3:"3. PDF-звіти з підписом та кошторисом",
       subM:"1 МІСЯЦЬ — 3,99 €", subY:"1 РІК — 25,99 € (-46%)", keyH:"Або введіть ліцензійний ключ:",
       labH:"IR-ЛАБОРАТОРІЯ І THERMAL DIFF", loadB:"IR-Фото", spotB:"Hot/Cold", pipeB:"Пошук труб", labTip:"Завантажте IR-фото та натисніть 1. До / 2. Після.", b1:"1. До", b2:"2. Після", dinB:"Звіт PDF",
@@ -181,7 +181,7 @@
     var blob = new Blob(chunks, { type: 'application/pdf' });
     return { blob: blob, file: new File([blob], filename, { type: 'application/pdf' }) };
   }
-    function exportPdfFile(res, filename, okMsg, done) {
+  function exportPdfFile(res, filename, okMsg, done) {
     try {
       var old = document.title;
       document.title = filename.replace(/\.pdf$/i, '');
@@ -189,10 +189,8 @@
       document.title = old;
       done('В диалоге выбери Сохранить как PDF');
     } catch (e) {
-      done('Печать недоступна в этой сборке');
+      done('Печать недоступна');
     }
-  }
-    done('Открой сайт в Chrome');
   }
   function openReport(title, bodyHtml) {
     syncLang(); var t = getT(), rv = $('rep-viewer');
@@ -255,7 +253,8 @@
     l = (l || '').toLowerCase();
     return l.indexOf('thermal') > -1 || l.indexOf('infrared') > -1 || l.indexOf('ir ') > -1 ||
            l.indexOf('p1') > -1 || l.indexOf('topdon') > -1 || l.indexOf('hikmicro') > -1 || l.indexOf('infi') > -1;
-  }  function initApp() {
+  }
+  function initApp() {
     if (!$('mcls') || !$('go') || !$('main')) { console.log('DOM not ready'); return; }
     $('mcls').onclick = function() { $('mod').style.display = 'none'; };
     $('leg-lnk').onclick = function() { syncLang(); showM(getT().leg, false); };
@@ -326,7 +325,8 @@
     else if (v < 128) { o[i] = (v - 64) * 2.4; o[i + 1] = 0; o[i + 2] = 160 - (v - 64); }
     else if (v < 192) { o[i] = 255; o[i + 1] = (v - 128) * 2.5; o[i + 2] = 0; }
     else { o[i] = 255; o[i + 1] = 255; o[i + 2] = (v - 192) * 4; }
-  }  function setupTopButtons() {
+  }
+  function setupTopButtons() {
     var topBar = document.querySelector('#t1 .top');
     if (topBar && !$('btn-tests')) {
       var b1 = document.createElement('button'); b1.id = 'btn-tests'; b1.className = 'bs'; b1.textContent = 'TESTS'; b1.style.cssText = 'background:#1e3a8a;border-color:#60a5fa;color:#fff;';
@@ -432,7 +432,8 @@
       drawLab();
     }
     $('lab-hdr').textContent = t.labH; $('lab-load-btn').textContent = t.loadB; $('lab-spot').textContent = t.spotB; $('lab-pipe').textContent = t.pipeB; $('lab-diff-bar').textContent = t.labTip; $('lab-b1').textContent = t.b1; $('lab-b2').textContent = t.b2; $('lab-din').textContent = t.dinB; ov.style.display = 'flex';
-  }  function openTestsModal() {
+  }
+  function openTestsModal() {
     syncLang(); var t = getT(), tm = $('tests-panel');
     if (!tm) {
       tm = document.createElement('div'); tm.id = 'tests-panel'; tm.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070b14;color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px;';
@@ -519,7 +520,7 @@
     $('din-valid-box').style.color = diff >= 10 ? '#22c55e' : '#ffcc00'; $('din-valid-box').textContent = 'DIN EN 13187: ' + pass.dinValid + ' | Wind: ' + pass.wind;
     localStorage.setItem('tv_pass', JSON.stringify(pass)); bm.style.display = 'flex';
   }
-  function setupB2BLogic() {
+    function setupB2BLogic() {
     var scv = $('sig-cv'), sctx = scv.getContext('2d'), dr = false;
     sctx.strokeStyle = '#0f172a'; sctx.lineWidth = 2.5; sctx.lineCap = 'round';
     if (biz.signData) { scv.dataset.signed = '1'; var im = new Image(); im.onload = function() { sctx.drawImage(im, 0, 0); }; im.src = biz.signData; }
