@@ -196,5 +196,13 @@ window.addEventListener('load', function() {
   console.log('ServiceWorker:', 'serviceWorker' in navigator);
 });
 </script>
+  <style>
+@media print {
+  body * { visibility: hidden !important; }
+  #rv-sheet, #rv-sheet * { visibility: visible !important; }
+  #rv-sheet { position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #000; }
+  #rv-pdf, #rv-cls, .nav, #main > .tab:not(.act) { display: none !important; }
+}
+  </style>
 </body>
 </html>
